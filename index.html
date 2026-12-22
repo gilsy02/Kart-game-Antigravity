@@ -3,17 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <title>Mario Kart 3D - KartRider Grand Prix</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏎️</text></svg>" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
       background: #000;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
     #game-canvas {
       position: absolute;
       top: 0; left: 0; width: 100vw; height: 100vh;
+      width: 100%; height: 100dvh;
       display: block;
     }
 
@@ -21,6 +25,7 @@
     #screen-warp-vignette {
       position: absolute;
       top: 0; left: 0; width: 100vw; height: 100vh;
+      width: 100%; height: 100dvh;
       pointer-events: none;
       z-index: 5;
       background: radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0, 229, 255, 0.2) 72%, rgba(255, 23, 68, 0.48) 100%);
@@ -383,8 +388,8 @@
       stroke: #00e5ff;
       stroke-width: 10;
       stroke-linecap: round;
-      stroke-dasharray: 280;
-      stroke-dashoffset: 280;
+      stroke-dasharray: 236;
+      stroke-dashoffset: 236;
       filter: drop-shadow(0 0 8px #00e5ff);
       transition: stroke-dashoffset 0.05s linear;
     }
@@ -446,9 +451,12 @@
       display: none; /* Shown on mobile/touch screens */
       z-index: 50;
     }
-    @media (pointer: coarse), (max-width: 900px) {
-      #mobile-touch-layer {
+    @media (pointer: coarse), (max-width: 1024px) {
+      #mobile-touch-layer.is-active {
         display: block;
+      }
+      #hud-speed-box {
+        display: none;
       }
     }
     .touch-btn {
@@ -468,7 +476,8 @@
       box-shadow: 0 6px 18px rgba(0,0,0,0.5);
       transition: transform 0.08s, background 0.08s;
     }
-    .touch-btn:active {
+    .touch-btn:active,
+    .touch-btn.active {
       transform: scale(0.92);
       background: rgba(0, 229, 255, 0.45);
       border-color: #00e5ff;
@@ -1001,12 +1010,400 @@
       transform: scale(0.96);
     }
 
+    /* --- Safe-Area Insets & Multi-Device Responsive Layout --- */
+    #hud-top-left {
+      top: max(16px, env(safe-area-inset-top));
+      left: max(18px, env(safe-area-inset-left));
+    }
+    #hud-top-right {
+      top: max(16px, env(safe-area-inset-top));
+      right: max(18px, env(safe-area-inset-right));
+    }
+    #hud-minimap-card {
+      right: max(18px, env(safe-area-inset-right));
+    }
+    #hud-bottom-center {
+      bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    #touch-left-cluster {
+      bottom: max(22px, env(safe-area-inset-bottom));
+      left: max(20px, env(safe-area-inset-left));
+    }
+    #touch-right-cluster {
+      bottom: max(22px, env(safe-area-inset-bottom));
+      right: max(20px, env(safe-area-inset-right));
+    }
+    .screen {
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    #podium-screen {
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(5vw, env(safe-area-inset-left));
+    }
+
+    /* Tablet / Compact Screens */
+    @media (max-width: 900px) {
+      .n2o-card {
+        width: 46px;
+        height: 46px;
+      }
+      .n2o-card .n2o-badge-text {
+        font-size: 13px;
+      }
+      .hud-speech-bubble {
+        font-size: 11px;
+        padding: 5px 10px;
+        max-width: 195px;
+      }
+      #hud-pos-num {
+        font-size: 34px;
+      }
+      .hud-rank-suffix,
+      .hud-total-players {
+        font-size: 16px;
+      }
+      .hud-player-row {
+        font-size: 11px;
+      }
+      #hud-lap-val {
+        font-size: 32px;
+      }
+      .hud-lap-total {
+        font-size: 18px;
+      }
+      .hud-timing-card {
+        min-width: 126px;
+        padding: 5px 9px;
+      }
+      .timing-row {
+        font-size: 11px;
+      }
+      .timing-val {
+        font-size: 11.5px;
+      }
+      #hud-minimap-card {
+        top: 166px;
+        width: 104px;
+        height: 104px;
+      }
+    }
+
+    /* Phone Portrait */
+    @media (max-width: 640px) {
+      .screen {
+        justify-content: safe center;
+      }
+      .title {
+        font-size: 30px;
+        text-align: center;
+      }
+      .subtitle {
+        font-size: 14px;
+        margin-bottom: 12px;
+        text-align: center;
+      }
+      .theme-select-section {
+        width: 96%;
+        margin-bottom: 14px;
+      }
+      .theme-select-title {
+        font-size: 13px;
+        text-align: center;
+      }
+      .theme-cards-row {
+        flex-direction: column;
+        gap: 8px;
+        align-items: stretch;
+      }
+      .theme-card {
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        column-gap: 10px;
+        row-gap: 2px;
+        align-items: center;
+        text-align: left;
+        min-width: 0;
+        max-width: 100%;
+        width: 100%;
+        padding: 10px 12px;
+      }
+      .theme-card.active {
+        transform: scale(1.01);
+      }
+      .theme-icon {
+        grid-row: 1 / span 2;
+        font-size: 28px;
+        margin-bottom: 0;
+        text-align: center;
+      }
+      .theme-name {
+        grid-column: 2;
+        font-size: 15px;
+        margin-bottom: 0;
+      }
+      .theme-desc {
+        grid-column: 2;
+        font-size: 11px;
+        line-height: 1.3;
+      }
+      .btn {
+        padding: 12px 30px;
+        font-size: 18px;
+      }
+      .controls-hint {
+        font-size: 11px;
+        margin-top: 10px;
+      }
+      .hud-player-list,
+      .hud-rec-badge {
+        display: none;
+      }
+      .hud-speech-bubble {
+        max-width: 155px;
+        font-size: 10.5px;
+        padding: 4px 8px;
+      }
+      #hud-minimap-card {
+        top: 168px;
+        width: 84px;
+        height: 84px;
+      }
+      #touch-left-cluster {
+        bottom: max(16px, env(safe-area-inset-bottom));
+        left: max(12px, env(safe-area-inset-left));
+        gap: 10px;
+      }
+      .touch-btn-dir {
+        width: 56px;
+        height: 56px;
+        font-size: 22px;
+      }
+      #touch-right-cluster {
+        bottom: max(16px, env(safe-area-inset-bottom));
+        right: max(12px, env(safe-area-inset-right));
+        gap: 10px;
+      }
+      .touch-action-row,
+      .touch-pedal-row {
+        gap: 10px;
+      }
+      .touch-btn-drift,
+      .touch-btn-boost,
+      .touch-btn-gas {
+        width: 54px;
+        height: 54px;
+      }
+      .touch-btn-drift {
+        font-size: 12px;
+      }
+      .touch-btn-boost {
+        font-size: 13px;
+      }
+      .touch-btn-gas {
+        font-size: 20px;
+      }
+      .touch-btn-brake {
+        width: 50px;
+        height: 50px;
+        font-size: 18px;
+      }
+      #hud-bottom-center {
+        bottom: calc(max(16px, env(safe-area-inset-bottom)) + 132px);
+        transform: translateX(-50%) scale(0.8);
+        transform-origin: bottom center;
+        pointer-events: none;
+      }
+      #podium-screen {
+        justify-content: center;
+        padding-left: max(16px, env(safe-area-inset-left));
+      }
+      #rush-leaderboard-card {
+        width: 92vw;
+        padding: 16px;
+        gap: 10px;
+      }
+    }
+
+    /* Phone Landscape / Short Height */
+    @media (max-height: 520px) {
+      .screen {
+        justify-content: flex-start;
+        padding-top: max(8px, env(safe-area-inset-top));
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+      }
+      .start-lang-row {
+        margin-bottom: 4px;
+      }
+      .title {
+        font-size: 24px;
+        margin-bottom: 2px;
+      }
+      .subtitle {
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+      .theme-select-section {
+        width: 96%;
+        margin-bottom: 8px;
+      }
+      .theme-select-title {
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+      .btn {
+        padding: 8px 26px;
+        font-size: 15px;
+      }
+      .controls-hint {
+        margin-top: 4px;
+        font-size: 10px;
+        line-height: 1.35;
+      }
+      #hud-top-left {
+        top: max(10px, env(safe-area-inset-top));
+        gap: 5px;
+      }
+      .n2o-card {
+        width: 40px;
+        height: 40px;
+      }
+      .n2o-card .n2o-badge-text {
+        font-size: 11px;
+      }
+      .hud-speech-bubble {
+        font-size: 10.5px;
+        padding: 3px 8px;
+        max-width: 190px;
+      }
+      .hud-player-list,
+      .hud-rec-badge {
+        display: none;
+      }
+      #hud-pos-num {
+        font-size: 28px;
+      }
+      .hud-rank-suffix,
+      .hud-total-players {
+        font-size: 14px;
+      }
+      #hud-top-right {
+        top: max(10px, env(safe-area-inset-top));
+        gap: 4px;
+      }
+      #hud-lap-val {
+        font-size: 26px;
+      }
+      .hud-lap-total {
+        font-size: 15px;
+      }
+      .hud-timing-card {
+        min-width: 120px;
+        padding: 4px 8px;
+      }
+      .timing-row {
+        font-size: 10.5px;
+      }
+      .timing-val {
+        font-size: 11px;
+      }
+      #hud-minimap-card {
+        top: max(10px, env(safe-area-inset-top));
+        right: calc(max(14px, env(safe-area-inset-right)) + 144px);
+        width: 78px;
+        height: 78px;
+      }
+      #hud-bottom-center {
+        bottom: max(8px, env(safe-area-inset-bottom));
+        transform: translateX(-50%) scale(0.76);
+        transform-origin: bottom center;
+        pointer-events: none;
+      }
+      #touch-left-cluster {
+        bottom: max(12px, env(safe-area-inset-bottom));
+        left: max(14px, env(safe-area-inset-left));
+        gap: 10px;
+      }
+      .touch-btn-dir {
+        width: 54px;
+        height: 54px;
+        font-size: 21px;
+      }
+      #touch-right-cluster {
+        bottom: max(12px, env(safe-area-inset-bottom));
+        right: max(14px, env(safe-area-inset-right));
+        gap: 8px;
+      }
+      .touch-action-row,
+      .touch-pedal-row {
+        gap: 8px;
+      }
+      .touch-btn-drift,
+      .touch-btn-boost,
+      .touch-btn-gas {
+        width: 52px;
+        height: 52px;
+      }
+      .touch-btn-drift {
+        font-size: 12px;
+      }
+      .touch-btn-boost {
+        font-size: 12px;
+      }
+      .touch-btn-gas {
+        font-size: 20px;
+      }
+      .touch-btn-brake {
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+      }
+      #rush-leaderboard-card {
+        max-height: 90dvh;
+        overflow-y: auto;
+        padding: 12px 16px;
+        gap: 8px;
+      }
+    }
+    @media (max-height: 520px) and (min-width: 500px) {
+      .theme-cards-row {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+      .theme-card {
+        display: flex;
+        flex-direction: column;
+        text-align: center;
+        min-width: 0;
+        padding: 8px 10px;
+      }
+      .theme-icon {
+        font-size: 22px;
+        margin-bottom: 2px;
+      }
+      .theme-name {
+        font-size: 13px;
+        margin-bottom: 2px;
+      }
+      .theme-desc {
+        font-size: 10px;
+        line-height: 1.25;
+      }
+    }
+
     </style>
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
       }
     }
   </script>
@@ -1030,7 +1427,7 @@
       </div>
       <div class="hud-speech-bubble" id="hud-speech-bubble">부스터를 사용하여 빠르게 달려요.</div>
       <div class="hud-rank-section">
-        <div class="hud-rank-big"><span id="hud-pos-num">1</span><span class="hud-rank-suffix">st</span><span class="hud-total-players">/ 4</span></div>
+        <div class="hud-rank-big"><span id="hud-pos-num">1</span><span id="hud-rank-suffix" class="hud-rank-suffix">st</span><span class="hud-total-players">/ 4</span></div>
         <div class="hud-player-list">
           <div class="hud-player-row is-player"><span class="player-dot cyan"></span><span class="player-name" id="name-player">Player</span></div>
           <div class="hud-player-row"><span class="player-dot red"></span><span class="player-name">Flame_AI</span></div>
@@ -1110,7 +1507,7 @@
   <div id="yt-audio-frame-wrap" style="position:fixed;top:-1000px;left:-1000px;width:1px;height:1px;opacity:0.01;pointer-events:none;">
     <div id="yt-player"></div>
   </div>
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="https://www.youtube.com/iframe_api" async></script>
 
   <div id="countdown-overlay">
     <div id="countdown-text" class="countdown-num">3</div>
@@ -1323,6 +1720,12 @@
     const TRACK_RADIUS_X = 140;
     const TRACK_RADIUS_Z = 75;
     const ROAD_WIDTH = 22;
+    const CURB_WIDTH = 2.4;
+    const TRACK_HALF_W = ROAD_WIDTH / 2;
+    const CURB_OUTER_W = TRACK_HALF_W + CURB_WIDTH;
+    const WALL_LIMIT = CURB_OUTER_W + 0.1;
+    const WHEEL_HALF_BASE = 1.25;
+    const WHEEL_HALF_TRACK = 1.05;
     const NUM_WAYPOINTS = 100;
     const FORWARD_FIX_Y = 0;
 
@@ -1358,12 +1761,22 @@
     dirLight.shadow.camera.far = 400;
     scene.add(dirLight);
 
+    // Track Elevation (Phase 5: smooth non-negative double hill, flat at t=0 start/finish)
+    const SLOPE_GRAVITY = 0.022;
+
+    function getTrackElevation(t) {
+      const s = Math.sin(t * Math.PI);
+      const hill1 = 8.5 * s * s;                          // Main hill peaking at t=0.5 (8.5m)
+      const hill2 = 2.5 * Math.pow(Math.sin(t * Math.PI * 2), 2); // Secondary rollers
+      return hill1 + hill2;
+    }
+
     // Track Waypoints
     function getTrackPoint(t) {
       const angle = t * Math.PI * 2;
       return new THREE.Vector3(
         Math.cos(angle) * TRACK_RADIUS_X,
-        0,
+        getTrackElevation(t),
         Math.sin(angle) * TRACK_RADIUS_Z
       );
     }
@@ -1371,6 +1784,74 @@
     const waypoints = [];
     for (let i = 0; i < NUM_WAYPOINTS; i++) {
       waypoints.push(getTrackPoint(i / NUM_WAYPOINTS));
+    }
+
+    function getTrackDistanceInfo(x, z, hintIdx, searchBehind = 2, searchAhead = 2) {
+      const totalW = waypoints.length;
+      let bestDistSq = Infinity;
+      let bestCx = 0;
+      let bestCy = 0;
+      let bestCz = 0;
+      let bestDirX = 0;
+      let bestDirY = 0;
+      let bestDirZ = 1;
+      let bestIdx = hintIdx;
+
+      for (let offset = -searchBehind; offset <= searchAhead; offset++) {
+        const i0 = (hintIdx + offset + totalW) % totalW;
+        const i1 = (i0 + 1) % totalW;
+        const a = waypoints[i0];
+        const b = waypoints[i1];
+        const abx = b.x - a.x;
+        const abz = b.z - a.z;
+        const abLenSq = abx * abx + abz * abz;
+        let t = abLenSq > 1e-8 ? ((x - a.x) * abx + (z - a.z) * abz) / abLenSq : 0;
+        if (t < 0) t = 0;
+        else if (t > 1) t = 1;
+        const cx = a.x + abx * t;
+        const cy = a.y + (b.y - a.y) * t;
+        const cz = a.z + abz * t;
+        const dx = x - cx;
+        const dz = z - cz;
+        const dSq = dx * dx + dz * dz;
+        if (dSq < bestDistSq) {
+          bestDistSq = dSq;
+          bestCx = cx;
+          bestCy = cy;
+          bestCz = cz;
+          const abLen = Math.sqrt(abLenSq) || 1;
+          bestDirX = abx / abLen;
+          bestDirZ = abz / abLen;
+          bestDirY = (b.y - a.y) / abLen;
+          bestIdx = t > 0.5 ? i1 : i0;
+        }
+      }
+
+      return {
+        dist: Math.sqrt(bestDistSq),
+        cx: bestCx,
+        cy: bestCy,
+        cz: bestCz,
+        dirX: bestDirX,
+        dirY: bestDirY,
+        dirZ: bestDirZ,
+        nearestIdx: bestIdx
+      };
+    }
+
+    function classifySurface(distFromCenter) {
+      if (distFromCenter > CURB_OUTER_W) {
+        return { type: 'grass', grip: 0.45, topSpeedRatio: 0.55, drag: 1.0, roughness: 1.0 };
+      }
+      if (distFromCenter > TRACK_HALF_W - 0.25) {
+        return { type: 'curb', grip: 0.88, topSpeedRatio: 0.96, drag: 0.22, roughness: 0.5 };
+      }
+      return { type: 'road', grip: 1.0, topSpeedRatio: 1.0, drag: 0.0, roughness: 0.0 };
+    }
+
+    function wheelEffectiveGrip(w) {
+      // Load-sensitive tire grip: heavier load increases grip sublinearly (exponent 0.85)
+      return Math.pow(Math.max(0.02, w.load) / 0.25, 0.85) * 0.25 * w.grip;
     }
 
     // Ground Mesh
@@ -1417,7 +1898,7 @@
       const tex = new THREE.CanvasTexture(canvas);
       tex.wrapS = THREE.ClampToEdgeWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(1, 45);
+      tex.repeat.set(1, 1);
       return tex;
     }
 
@@ -1440,7 +1921,7 @@
       const tex = new THREE.CanvasTexture(canvas);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(45, 1);
+      tex.repeat.set(1, 1);
       return tex;
     }
 
@@ -1463,45 +1944,78 @@
       const roadGeom = new THREE.BufferGeometry();
       const curbInGeom = new THREE.BufferGeometry();
       const curbOutGeom = new THREE.BufferGeometry();
+      const skirtGeom = new THREE.BufferGeometry();
       const posRoad = [], uvRoad = [];
-      const posCIn = [], posCOut = [];
+      const posCIn = [], uvCIn = [];
+      const posCOut = [], uvCOut = [];
+      const posSkirt = [];
       const halfW = ROAD_WIDTH / 2;
-      const curbW = 2.4;
+      const curbW = CURB_WIDTH;
+      const skirtBottomY = -0.5;
 
-      for (let i = 0; i <= roadSegments; i++) {
-        const t1 = (i % roadSegments) / roadSegments;
-        const t2 = ((i + 1) % roadSegments) / roadSegments;
-        const p1 = getTrackPoint(t1);
-        const p2 = getTrackPoint(t2);
+      // Precompute shared ring center points and smooth XZ normals so adjacent segments match seamlessly
+      const ringPts = [];
+      const ringNorms = [];
+      for (let i = 0; i < roadSegments; i++) {
+        ringPts.push(getTrackPoint(i / roadSegments));
+      }
+      for (let i = 0; i < roadSegments; i++) {
+        const pPrev = ringPts[(i - 1 + roadSegments) % roadSegments];
+        const pNext = ringPts[(i + 1) % roadSegments];
+        const dir = new THREE.Vector3(pNext.x - pPrev.x, 0, pNext.z - pPrev.z).normalize();
+        ringNorms.push(new THREE.Vector3(-dir.z, 0, dir.x));
+      }
 
-        const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
-        const norm = new THREE.Vector3(-dir.z, 0, dir.x);
+      for (let i = 0; i < roadSegments; i++) {
+        const iNext = (i + 1) % roadSegments;
+        const p1 = ringPts[i];
+        const p2 = ringPts[iNext];
+        const n1 = ringNorms[i];
+        const n2 = ringNorms[iNext];
 
-        const l1 = p1.clone().addScaledVector(norm, -halfW);
-        const r1 = p1.clone().addScaledVector(norm, halfW);
-        const l2 = p2.clone().addScaledVector(norm, -halfW);
-        const r2 = p2.clone().addScaledVector(norm, halfW);
+        const l1 = p1.clone().addScaledVector(n1, -halfW);
+        const r1 = p1.clone().addScaledVector(n1, halfW);
+        const l2 = p2.clone().addScaledVector(n2, -halfW);
+        const r2 = p2.clone().addScaledVector(n2, halfW);
 
-        // Road positions
-        posRoad.push(l1.x, 0.02, l1.z, r1.x, 0.02, r1.z, l2.x, 0.02, l2.z);
-        posRoad.push(r1.x, 0.02, r1.z, r2.x, 0.02, r2.z, l2.x, 0.02, l2.z);
+        // Road positions (3D elevation)
+        posRoad.push(l1.x, p1.y + 0.02, l1.z, r1.x, p1.y + 0.02, r1.z, l2.x, p2.y + 0.02, l2.z);
+        posRoad.push(r1.x, p1.y + 0.02, r1.z, r2.x, p2.y + 0.02, r2.z, l2.x, p2.y + 0.02, l2.z);
 
-        // Road UVs (0 at left, 1 at right, length repeats along track)
-        const v1 = t1 * 45;
-        const v2 = t2 * 45;
+        // Road UVs (0 at left, 1 at right; continuous repeat along track without wrap jump)
+        const v1 = (i / roadSegments) * 45;
+        const v2 = ((i + 1) / roadSegments) * 45;
         uvRoad.push(0, v1,  1, v1,  0, v2);
         uvRoad.push(1, v1,  1, v2,  0, v2);
 
-        // Curbs (Inner & Outer)
-        const ci1 = l1.clone().addScaledVector(norm, -curbW);
-        const ci2 = l2.clone().addScaledVector(norm, -curbW);
-        posCIn.push(ci1.x, 0.03, ci1.z, l1.x, 0.03, l1.z, ci2.x, 0.03, ci2.z);
-        posCIn.push(l1.x, 0.03, l1.z, l2.x, 0.03, l2.z, ci2.x, 0.03, ci2.z);
+        // Curbs (Inner & Outer, 3D elevation + alternating stripe UVs)
+        const cu1 = (i / roadSegments) * 90;
+        const cu2 = ((i + 1) / roadSegments) * 90;
 
-        const co1 = r1.clone().addScaledVector(norm, curbW);
-        const co2 = r2.clone().addScaledVector(norm, curbW);
-        posCOut.push(r1.x, 0.03, r1.z, co1.x, 0.03, co1.z, r2.x, 0.03, r2.z);
-        posCOut.push(co1.x, 0.03, co1.z, co2.x, 0.03, co2.z, r2.x, 0.03, r2.z);
+        const ci1 = l1.clone().addScaledVector(n1, -curbW);
+        const ci2 = l2.clone().addScaledVector(n2, -curbW);
+        posCIn.push(ci1.x, p1.y + 0.03, ci1.z, l1.x, p1.y + 0.03, l1.z, ci2.x, p2.y + 0.03, ci2.z);
+        posCIn.push(l1.x, p1.y + 0.03, l1.z, l2.x, p2.y + 0.03, l2.z, ci2.x, p2.y + 0.03, ci2.z);
+        uvCIn.push(cu1, 0,  cu1, 1,  cu2, 0);
+        uvCIn.push(cu1, 1,  cu2, 1,  cu2, 0);
+
+        const co1 = r1.clone().addScaledVector(n1, curbW);
+        const co2 = r2.clone().addScaledVector(n2, curbW);
+        posCOut.push(r1.x, p1.y + 0.03, r1.z, co1.x, p1.y + 0.03, co1.z, r2.x, p2.y + 0.03, r2.z);
+        posCOut.push(co1.x, p1.y + 0.03, co1.z, co2.x, p2.y + 0.03, co2.z, r2.x, p2.y + 0.03, r2.z);
+        uvCOut.push(cu1, 1,  cu1, 0,  cu2, 1);
+        uvCOut.push(cu1, 0,  cu2, 0,  cu2, 1);
+
+        // Embankment side skirts down to ground plane (solid elevated track sides)
+        const si1 = ci1.clone().addScaledVector(n1, -1.2);
+        const si2 = ci2.clone().addScaledVector(n2, -1.2);
+        posSkirt.push(si1.x, skirtBottomY, si1.z, ci1.x, p1.y + 0.02, ci1.z, si2.x, skirtBottomY, si2.z);
+        posSkirt.push(ci1.x, p1.y + 0.02, ci1.z, ci2.x, p2.y + 0.02, ci2.z, si2.x, skirtBottomY, si2.z);
+
+        const so1 = co1.clone().addScaledVector(n1, 1.2);
+        const so2 = co2.clone().addScaledVector(n2, 1.2);
+        posSkirt.push(co1.x, p1.y + 0.02, co1.z, so1.x, skirtBottomY, so1.z, co2.x, p2.y + 0.02, co2.z);
+        posSkirt.push(so1.x, skirtBottomY, so1.z, so2.x, skirtBottomY, so2.z, co2.x, p2.y + 0.02, co2.z);
       }
 
       roadGeom.setAttribute('position', new THREE.Float32BufferAttribute(posRoad, 3));
@@ -1512,14 +2026,28 @@
       scene.add(roadMesh);
 
       curbInGeom.setAttribute('position', new THREE.Float32BufferAttribute(posCIn, 3));
+      curbInGeom.setAttribute('uv', new THREE.Float32BufferAttribute(uvCIn, 2));
       curbInGeom.computeVertexNormals();
       cInMesh = new THREE.Mesh(curbInGeom, curbMat);
       scene.add(cInMesh);
 
       curbOutGeom.setAttribute('position', new THREE.Float32BufferAttribute(posCOut, 3));
+      curbOutGeom.setAttribute('uv', new THREE.Float32BufferAttribute(uvCOut, 2));
       curbOutGeom.computeVertexNormals();
       cOutMesh = new THREE.Mesh(curbOutGeom, curbMat);
       scene.add(cOutMesh);
+
+      skirtGeom.setAttribute('position', new THREE.Float32BufferAttribute(posSkirt, 3));
+      skirtGeom.computeVertexNormals();
+      const skirtMat = new THREE.MeshStandardMaterial({
+        color: 0x3a404f,
+        roughness: 0.9,
+        metalness: 0.05,
+        side: THREE.DoubleSide
+      });
+      const skirtMesh = new THREE.Mesh(skirtGeom, skirtMat);
+      skirtMesh.receiveShadow = true;
+      scene.add(skirtMesh);
     }
 
     buildTrackMesh();
@@ -1555,11 +2083,11 @@
     const poleGeo = new THREE.CylinderGeometry(0.5, 0.5, 9, 8);
     const poleMat = new THREE.MeshLambertMaterial({ color: 0xcccccc });
     const poleLeft = new THREE.Mesh(poleGeo, poleMat);
-    poleLeft.position.set(-ROAD_WIDTH / 2 - 1.5, 4.5, 0);
+    poleLeft.position.set(-(CURB_OUTER_W + 1.2), 4.5, 0);
     const poleRight = new THREE.Mesh(poleGeo, poleMat);
-    poleRight.position.set(ROAD_WIDTH / 2 + 1.5, 4.5, 0);
+    poleRight.position.set(CURB_OUTER_W + 1.2, 4.5, 0);
 
-    const bannerGeo = new THREE.BoxGeometry(ROAD_WIDTH + 4, 2.2, 0.6);
+    const bannerGeo = new THREE.BoxGeometry(CURB_OUTER_W * 2 + 3.4, 2.2, 0.6);
     const bannerMat = new THREE.MeshLambertMaterial({ color: 0xff3333 });
     const banner = new THREE.Mesh(bannerGeo, bannerMat);
     banner.position.set(0, 8.5, 0);
@@ -1633,7 +2161,7 @@
           const t = i / 75;
           const pt = getTrackPoint(t);
           const nextPt = getTrackPoint((t + 0.01) % 1);
-          const dir = nextPt.clone().sub(pt).normalize();
+          const dir = new THREE.Vector3(nextPt.x - pt.x, 0, nextPt.z - pt.z).normalize();
           const norm = new THREE.Vector3(-dir.z, 0, dir.x);
 
           const dists = [ROAD_WIDTH / 2 + 14 + Math.random() * 30, -(ROAD_WIDTH / 2 + 13 + Math.random() * 25)];
@@ -1690,7 +2218,7 @@
           const t = i / 70;
           const pt = getTrackPoint(t);
           const nextPt = getTrackPoint((t + 0.01) % 1);
-          const dir = nextPt.clone().sub(pt).normalize();
+          const dir = new THREE.Vector3(nextPt.x - pt.x, 0, nextPt.z - pt.z).normalize();
           const norm = new THREE.Vector3(-dir.z, 0, dir.x);
 
           const dists = [ROAD_WIDTH / 2 + 18 + Math.random() * 35, -(ROAD_WIDTH / 2 + 16 + Math.random() * 30)];
@@ -1706,10 +2234,14 @@
             bldg.castShadow = true;
             environmentGroup.add(bldg);
 
-            // Street Light
-            const lamp = new THREE.Mesh(lampPostGeo, lampMat);
-            lamp.position.set(pos.x - norm.x * 12, 3.5, pos.z - norm.z * 12);
-            environmentGroup.add(lamp);
+            // Street Light (aligned to 3D elevated curb edge on both sides)
+            if (i > 0) {
+              const lampSide = d > 0 ? 1 : -1;
+              const lampDist = CURB_OUTER_W + 0.9;
+              const lamp = new THREE.Mesh(lampPostGeo, lampMat);
+              lamp.position.set(pt.x + norm.x * lampSide * lampDist, pt.y + 3.5, pt.z + norm.z * lampSide * lampDist);
+              environmentGroup.add(lamp);
+            }
           }
         }
       } else if (themeKey === 'joseon') {
@@ -1743,7 +2275,7 @@
           const t = i / 70;
           const pt = getTrackPoint(t);
           const nextPt = getTrackPoint((t + 0.01) % 1);
-          const dir = nextPt.clone().sub(pt).normalize();
+          const dir = new THREE.Vector3(nextPt.x - pt.x, 0, nextPt.z - pt.z).normalize();
           const norm = new THREE.Vector3(-dir.z, 0, dir.x);
 
           const dists = [ROAD_WIDTH / 2 + 15 + Math.random() * 28, -(ROAD_WIDTH / 2 + 14 + Math.random() * 25)];
@@ -1774,11 +2306,23 @@
               pine.position.set(pos.x, 4.5, pos.z);
               environmentGroup.add(pine);
             } else {
-              // Cheongsachorong Lantern
-              const isRed = Math.random() > 0.5;
-              const lant = new THREE.Mesh(lanternGeo, isRed ? lanternMatRed : lanternMatBlue);
-              lant.position.set(pos.x - norm.x * 10, 2.5, pos.z - norm.z * 10);
-              environmentGroup.add(lant);
+              // Cheongsachorong Lantern (aligned to 3D elevated curb edge with grounded pole)
+              if (i > 0) {
+                const isRed = Math.random() > 0.5;
+                const lantSide = d > 0 ? 1 : -1;
+                const lantDist = CURB_OUTER_W + 1.1;
+                const lantGroup = new THREE.Group();
+                const lantPoleH = Math.max(3.5, pt.y + 3.0);
+                const lantPole = new THREE.Mesh(poleGeo, pillarMat);
+                lantPole.scale.set(0.28, lantPoleH / 9, 0.28);
+                lantPole.position.set(0, pt.y + 2.5 - lantPoleH / 2, 0);
+                lantGroup.add(lantPole);
+                const lant = new THREE.Mesh(lanternGeo, isRed ? lanternMatRed : lanternMatBlue);
+                lant.position.set(0, pt.y + 2.5, 0);
+                lantGroup.add(lant);
+                lantGroup.position.set(pt.x + norm.x * lantSide * lantDist, 0, pt.z + norm.z * lantSide * lantDist);
+                environmentGroup.add(lantGroup);
+              }
             }
           }
         }
@@ -1839,38 +2383,37 @@
         const baseV = idx * 12;
         const baseP = baseV * 3;
         const w = 0.22;
-        const y = 0.04;
 
         // Left quad
-        const lx1 = leftStart.x, lz1 = leftStart.z;
-        const lx2 = leftEnd.x, lz2 = leftEnd.z;
+        const lx1 = leftStart.x, lz1 = leftStart.z, ly1 = leftStart.y + 0.04;
+        const lx2 = leftEnd.x, lz2 = leftEnd.z, ly2 = leftEnd.y + 0.04;
         const ldx = lz2 - lz1, ldz = -(lx2 - lx1);
         const lLen = Math.hypot(ldx, ldz) || 1;
         const lnx = (ldx / lLen) * w, lnz = (ldz / lLen) * w;
 
-        p[baseP + 0] = lx1 - lnx; p[baseP + 1] = y; p[baseP + 2] = lz1 - lnz;
-        p[baseP + 3] = lx1 + lnx; p[baseP + 4] = y; p[baseP + 5] = lz1 + lnz;
-        p[baseP + 6] = lx2 + lnx; p[baseP + 7] = y; p[baseP + 8] = lz2 + lnz;
+        p[baseP + 0] = lx1 - lnx; p[baseP + 1] = ly1; p[baseP + 2] = lz1 - lnz;
+        p[baseP + 3] = lx1 + lnx; p[baseP + 4] = ly1; p[baseP + 5] = lz1 + lnz;
+        p[baseP + 6] = lx2 + lnx; p[baseP + 7] = ly2; p[baseP + 8] = lz2 + lnz;
 
-        p[baseP + 9] = lx1 - lnx; p[baseP + 10] = y; p[baseP + 11] = lz1 - lnz;
-        p[baseP + 12] = lx2 + lnx; p[baseP + 13] = y; p[baseP + 14] = lz2 + lnz;
-        p[baseP + 15] = lx2 - lnx; p[baseP + 16] = y; p[baseP + 17] = lz2 - lnz;
+        p[baseP + 9] = lx1 - lnx; p[baseP + 10] = ly1; p[baseP + 11] = lz1 - lnz;
+        p[baseP + 12] = lx2 + lnx; p[baseP + 13] = ly2; p[baseP + 14] = lz2 + lnz;
+        p[baseP + 15] = lx2 - lnx; p[baseP + 16] = ly2; p[baseP + 17] = lz2 - lnz;
 
         // Right quad
-        const rx1 = rightStart.x, rz1 = rightStart.z;
-        const rx2 = rightEnd.x, rz2 = rightEnd.z;
+        const rx1 = rightStart.x, rz1 = rightStart.z, ry1 = rightStart.y + 0.04;
+        const rx2 = rightEnd.x, rz2 = rightEnd.z, ry2 = rightEnd.y + 0.04;
         const rdx = rz2 - rz1, rdz = -(rx2 - rx1);
         const rLen = Math.hypot(rdx, rdz) || 1;
         const rnx = (rdx / rLen) * w, rnz = (rdz / rLen) * w;
 
         const rBaseP = baseP + 18;
-        p[rBaseP + 0] = rx1 - rnx; p[rBaseP + 1] = y; p[rBaseP + 2] = rz1 - rnz;
-        p[rBaseP + 3] = rx1 + rnx; p[rBaseP + 4] = y; p[rBaseP + 5] = rz1 + rnz;
-        p[rBaseP + 6] = rx2 + rnx; p[rBaseP + 7] = y; p[rBaseP + 8] = rz2 + rnz;
+        p[rBaseP + 0] = rx1 - rnx; p[rBaseP + 1] = ry1; p[rBaseP + 2] = rz1 - rnz;
+        p[rBaseP + 3] = rx1 + rnx; p[rBaseP + 4] = ry1; p[rBaseP + 5] = rz1 + rnz;
+        p[rBaseP + 6] = rx2 + rnx; p[rBaseP + 7] = ry2; p[rBaseP + 8] = rz2 + rnz;
 
-        p[rBaseP + 9] = rx1 - rnx; p[rBaseP + 10] = y; p[rBaseP + 11] = rz1 - rnz;
-        p[rBaseP + 12] = rx2 + rnx; p[rBaseP + 13] = y; p[rBaseP + 14] = rz2 + rnz;
-        p[rBaseP + 15] = rx2 - rnx; p[rBaseP + 16] = y; p[rBaseP + 17] = rz2 - rnz;
+        p[rBaseP + 9] = rx1 - rnx; p[rBaseP + 10] = ry1; p[rBaseP + 11] = rz1 - rnz;
+        p[rBaseP + 12] = rx2 + rnx; p[rBaseP + 13] = ry2; p[rBaseP + 14] = rz2 + rnz;
+        p[rBaseP + 15] = rx2 - rnx; p[rBaseP + 16] = ry2; p[rBaseP + 17] = rz2 - rnz;
 
         for (let i = 0; i < 12; i++) a[baseV + i] = 1.0;
         this.ages[idx] = 1.0;
@@ -2585,13 +3128,16 @@
             try { await this.ctx.resume(); } catch(e) {}
           }
 
-          // Decode all audio buffers from embedded base64 data
+          // Decode all audio buffers from embedded base64 data (CSP & file:// safe)
           for (const [key, dataUri] of Object.entries(SOUNDS_DATA)) {
             try {
-              const resp = await fetch(dataUri);
-              const arrayBuffer = await resp.arrayBuffer();
+              const commaIdx = dataUri.indexOf(',');
+              const b64 = commaIdx >= 0 ? dataUri.slice(commaIdx + 1) : dataUri;
+              const bin = window.atob(b64);
+              const bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
               this.buffers[key] = await new Promise((resolve, reject) => {
-                this.ctx.decodeAudioData(arrayBuffer, resolve, reject);
+                this.ctx.decodeAudioData(bytes.buffer.slice(0), resolve, reject);
               });
             } catch (err) {
               console.warn('Decode error for', key, err);
@@ -2930,6 +3476,7 @@
         this.wheels = null;
 
         this.mesh = new THREE.Group();
+        this.mesh.rotation.order = 'YXZ';
         scene.add(this.mesh);
 
         this.boosterFlame = createBoosterFlameMesh();
@@ -2946,12 +3493,30 @@
         this.velocity = new THREE.Vector2(0, 0);
         this.forwardSpeed = 0;
         this.lateralSpeed = 0;
+        this.prevForwardSpeed = 0;
+        this.prevLateralSpeed = 0;
         this.steerAngle = 0;
+        this.yawRate = 0;
+
+        // Suspension (Phase 1: pitch & roll, Phase 2: vertical bounce, Phase 5: 3D slope)
+        this.bodyPitch = 0;
+        this.pitchVel = 0;
+        this.bodyRoll = 0;
+        this.rollVel = 0;
+        this.suspensionY = 0;
+        this.suspensionYVel = 0;
+        this.bumpPhase = 0;
+        this.surfaceType = 'road';
+        this.groundHeight = 0;
+        this.slopeSin = 0;
+        this.groundPitch = 0;
 
         // Mechanics
         this.isDrifting = false;
         this.driftDir = 0;
         this.driftDuration = 0;
+        this.driftEntryTimer = 0;
+        this.rearGripFactor = 1.0;
         this.driftGauge = 0;
         this.boosters = 1;
         this.isBoosting = false;
@@ -2964,12 +3529,27 @@
         this.surfaceGrip = 1.0;
         this.surfaceTopSpeedRatio = 1.0;
 
+        // Phase 3: Dynamic weight transfer & 4-wheel surface detection
+        this.wheelData = {
+          fl: { surface: 'road', grip: 1.0, topSpeedRatio: 1.0, drag: 0.0, roughness: 0.0, load: 0.24, dist: 0 },
+          fr: { surface: 'road', grip: 1.0, topSpeedRatio: 1.0, drag: 0.0, roughness: 0.0, load: 0.24, dist: 0 },
+          rl: { surface: 'road', grip: 1.0, topSpeedRatio: 1.0, drag: 0.0, roughness: 0.0, load: 0.26, dist: 0 },
+          rr: { surface: 'road', grip: 1.0, topSpeedRatio: 1.0, drag: 0.0, roughness: 0.0, load: 0.26, dist: 0 }
+        };
+        this.longAccelSmooth = 0;
+        this.latAccelSmooth = 0;
+        this.asymmetricDragYaw = 0;
+        this.leftRightRoughDiff = 0;
+        this.curbFrac = 0;
+        this.grassFrac = 0;
+
         // Skidmarks
         this.lastLeftTirePos = new THREE.Vector3();
         this.lastRightTirePos = new THREE.Vector3();
         this.hasTireHistory = false;
 
         // Progress
+        this.trackIdx = 0;
         this.currentWaypointIdx = 0;
         this.lap = 1;
         this.checkpointsPassed = 0; // 1: 25%, 2: 50%, 3: 75%
@@ -2998,14 +3578,13 @@
       setGridPosition(gridIndex) {
         const row = Math.floor(gridIndex / 2);
         const side = (gridIndex % 2 === 0) ? -1 : 1;
-        const startP = getTrackPoint(0);
-        const nextP = getTrackPoint(0.01);
+        const tGrid = (1 - (0.022 + row * 0.015)) % 1;
+        const startP = getTrackPoint(tGrid);
+        const nextP = getTrackPoint((tGrid + 0.005) % 1);
         const dir = nextP.clone().sub(startP).normalize();
         const norm = new THREE.Vector3(-dir.z, 0, dir.x);
 
-        const pos = startP.clone()
-          .addScaledVector(dir, -16 - row * 10)
-          .addScaledVector(norm, side * 4.5);
+        const pos = startP.clone().addScaledVector(norm, side * 4.2);
 
         this.pos.copy(pos);
         this.heading = Math.atan2(dir.x, dir.z);
@@ -3014,14 +3593,50 @@
         this.velocity.set(0, 0);
         this.forwardSpeed = 0;
         this.lateralSpeed = 0;
+        this.prevForwardSpeed = 0;
+        this.prevLateralSpeed = 0;
+        this.bodyPitch = 0;
+        this.pitchVel = 0;
+        this.bodyRoll = 0;
+        this.rollVel = 0;
+        this.suspensionY = 0;
+        this.suspensionYVel = 0;
+        this.bumpPhase = 0;
+        this.surfaceType = 'road';
+        this.groundHeight = pos.y;
+        this.slopeSin = 0;
+        this.groundPitch = 0;
+        this.surfaceGrip = 1.0;
+        this.surfaceTopSpeedRatio = 1.0;
+        this.wheelData.fl = { surface: 'road', grip: 1.0, topSpeedRatio: 1.0, drag: 0.0, roughness: 0.0, load: 0.24, dist: 0 };
+        this.wheelData.fr = { surface: 'road', grip: 1.0, topSpeedRatio: 1.0, drag: 0.0, roughness: 0.0, load: 0.24, dist: 0 };
+        this.wheelData.rl = { surface: 'road', grip: 1.0, topSpeedRatio: 1.0, drag: 0.0, roughness: 0.0, load: 0.26, dist: 0 };
+        this.wheelData.rr = { surface: 'road', grip: 1.0, topSpeedRatio: 1.0, drag: 0.0, roughness: 0.0, load: 0.26, dist: 0 };
+        this.longAccelSmooth = 0;
+        this.latAccelSmooth = 0;
+        this.asymmetricDragYaw = 0;
+        this.leftRightRoughDiff = 0;
+        this.curbFrac = 0;
+        this.grassFrac = 0;
+        this.mesh.rotation.x = 0;
+        this.mesh.rotation.z = 0;
+        this.steerAngle = 0;
+        this.yawRate = 0;
         this.isDrifting = false;
+        this.driftDir = 0;
+        this.driftDuration = 0;
+        this.driftEntryTimer = 0;
+        this.rearGripFactor = 1.0;
+        this.driftYawOffset = 0;
         this.isBoosting = false;
         this.boosterTimer = 0;
         this.miniTurboTimer = 0;
         this.driftGauge = 0;
         this.boosters = 1;
+        this.trackIdx = Math.round(tGrid * NUM_WAYPOINTS) % NUM_WAYPOINTS;
         this.currentWaypointIdx = 0;
         this.lap = 1;
+        this.lapStartTime = 0;
         this.checkpointsPassed = 0; // 1: 25%, 2: 50%, 3: 75%
         this.lapProgress = 0;
         this.totalProgress = 0;
@@ -3031,18 +3646,14 @@
       }
 
       updateDistanceToTrack() {
-        let nearestIdx = this.currentWaypointIdx;
-        let minDist = Infinity;
         const totalW = waypoints.length;
-
-        for (let offset = -4; offset <= 6; offset++) {
-          const idx = (this.currentWaypointIdx + offset + totalW) % totalW;
-          const d = this.pos.distanceTo(waypoints[idx]);
-          if (d < minDist) {
-            minDist = d;
-            nearestIdx = idx;
-          }
+        let centerInfo = getTrackDistanceInfo(this.pos.x, this.pos.z, this.trackIdx, 6, 6);
+        if (centerInfo.dist > WALL_LIMIT + 4) {
+          centerInfo = getTrackDistanceInfo(this.pos.x, this.pos.z, 0, 0, totalW - 1);
         }
+        this.trackIdx = centerInfo.nearestIdx;
+        const nearestIdx = centerInfo.nearestIdx;
+        const minDist = centerInfo.dist;
 
         // Checkpoints along the 100-waypoint track (25, 50, 75)
         if (nearestIdx >= 20 && nearestIdx <= 35) {
@@ -3061,6 +3672,7 @@
           // Only complete a lap if player drove through all 3 checkpoints of the track
           if (this.checkpointsPassed >= 3) {
             this.lap++;
+            this.lapStartTime = performance.now();
             this.checkpointsPassed = 0;
             if (this.lap > TOTAL_LAPS) {
               this.finished = true;
@@ -3072,63 +3684,117 @@
         this.lapProgress = this.currentWaypointIdx / totalW;
         this.totalProgress = (Math.min(this.lap, TOTAL_LAPS + 1) - 1) + this.lapProgress;
 
-        this.distFromCenter = minDist;
-        const trackHalfW = ROAD_WIDTH / 2;
-        if (minDist > trackHalfW + 1.2) {
-          this.surfaceGrip = 0.45;
-          this.surfaceTopSpeedRatio = 0.55;
-        } else {
-          this.surfaceGrip = 1.0;
-          this.surfaceTopSpeedRatio = 1.0;
+        const fwdX = Math.sin(this.heading);
+        const fwdZ = Math.cos(this.heading);
+        const leftX = Math.cos(this.heading);
+        const leftZ = -Math.sin(this.heading);
+
+        const wheelOffsets = [
+          ['fl',  WHEEL_HALF_BASE,  WHEEL_HALF_TRACK],
+          ['fr',  WHEEL_HALF_BASE, -WHEEL_HALF_TRACK],
+          ['rl', -WHEEL_HALF_BASE,  WHEEL_HALF_TRACK],
+          ['rr', -WHEEL_HALF_BASE, -WHEEL_HALF_TRACK]
+        ];
+
+        let weightedGrip = 0;
+        let weightedTopSpeed = 0;
+        let curbCount = 0;
+        let grassCount = 0;
+
+        for (let i = 0; i < 4; i++) {
+          const [key, longOff, latOff] = wheelOffsets[i];
+          const wx = this.pos.x + fwdX * longOff + leftX * latOff;
+          const wz = this.pos.z + fwdZ * longOff + leftZ * latOff;
+          const wInfo = getTrackDistanceInfo(wx, wz, nearestIdx, 2, 2);
+          const surf = classifySurface(wInfo.dist);
+          const w = this.wheelData[key];
+          w.surface = surf.type;
+          w.grip = surf.grip;
+          w.topSpeedRatio = surf.topSpeedRatio;
+          w.drag = surf.drag;
+          w.roughness = surf.roughness;
+          w.dist = wInfo.dist;
+
+          weightedGrip += w.load * w.grip;
+          weightedTopSpeed += w.load * w.topSpeedRatio;
+          if (surf.type === 'curb') curbCount++;
+          else if (surf.type === 'grass') grassCount++;
         }
 
+        this.distFromCenter = minDist;
+        this.groundHeight = centerInfo.cy;
+        this.pos.y = centerInfo.cy;
+        const fwdDotTrack = fwdX * centerInfo.dirX + fwdZ * centerInfo.dirZ;
+        const trueSin = centerInfo.dirY / Math.hypot(1, centerInfo.dirY);
+        this.slopeSin = THREE.MathUtils.clamp(trueSin * fwdDotTrack, -0.35, 0.35);
+        this.surfaceGrip = THREE.MathUtils.clamp(weightedGrip, 0.45, 1.0);
+        this.surfaceTopSpeedRatio = THREE.MathUtils.clamp(weightedTopSpeed, 0.55, 1.0);
+        this.curbFrac = curbCount * 0.25;
+        this.grassFrac = grassCount * 0.25;
+        this.surfaceType = grassCount > 0 ? 'grass' : (curbCount > 0 ? 'curb' : 'road');
+
+        // Load-weighted left vs right drag difference -> asymmetric pull toward rougher/grass side
+        const wFL = this.wheelData.fl, wFR = this.wheelData.fr;
+        const wRL = this.wheelData.rl, wRR = this.wheelData.rr;
+        const leftLoad = Math.max(0.05, wFL.load + wRL.load);
+        const rightLoad = Math.max(0.05, wFR.load + wRR.load);
+        const leftDrag = (wFL.load * wFL.drag + wRL.load * wRL.drag) / leftLoad;
+        const rightDrag = (wFR.load * wFR.drag + wRR.load * wRR.drag) / rightLoad;
+        this.asymmetricDragYaw = THREE.MathUtils.clamp(leftDrag - rightDrag, -1, 1);
+
+        const leftRough = 0.5 * (wFL.roughness + wRL.roughness);
+        const rightRough = 0.5 * (wFR.roughness + wRR.roughness);
+        this.leftRightRoughDiff = leftRough - rightRough;
+
         // --- Smooth Continuous Wall Collision (No Stutter/Freezes) ---
-        if (minDist > trackHalfW + 1.2) {
-          const centerPt = waypoints[this.currentWaypointIdx];
-          const toCenter = centerPt.clone().sub(this.pos);
-          toCenter.y = 0;
-          const normalInward = toCenter.normalize();
+        if (minDist > WALL_LIMIT) {
+          const toCenter = new THREE.Vector3(centerInfo.cx - this.pos.x, 0, centerInfo.cz - this.pos.z);
+          if (toCenter.lengthSq() > 1e-8) {
+            const normalInward = toCenter.normalize();
+            const penetration = minDist - WALL_LIMIT;
+            this.pos.addScaledVector(normalInward, penetration * 0.45);
+            this.mesh.position.set(this.pos.x, this.pos.y + this.suspensionY, this.pos.z);
 
-          // Smooth positional spring repulsion
-          const penetration = minDist - (trackHalfW + 1.2);
-          this.pos.addScaledVector(normalInward, penetration * 0.45);
+            const currentVel = new THREE.Vector3(this.velocity.x, 0, this.velocity.y);
+            const dot = currentVel.dot(normalInward);
+            if (dot < 0) {
+              const impulse = normalInward.clone().multiplyScalar(-(1 + 0.48) * dot);
+              currentVel.add(impulse);
+              currentVel.multiplyScalar(0.92);
 
-          // Momentum deflection
-          const currentVel = new THREE.Vector3(this.velocity.x, 0, this.velocity.y);
-          const dot = currentVel.dot(normalInward);
-          if (dot < 0) {
-            // Rebound normal velocity with spring elasticity
-            const impulse = normalInward.clone().multiplyScalar(-(1 + 0.48) * dot);
-            currentVel.add(impulse);
-            currentVel.multiplyScalar(0.92); // Glancing wall friction
+              this.velocity.x = currentVel.x;
+              this.velocity.y = currentVel.z;
+              this.forwardSpeed = currentVel.x * fwdX + currentVel.z * fwdZ;
+              this.lateralSpeed = currentVel.x * leftX + currentVel.z * leftZ;
+              this.yawRate *= 0.45;
 
-            this.velocity.x = currentVel.x;
-            this.velocity.y = currentVel.z;
-            this.forwardSpeed *= 0.88;
-            this.lateralSpeed = -this.lateralSpeed * 0.45;
-
-            emitCollisionSparks(this.pos, 8);
-            if (this.isPlayer) triggerSmoothCrash(0.5);
+              emitCollisionSparks(this.pos, 8);
+              if (this.isPlayer) triggerSmoothCrash(0.5);
+            }
           }
         }
       }
 
-      applyPhysics(gasInput, brakeInput, steerInput, shiftInput, boosterTriggerInput) {
+      applyPhysics(gasInput, brakeInput, steerInput, shiftInput, boosterTriggerInput, dt = 1 / 60) {
+        const clampedDt = Math.min(Math.max(dt, 1 / 240), 0.05);
+        const stepScale = clampedDt * 60; // normalized to 60Hz baseline
+
         const fwdX = Math.sin(this.heading);
         const fwdZ = Math.cos(this.heading);
         const rightX = Math.cos(this.heading);
         const rightZ = -Math.sin(this.heading);
 
-        this.steerAngle = steerInput;
+        const steerAlpha = 1 - Math.exp(-24 * clampedDt);
+        this.steerAngle += (steerInput - this.steerAngle) * steerAlpha;
         const currentKmh = Math.max(0, this.forwardSpeed * KMH_PER_UNIT);
 
         if (boosterTriggerInput) this.triggerN2OBooster();
 
         if (this.isBoosting) {
-          this.boosterTimer -= 1 / 60;
+          this.boosterTimer -= clampedDt;
           if (this.boosterTimer <= 0) this.isBoosting = false;
         }
-        if (this.miniTurboTimer > 0) this.miniTurboTimer -= 1 / 60;
+        if (this.miniTurboTimer > 0) this.miniTurboTimer -= clampedDt;
 
         let targetTopKmh = this.baseMaxKmh;
         if (this.isBoosting) targetTopKmh = 250.0;
@@ -3137,17 +3803,22 @@
         const effectiveTopKmh = targetTopKmh * this.surfaceTopSpeedRatio;
         const effectiveTopUnits = effectiveTopKmh / KMH_PER_UNIT;
 
-        // Shift-Drift
-        const wantsDrift = shiftInput && Math.abs(steerInput) > 0.15 && currentKmh > 40;
-        if (wantsDrift) {
+        // Phase 4: Physics-driven Shift-Drift (supports counter-steering while Shift is held)
+        const canStartDrift = shiftInput && Math.abs(steerInput) > 0.15 && currentKmh > 40;
+        const canKeepDrift = this.isDrifting && shiftInput && currentKmh > 32;
+        if (canStartDrift || canKeepDrift) {
           if (!this.isDrifting) {
             this.isDrifting = true;
             this.driftDir = steerInput > 0 ? 1 : -1;
             this.driftDuration = 0;
+            this.driftEntryTimer = 0.14;
           }
-          this.driftDuration += 1 / 60;
+          this.driftDuration += clampedDt;
+          if (this.driftEntryTimer > 0) {
+            this.driftEntryTimer = Math.max(0, this.driftEntryTimer - clampedDt);
+          }
 
-          const chargeRate = (currentKmh / 150) * 1.1;
+          const chargeRate = (currentKmh / 150) * 1.1 * stepScale;
           this.driftGauge += chargeRate;
           if (this.driftGauge >= 100) {
             if (this.boosters < 2) {
@@ -3158,19 +3829,28 @@
             }
           }
 
-          const targetDriftYaw = this.driftDir * 0.44;
-          this.driftYawOffset = THREE.MathUtils.lerp(this.driftYawOffset, targetDriftYaw, 0.18);
+          // Subtle visual body lead (0.14 rad) on top of real physical drift slip angle (~15-24 deg)
+          const targetDriftYaw = this.driftDir * 0.14;
+          const driftLerp = 1 - Math.pow(1 - 0.18, stepScale);
+          this.driftYawOffset = THREE.MathUtils.lerp(this.driftYawOffset, targetDriftYaw, driftLerp);
         } else {
           if (this.isDrifting) {
             if (this.driftDuration > 0.32 && gasInput > 0) this.triggerMiniTurbo();
             this.isDrifting = false;
             if (this.isPlayer) engineAudio.setDrifting(false);
           }
-          this.driftYawOffset = THREE.MathUtils.lerp(this.driftYawOffset, 0, 0.2);
+          this.driftEntryTimer = 0;
+          const recoverLerp = 1 - Math.pow(1 - 0.2, stepScale);
+          this.driftYawOffset = THREE.MathUtils.lerp(this.driftYawOffset, 0, recoverLerp);
         }
 
-        const rearLeft = this.pos.clone().add(new THREE.Vector3(rightX * -1.05 - fwdX * 1.2, 0, rightZ * -1.05 - fwdZ * 1.2));
-        const rearRight = this.pos.clone().add(new THREE.Vector3(rightX * 1.05 - fwdX * 1.2, 0, rightZ * 1.05 - fwdZ * 1.2));
+        // Smooth rear lateral grip drop during drift & clean recovery on release
+        const targetRearGrip = this.isDrifting ? 0.36 : 1.0;
+        const rearGripAlpha = 1 - Math.exp(-(this.isDrifting ? 15 : 11) * clampedDt);
+        this.rearGripFactor += (targetRearGrip - this.rearGripFactor) * rearGripAlpha;
+
+        const rearLeft = new THREE.Vector3(this.pos.x + rightX * -1.05 - fwdX * 1.2, this.pos.y, this.pos.z + rightZ * -1.05 - fwdZ * 1.2);
+        const rearRight = new THREE.Vector3(this.pos.x + rightX * 1.05 - fwdX * 1.2, this.pos.y, this.pos.z + rightZ * 1.05 - fwdZ * 1.2);
 
         if (this.isDrifting && this.isPlayer) {
           engineAudio.setDrifting(true);
@@ -3180,7 +3860,7 @@
 
         const shouldSkid = this.isDrifting || this.isBoosting || (brakeInput > 0 && currentKmh > 35) || (Math.abs(this.lateralSpeed) > 0.07 && currentKmh > 50);
         if (shouldSkid && this.hasTireHistory) {
-          const distMoved = this.pos.distanceTo(this.lastLeftTirePos);
+          const distMoved = rearLeft.distanceTo(this.lastLeftTirePos);
           if (distMoved > 0.45) {
             skidmarkManager.addStamp(this.lastLeftTirePos, rearLeft, this.lastRightTirePos, rearRight);
             this.lastLeftTirePos.copy(rearLeft);
@@ -3193,67 +3873,228 @@
         }
 
         const speedNorm = THREE.MathUtils.clamp(currentKmh / 250, 0, 1);
-        let maxSteer = THREE.MathUtils.lerp(0.048, 0.015, speedNorm);
-        if (this.isDrifting) maxSteer *= 1.35;
-        const steerDir = this.forwardSpeed >= -0.01 ? 1 : -1;
-        this.heading += steerInput * maxSteer * steerDir;
+
+        // Phase 4: Separate front/rear axle grip from dynamic 4-wheel loads & per-wheel surfaces
+        const gFL = wheelEffectiveGrip(this.wheelData.fl);
+        const gFR = wheelEffectiveGrip(this.wheelData.fr);
+        const gRL = wheelEffectiveGrip(this.wheelData.rl);
+        const gRR = wheelEffectiveGrip(this.wheelData.rr);
+        const frontGripCap = gFL + gFR;
+        const rearGripCap = gRL + gRR;
+        const rearTraction = THREE.MathUtils.clamp(rearGripCap / 0.52, 0.42, 1.12);
 
         let engineForce = 0;
         if (gasInput > 0) {
           const speedRatio = THREE.MathUtils.clamp(this.forwardSpeed / effectiveTopUnits, 0, 1);
-          const accelCurve = Math.pow(Math.max(0, 1 - speedRatio), 1.12);
-          let baseForce = 0.020 * accelCurve * this.surfaceGrip;
+          const accelCurve = Math.max(0.22, Math.pow(Math.max(0, 1 - speedRatio * 0.8), 1.05));
+          let baseForce = 0.020 * accelCurve * Math.min(1.05, rearTraction);
 
-          if (this.isBoosting) baseForce += 0.038;
-          else if (this.miniTurboTimer > 0) baseForce += 0.022;
+          if (this.isBoosting) baseForce += 0.026 * Math.max(0.3, 1 - speedRatio * 0.65);
+          else if (this.miniTurboTimer > 0) baseForce += 0.015 * Math.max(0.3, 1 - speedRatio * 0.65);
           engineForce = baseForce;
         }
 
         let brakeForce = 0;
         if (brakeInput > 0) {
-          if (this.forwardSpeed > 0.02) brakeForce = -0.042;
-          else {
+          if (this.forwardSpeed > 0.02) {
+            brakeForce = -0.042 * THREE.MathUtils.clamp(frontGripCap + rearGripCap, 0.50, 1.05);
+          } else {
             const maxRev = MAX_REVERSE_SPEED * this.surfaceTopSpeedRatio;
-            if (this.forwardSpeed > -maxRev) brakeForce = -0.014 * this.surfaceGrip;
+            if (this.forwardSpeed > -maxRev) brakeForce = -0.014 * Math.min(1.05, rearTraction);
           }
         }
 
-        const rollingDrag = 0.0018 * Math.sign(this.forwardSpeed);
-        const aeroDrag = 0.010 * this.forwardSpeed * Math.abs(this.forwardSpeed);
-        this.forwardSpeed += (engineForce + brakeForce - (rollingDrag + aeroDrag));
+        let maxSteerRad = THREE.MathUtils.lerp(0.38, 0.22, speedNorm);
+        if (this.isDrifting) maxSteerRad *= 1.12;
+        const deltaPhys = this.steerAngle * maxSteerRad;
 
-        if (this.forwardSpeed > effectiveTopUnits) {
-          this.forwardSpeed = THREE.MathUtils.lerp(this.forwardSpeed, effectiveTopUnits, 0.12);
+        // Sub-stepped 4-wheel lateral tire + yaw dynamics (subDt <= 1/240s for stability across 20-144Hz)
+        const physSubSteps = Math.max(2, Math.ceil(clampedDt * 240));
+        const physSubDt = clampedDt / physSubSteps;
+        const physSubScale = physSubDt * 60;
+
+        // Quadratic aerodynamic downforce (v^2): natural slide at 110 km/h, planted cornering at 250 km/h
+        const aeroDownforce = 1.0 + 1.55 * speedNorm * speedNorm;
+        const C_LAT = 1.72 * aeroDownforce;
+        const STIFF_F = 4.2;
+        const STIFF_R_GRIP = 5.0;
+        const STIFF_R_DRIFT = 1.8;
+        const stiffR = THREE.MathUtils.lerp(
+          STIFF_R_DRIFT,
+          STIFF_R_GRIP,
+          THREE.MathUtils.clamp((this.rearGripFactor - 0.36) / 0.64, 0, 1)
+        );
+        const YAW_GAIN = 12.5;
+        const YAW_DAMP = 1.4;
+        const ROT_ARM = 2.6;
+
+        let avgLatAccel = 0;
+
+        for (let s = 0; s < physSubSteps; s++) {
+          const speedAbs = Math.abs(this.forwardSpeed);
+          const speedMag = Math.hypot(this.forwardSpeed, this.lateralSpeed);
+          const moveFade = THREE.MathUtils.clamp(speedMag / 0.04, 0, 1);
+          const vRef = Math.max(speedAbs, 0.20);
+          const rotTerm = (ROT_ARM * this.yawRate) / 60;
+
+          const steerEff = this.forwardSpeed >= -0.005 ? deltaPhys : -deltaPhys;
+          const alphaF = steerEff - Math.atan2(this.lateralSpeed + rotTerm, vRef);
+          const alphaR = -Math.atan2(this.lateralSpeed - rotTerm, vRef);
+
+          const frontMult = this.isDrifting ? 0.92 : 1.0;
+          const Ff = frontGripCap * frontMult * C_LAT * Math.tanh(alphaF * STIFF_F) * moveFade;
+          const Fr = rearGripCap * this.rearGripFactor * C_LAT * Math.tanh(alphaR * stiffR) * moveFade;
+
+          let driftYawKick = 0;
+          if (this.isDrifting && this.forwardSpeed > 0.15) {
+            if (this.driftEntryTimer > 0) {
+              driftYawKick = this.driftDir * 4.8 * (this.driftEntryTimer / 0.14);
+            }
+            if (this.steerAngle * this.driftDir > 0.1) {
+              driftYawKick += this.driftDir * 0.55 * THREE.MathUtils.clamp(speedNorm, 0.3, 1);
+            }
+          }
+
+          const speedPullScale = THREE.MathUtils.clamp(this.forwardSpeed / 0.7, -1, 1);
+          const dragTorque = this.asymmetricDragYaw * speedPullScale * 2.0;
+
+          // Progressive anti-spinout guard above ~24 deg slip angle
+          const slipAngle = this.forwardSpeed > 0.08 ? Math.atan2(-this.lateralSpeed, this.forwardSpeed) : 0;
+          let spinGuard = 0;
+          if (Math.abs(slipAngle) > 0.42) {
+            spinGuard = -Math.sign(slipAngle) * (Math.abs(slipAngle) - 0.42) * 22.0;
+          }
+
+          const dvlDt = (Ff + Fr) - this.yawRate * this.forwardSpeed;
+          const domegaDt = (Ff - Fr) * YAW_GAIN + driftYawKick + dragTorque + spinGuard - this.yawRate * YAW_DAMP;
+
+          const rollingDrag = 0.0018 * Math.sign(this.forwardSpeed);
+          const aeroDrag = 0.0038 * this.forwardSpeed * Math.abs(this.forwardSpeed);
+          const scrubDrag = (Math.abs(Ff * Math.sin(deltaPhys)) * 0.0005 + Math.abs(this.lateralSpeed) * 0.0016) * Math.sign(this.forwardSpeed);
+          const slopeForce = -SLOPE_GRAVITY * this.slopeSin;
+          const prevSubFwd = this.forwardSpeed;
+          this.forwardSpeed += (engineForce + brakeForce + slopeForce - (rollingDrag + aeroDrag + scrubDrag)) * physSubScale;
+
+          if (this.forwardSpeed > effectiveTopUnits) {
+            if (prevSubFwd <= effectiveTopUnits) {
+              this.forwardSpeed = effectiveTopUnits;
+            } else {
+              const topLerp = 1 - Math.pow(1 - 0.12, physSubScale);
+              this.forwardSpeed = THREE.MathUtils.lerp(this.forwardSpeed, effectiveTopUnits, topLerp);
+            }
+          }
+          if (this.forwardSpeed < -MAX_REVERSE_SPEED) this.forwardSpeed = -MAX_REVERSE_SPEED;
+
+          this.lateralSpeed += dvlDt * physSubDt;
+          if (speedMag < 0.06) this.lateralSpeed *= Math.pow(0.75, physSubScale);
+          this.lateralSpeed = THREE.MathUtils.clamp(this.lateralSpeed, -0.55, 0.55);
+
+          this.yawRate += domegaDt * physSubDt;
+          if (speedMag < 0.025) this.yawRate *= Math.pow(0.6, physSubScale);
+          this.yawRate = THREE.MathUtils.clamp(this.yawRate, -2.5, 2.5);
+
+          this.heading += this.yawRate * physSubDt;
+
+          const sFwdX = Math.sin(this.heading);
+          const sFwdZ = Math.cos(this.heading);
+          const sLeftX = Math.cos(this.heading);
+          const sLeftZ = -Math.sin(this.heading);
+          this.velocity.x = sFwdX * this.forwardSpeed + sLeftX * this.lateralSpeed;
+          this.velocity.y = sFwdZ * this.forwardSpeed + sLeftZ * this.lateralSpeed;
+
+          if (Math.abs(this.velocity.x) < 0.0005 && Math.abs(this.velocity.y) < 0.0005 && gasInput === 0 && brakeInput === 0) {
+            this.velocity.set(0, 0);
+            this.forwardSpeed = 0;
+            this.lateralSpeed = 0;
+            this.yawRate = 0;
+          }
+
+          this.pos.x += this.velocity.x * physSubScale;
+          this.pos.z += this.velocity.y * physSubScale;
+
+          avgLatAccel += (Ff + Fr) / physSubSteps;
         }
-        if (this.forwardSpeed < -MAX_REVERSE_SPEED) this.forwardSpeed = -MAX_REVERSE_SPEED;
 
-        const driftGrip = this.isDrifting ? 0.90 : (speedNorm > 0.6 && Math.abs(steerInput) > 0.6 ? 0.88 : 0.76);
-        const gripRetention = (1 - (0.24 * this.surfaceGrip)) * driftGrip;
-        this.lateralSpeed *= gripRetention;
+        // Phase 1 + Phase 3: Smoothed accelerations for weight transfer & pitch/roll springs
+        const rawLongAccel = THREE.MathUtils.clamp((this.forwardSpeed - this.prevForwardSpeed) / clampedDt, -4.5, 4.5);
+        const rawLatAccel = THREE.MathUtils.clamp(avgLatAccel, -4.5, 4.5);
+        this.prevForwardSpeed = this.forwardSpeed;
+        this.prevLateralSpeed = this.lateralSpeed;
 
-        if (this.isDrifting) {
-          this.lateralSpeed += this.driftDir * 0.020 * speedNorm;
+        const accelAlpha = 1 - Math.exp(-16 * clampedDt);
+        this.longAccelSmooth += (rawLongAccel - this.longAccelSmooth) * accelAlpha;
+        this.latAccelSmooth += (rawLatAccel - this.latAccelSmooth) * accelAlpha;
+
+        // Phase 3: Dynamic 4-wheel weight transfer (normalized sum === 1.0)
+        const longShift = THREE.MathUtils.clamp(this.longAccelSmooth * 0.085, -0.18, 0.18);
+        const frontShare = 0.48 - longShift;
+        const rearShare = 1.0 - frontShare;
+        const latShift = THREE.MathUtils.clamp(this.latAccelSmooth * 0.14, -0.26, 0.26);
+        const leftRatio = 0.5 - latShift;
+        const rightRatio = 0.5 + latShift;
+
+        const lFL = THREE.MathUtils.clamp(frontShare * leftRatio, 0.05, 0.55);
+        const lFR = THREE.MathUtils.clamp(frontShare * rightRatio, 0.05, 0.55);
+        const lRL = THREE.MathUtils.clamp(rearShare * leftRatio, 0.05, 0.55);
+        const lRR = THREE.MathUtils.clamp(rearShare * rightRatio, 0.05, 0.55);
+        const loadSum = lFL + lFR + lRL + lRR;
+        this.wheelData.fl.load = lFL / loadSum;
+        this.wheelData.fr.load = lFR / loadSum;
+        this.wheelData.rl.load = lRL / loadSum;
+        this.wheelData.rr.load = lRR / loadSum;
+
+        // Phase 2 + Phase 3: Per-wheel surface mix for vertical bounce & subtle curb roll
+        const speedFactor = THREE.MathUtils.clamp(Math.abs(this.forwardSpeed) * 1.4, 0, 1);
+        const roadFrac = Math.max(0, 1 - this.curbFrac - this.grassFrac);
+        const roadBumpBase = speedFactor > 0.3 ? 0.015 : 0;
+        const bumpAmp = (roadBumpBase * roadFrac + 0.085 * this.curbFrac + 0.13 * this.grassFrac) * speedFactor;
+        const bumpFreq = (10 * roadFrac + 16 * this.curbFrac + 12 * this.grassFrac) +
+          speedFactor * (6 * roadFrac + 10 * this.curbFrac + 8 * this.grassFrac);
+        this.bumpPhase += bumpFreq * clampedDt;
+        const grassJitter = this.grassFrac > 0 ? Math.sin(this.bumpPhase * 2.1) * 0.045 * this.grassFrac * speedFactor : 0;
+        const rideLift = (0.02 * this.curbFrac + 0.075 * this.grassFrac) * speedFactor;
+        const targetY = rideLift + Math.sin(this.bumpPhase) * bumpAmp + grassJitter;
+
+        // Positive rotation.x dips nose down (brake dive); negative lifts nose up (accel squat)
+        const targetPitch = THREE.MathUtils.clamp(-this.longAccelSmooth * 0.11, -0.095, 0.12);
+        // Lean outward from turn direction + subtle one-sided curb/grass roll wiggle
+        const asymRollBump = this.leftRightRoughDiff * Math.sin(this.bumpPhase) * 0.035 * speedFactor;
+        const targetRoll = THREE.MathUtils.clamp(this.latAccelSmooth * 0.065 - this.lateralSpeed * 0.18 + asymRollBump, -0.18, 0.18);
+
+        const subSteps = clampedDt > 0.025 ? 2 : 1;
+        const subDt = clampedDt / subSteps;
+        const pitchK = 55, pitchC = 11;
+        const rollK = 50, rollC = 10;
+        const vertK = 240, vertC = 14;
+        for (let s = 0; s < subSteps; s++) {
+          const pitchAcc = (targetPitch - this.bodyPitch) * pitchK - this.pitchVel * pitchC;
+          this.pitchVel += pitchAcc * subDt;
+          this.bodyPitch += this.pitchVel * subDt;
+
+          const rollAcc = (targetRoll - this.bodyRoll) * rollK - this.rollVel * rollC;
+          this.rollVel += rollAcc * subDt;
+          this.bodyRoll += this.rollVel * subDt;
+
+          const vertAcc = (targetY - this.suspensionY) * vertK - this.suspensionYVel * vertC;
+          this.suspensionYVel += vertAcc * subDt;
+          this.suspensionY += this.suspensionYVel * subDt;
         }
+        this.bodyPitch = THREE.MathUtils.clamp(this.bodyPitch, -0.15, 0.18);
+        this.bodyRoll = THREE.MathUtils.clamp(this.bodyRoll, -0.24, 0.24);
+        this.suspensionY = THREE.MathUtils.clamp(this.suspensionY, -0.06, 0.22);
 
-        this.velocity.x = fwdX * this.forwardSpeed + rightX * this.lateralSpeed;
-        this.velocity.y = fwdZ * this.forwardSpeed + rightZ * this.lateralSpeed;
+        // Phase 5: Smoothly align chassis pitch to 3D track slope
+        const targetGroundPitch = -Math.asin(THREE.MathUtils.clamp(this.slopeSin, -0.35, 0.35));
+        const pitchAlignAlpha = 1 - Math.exp(-12 * clampedDt);
+        this.groundPitch += (targetGroundPitch - this.groundPitch) * pitchAlignAlpha;
 
-        if (Math.abs(this.velocity.x) < 0.0005 && Math.abs(this.velocity.y) < 0.0005 && gasInput === 0 && brakeInput === 0) {
-          this.velocity.set(0, 0);
-          this.forwardSpeed = 0;
-          this.lateralSpeed = 0;
-        }
-
-        this.pos.x += this.velocity.x;
-        this.pos.z += this.velocity.y;
-        this.mesh.position.copy(this.pos);
-
+        this.mesh.position.set(this.pos.x, this.pos.y + this.suspensionY, this.pos.z);
         this.mesh.rotation.y = this.heading + this.driftYawOffset;
-        const rollTilt = THREE.MathUtils.clamp(-this.lateralSpeed * 0.45, -0.14, 0.14);
-        this.mesh.rotation.z = rollTilt;
+        this.mesh.rotation.x = this.groundPitch + this.bodyPitch;
+        this.mesh.rotation.z = this.bodyRoll;
 
         if (this.wheels) {
-          const wheelRoll = this.forwardSpeed * 2.8;
+          const wheelRoll = this.forwardSpeed * 2.8 * stepScale;
           if (this.wheels.frontLeft) this.wheels.frontLeft.rotation.x -= wheelRoll;
           if (this.wheels.frontRight) this.wheels.frontRight.rotation.x -= wheelRoll;
           if (this.wheels.backLeft) this.wheels.backLeft.rotation.x -= wheelRoll;
@@ -3309,6 +4150,8 @@
             kA.pos.z -= nz * overlap * 0.65;
             kB.pos.x += nx * overlap * 0.65;
             kB.pos.z += nz * overlap * 0.65;
+            kA.mesh.position.set(kA.pos.x, kA.pos.y + kA.suspensionY, kA.pos.z);
+            kB.mesh.position.set(kB.pos.x, kB.pos.y + kB.suspensionY, kB.pos.z);
 
             // Elastic impulse
             const relVx = kB.velocity.x - kA.velocity.x;
@@ -3324,8 +4167,18 @@
               kB.velocity.x += nx * impulse;
               kB.velocity.y += nz * impulse;
 
-              kA.lateralSpeed -= nx * impulse * 0.25;
-              kB.lateralSpeed += nx * impulse * 0.25;
+              // Project world velocities back into each kart's local basis so impulses persist
+              const fwdAx = Math.sin(kA.heading), fwdAz = Math.cos(kA.heading);
+              const rightAx = Math.cos(kA.heading), rightAz = -Math.sin(kA.heading);
+              kA.forwardSpeed = kA.velocity.x * fwdAx + kA.velocity.y * fwdAz;
+              kA.lateralSpeed = kA.velocity.x * rightAx + kA.velocity.y * rightAz;
+
+              const fwdBx = Math.sin(kB.heading), fwdBz = Math.cos(kB.heading);
+              const rightBx = Math.cos(kB.heading), rightBz = -Math.sin(kB.heading);
+              kB.forwardSpeed = kB.velocity.x * fwdBx + kB.velocity.y * fwdBz;
+              kB.lateralSpeed = kB.velocity.x * rightBx + kB.velocity.y * rightBz;
+              kA.yawRate *= 0.6;
+              kB.yawRate *= 0.6;
 
               const impactKmh = Math.abs(vNormal) * KMH_PER_UNIT;
               if (impactKmh > 10) {
@@ -3441,6 +4294,8 @@
       });
     }
 
+    let setMobileTouchActive = () => {};
+
     function resetRace() {
       allKarts.forEach((k) => {
         k.mesh.visible = true;
@@ -3458,7 +4313,9 @@
 
       startTime = 0;
       finalTimeStr = '00:00.00';
+      cameraCrashKick.set(0, 0, 0);
       gameState = 'START';
+      setMobileTouchActive(false);
       confettiParticles.visible = false;
       document.getElementById('podium-screen').style.display = 'none';
       document.getElementById('ui-layer').style.opacity = '1';
@@ -3472,6 +4329,7 @@
 
     function runCountdown(onComplete) {
       gameState = 'COUNTDOWN';
+      setMobileTouchActive(true);
       countdownOverlay.style.display = 'flex';
       let step = 3;
 
@@ -3489,6 +4347,7 @@
           step--;
           gameState = 'RACING';
           startTime = performance.now();
+          allKarts.forEach((k) => { k.lapStartTime = startTime; });
           if (onComplete) onComplete();
           setTimeout(() => {
             countdownOverlay.style.display = 'none';
@@ -3514,6 +4373,9 @@
       }
     });
     window.addEventListener('keyup', (e) => keys[e.code] = false);
+    window.addEventListener('pointerdown', () => {
+      try { window.focus(); } catch (e) {}
+    });
 
     // UI Hooks
     const hudPosNum = document.getElementById('hud-pos-num');
@@ -3618,7 +4480,7 @@
       return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}.${centis.toString().padStart(2, '0')}`;
     }
 
-    function updatePlayer() {
+    function updatePlayer(dt = 1 / 60) {
       let gas = 0;
       let brake = 0;
       let steer = 0;
@@ -3631,14 +4493,15 @@
         if (keys['ArrowLeft'] || keys['KeyA']) steer += 1;
         if (keys['ArrowRight'] || keys['KeyD']) steer -= 1;
         if (keys['ShiftLeft'] || keys['ShiftRight']) drift = true;
+        if (keys['Space'] || keys['ControlLeft'] || keys['ControlRight']) boost = true;
       }
 
-      playerKart.applyPhysics(gas, brake, steer, drift, boost);
+      playerKart.applyPhysics(gas, brake, steer, drift, boost, dt);
     }
 
-    function updateAI(ai) {
+    function updateAI(ai, dt = 1 / 60) {
       if (gameState !== 'RACING') {
-        ai.applyPhysics(0, 0, 0, false, false);
+        ai.applyPhysics(0, 0, 0, false, false, dt);
         return;
       }
 
@@ -3653,7 +4516,9 @@
       targetP.addScaledVector(norm, ai.aiOffset);
 
       const turnCheckIdx = (ai.currentWaypointIdx + 6) % totalW;
-      const turnDir = waypoints[turnCheckIdx].clone().sub(ai.pos).normalize();
+      const turnDir = waypoints[turnCheckIdx].clone().sub(ai.pos);
+      turnDir.y = 0;
+      turnDir.normalize();
       const currentHeadingVec = new THREE.Vector3(Math.sin(ai.heading), 0, Math.cos(ai.heading));
       const angleToTurn = currentHeadingVec.angleTo(turnDir);
 
@@ -3692,7 +4557,7 @@
         }
       }
 
-      ai.applyPhysics(gas, brake, steer, aiDrift, aiBoost);
+      ai.applyPhysics(gas, brake, steer, aiDrift, aiBoost, dt);
     }
 
     let currentFov = 60;
@@ -3723,9 +4588,10 @@
       cameraCrashKick.multiplyScalar(0.85);
       cameraShake.add(cameraCrashKick);
 
+      const slopeCamLift = -playerKart.slopeSin * baseDist * 0.45;
       const desiredCamPos = playerKart.pos.clone().add(new THREE.Vector3(
         -Math.sin(playerKart.heading) * baseDist + cameraShake.x,
-        baseHeight + cameraShake.y,
+        baseHeight + slopeCamLift + cameraShake.y,
         -Math.cos(playerKart.heading) * baseDist + cameraShake.z
       ));
 
@@ -3733,20 +4599,15 @@
 
       const lookTarget = playerKart.pos.clone().add(new THREE.Vector3(
         Math.sin(playerKart.heading) * 4.5,
-        1.5,
+        1.5 + playerKart.slopeSin * 4.5,
         Math.cos(playerKart.heading) * 4.5
       ));
       camera.lookAt(lookTarget);
-
-      const screenWarp = document.getElementById('screen-warp-vignette');
-      if (screenWarp) {
-        screenWarp.style.opacity = (playerKart.isBoosting || playerKmh > 185) ? '1' : '0';
-      }
     }
 
     function updateHUD() {
       const dict = I18N[currentLang];
-      const playerKmh = Math.round(playerKart.speedKmh);
+      const playerKmh = Math.round(Math.max(0, playerKart.forwardSpeed * KMH_PER_UNIT));
 
       // Digital Speedometer and Curved Neon Arc
       const speedValEl = document.getElementById('hud-speed-val');
@@ -3793,22 +4654,30 @@
 
       // Top-Left Rank Position
       const posNumEl = document.getElementById('hud-pos-num');
-      if (posNumEl) posNumEl.textContent = playerKart.rank;
+      if (posNumEl) {
+        const sorted = [...allKarts].sort((a, b) => b.totalProgress - a.totalProgress);
+        const rank = sorted.indexOf(playerKart) + 1;
+        posNumEl.textContent = rank;
+        const suffixEl = document.getElementById('hud-rank-suffix');
+        if (suffixEl) suffixEl.textContent = rank === 1 ? 'st' : rank === 2 ? 'nd' : rank === 3 ? 'rd' : 'th';
+      }
 
       // Top-Right Lap and Timers
       const lapValEl = document.getElementById('hud-lap-val');
-      if (lapValEl) lapValEl.textContent = Math.min(playerKart.currentLap, 3);
+      if (lapValEl) lapValEl.textContent = Math.min(playerKart.lap, TOTAL_LAPS);
 
       const timeValEl = document.getElementById('hud-time-val');
       const lapTimeEl = document.getElementById('hud-lap-time');
       if (timeValEl) {
         if (gameState === 'RACING') {
-          const elapsed = (performance.now() - startTime) / 1000;
-          timeValEl.textContent = formatTime(elapsed);
-          if (lapTimeEl) lapTimeEl.textContent = formatTime(elapsed * 0.45);
+          const now = performance.now();
+          const elapsedMs = Math.max(0, now - startTime);
+          const lapElapsedMs = Math.max(0, now - (playerKart.lapStartTime || startTime));
+          timeValEl.textContent = formatTime(elapsedMs);
+          if (lapTimeEl) lapTimeEl.textContent = formatTime(lapElapsedMs);
         } else if (gameState === 'START') {
-          timeValEl.textContent = '00:00:00';
-          if (lapTimeEl) lapTimeEl.textContent = '00:00:00';
+          timeValEl.textContent = '00:00.00';
+          if (lapTimeEl) lapTimeEl.textContent = '00:00.00';
         }
       }
 
@@ -3821,40 +4690,119 @@
       }
     }
 
-    // --- Mobile Virtual Touch Controls Bindings ---
+    // --- Mobile Virtual Touch Controls Bindings (Multi-Touch + Slide-to-Steer) ---
     function setupMobileTouchControls() {
-      function bindTouch(id, keyName) {
-        const btn = document.getElementById(id);
-        if (!btn) return;
-        const press = (e) => {
-          e.preventDefault();
-          keys[keyName] = true;
-          btn.classList.add('active');
-        };
-        const release = (e) => {
-          e.preventDefault();
-          keys[keyName] = false;
-          btn.classList.remove('active');
-        };
-        btn.addEventListener('touchstart', press, { passive: false });
-        btn.addEventListener('touchend', release, { passive: false });
-        btn.addEventListener('touchcancel', release, { passive: false });
-        btn.addEventListener('mousedown', press);
-        btn.addEventListener('mouseup', release);
-        btn.addEventListener('mouseleave', release);
+      const touchLayer = document.getElementById('mobile-touch-layer');
+      const TOUCH_BTN_KEYS = {
+        'btn-touch-left': 'ArrowLeft',
+        'btn-touch-right': 'ArrowRight',
+        'btn-touch-gas': 'ArrowUp',
+        'btn-touch-brake': 'ArrowDown',
+        'btn-touch-drift': 'ShiftLeft',
+        'btn-touch-boost': 'Space'
+      };
+      const btnEntries = Object.entries(TOUCH_BTN_KEYS)
+        .map(([id, keyName]) => ({ id, keyName, el: document.getElementById(id) }))
+        .filter((entry) => entry.el);
+
+      const trackedTouchIds = new Set();
+      let prevTouchPressedKeys = new Set();
+      let mouseActiveKey = null;
+      let latestTouches = [];
+
+      function applyPressedKeys(nextPressed) {
+        btnEntries.forEach(({ keyName, el }) => {
+          el.classList.toggle('active', nextPressed.has(keyName));
+        });
+        prevTouchPressedKeys.forEach((k) => {
+          if (!nextPressed.has(k)) keys[k] = false;
+        });
+        nextPressed.forEach((k) => {
+          keys[k] = true;
+        });
+        prevTouchPressedKeys = nextPressed;
       }
 
-      bindTouch('btn-touch-left', 'ArrowLeft');
-      bindTouch('btn-touch-right', 'ArrowRight');
-      bindTouch('btn-touch-gas', 'ArrowUp');
-      bindTouch('btn-touch-brake', 'ArrowDown');
-      bindTouch('btn-touch-drift', 'ShiftLeft');
-      bindTouch('btn-touch-boost', 'Space');
+      function syncTouchState(touchList) {
+        latestTouches = Array.from(touchList || []);
+        const nextPressed = new Set();
+        if (mouseActiveKey) nextPressed.add(mouseActiveKey);
+        for (const touch of latestTouches) {
+          if (!trackedTouchIds.has(touch.identifier)) continue;
+          const hit = document.elementFromPoint(touch.clientX, touch.clientY);
+          const btn = hit ? hit.closest('.touch-btn') : null;
+          if (btn && TOUCH_BTN_KEYS[btn.id]) {
+            nextPressed.add(TOUCH_BTN_KEYS[btn.id]);
+          }
+        }
+        applyPressedKeys(nextPressed);
+      }
+
+      function clearAllTouchInputs() {
+        trackedTouchIds.clear();
+        mouseActiveKey = null;
+        latestTouches = [];
+        applyPressedKeys(new Set());
+      }
+
+      setMobileTouchActive = (active) => {
+        if (touchLayer) touchLayer.classList.toggle('is-active', !!active);
+        if (!active) clearAllTouchInputs();
+      };
+
+      btnEntries.forEach(({ keyName, el }) => {
+        el.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          for (const t of e.changedTouches) trackedTouchIds.add(t.identifier);
+          syncTouchState(e.touches);
+        }, { passive: false });
+
+        el.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          mouseActiveKey = keyName;
+          syncTouchState(latestTouches);
+        });
+      });
+
+      window.addEventListener('touchmove', (e) => {
+        if (trackedTouchIds.size === 0) return;
+        let hasTracked = false;
+        for (const t of e.changedTouches) {
+          if (trackedTouchIds.has(t.identifier)) { hasTracked = true; break; }
+        }
+        if (!hasTracked) return;
+        e.preventDefault();
+        syncTouchState(e.touches);
+      }, { passive: false });
+
+      const handleTouchEnd = (e) => {
+        if (trackedTouchIds.size === 0) return;
+        let changed = false;
+        for (const t of e.changedTouches) {
+          if (trackedTouchIds.delete(t.identifier)) changed = true;
+        }
+        if (changed) syncTouchState(e.touches);
+      };
+      window.addEventListener('touchend', handleTouchEnd, { passive: false });
+      window.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+
+      window.addEventListener('mouseup', () => {
+        if (mouseActiveKey !== null) {
+          mouseActiveKey = null;
+          syncTouchState(latestTouches);
+        }
+      });
+
+      window.addEventListener('blur', clearAllTouchInputs);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) clearAllTouchInputs();
+      });
     }
     setupMobileTouchControls();
 
     function startPodiumCeremony() {
       gameState = 'PODIUM';
+      setMobileTouchActive(false);
       document.getElementById('ui-layer').style.opacity = '0';
       confettiParticles.visible = true;
 
@@ -3938,11 +4886,15 @@
 
     let podiumOrbitAngle = Math.PI;
 
+    let lastFrameTime = performance.now();
+
     function animate() {
       requestAnimationFrame(animate);
 
-      const dt = 1 / 60;
-      const nowTime = performance.now() * 0.001;
+      const nowMs = performance.now();
+      const dt = Math.min(Math.max((nowMs - lastFrameTime) * 0.001, 1 / 240), 0.05);
+      lastFrameTime = nowMs;
+      const nowTime = nowMs * 0.001;
 
       skidmarkManager.update(dt);
       updateSparks(dt);
@@ -3951,8 +4903,8 @@
       
 
       if (gameState === 'RACING' || gameState === 'COUNTDOWN') {
-        updatePlayer();
-        aiKarts.forEach(updateAI);
+        updatePlayer(dt);
+        aiKarts.forEach((ai) => updateAI(ai, dt));
         checkKartCollisions();
 
         if (playerKart.finished && gameState === 'RACING') {
@@ -3962,10 +4914,10 @@
         const time = performance.now() * 0.0005;
         camera.position.set(
           playerKart.pos.x + Math.sin(time) * 12,
-          5,
+          playerKart.pos.y + 5,
           playerKart.pos.z + Math.cos(time) * 12
         );
-        camera.lookAt(playerKart.pos.x, 1.5, playerKart.pos.z);
+        camera.lookAt(playerKart.pos.x, playerKart.pos.y + 1.5, playerKart.pos.z);
       } else if (gameState === 'PODIUM') {
         // Front-diagonal composition:
         // Foreground right: 4th place standing on floor looking up and clapping towards podium
@@ -4041,11 +4993,14 @@
 
     animate();
 
-    window.addEventListener('resize', () => {
+    function handleViewportResize() {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    }
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 100));
   </script>
 </body>
 </html>

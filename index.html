@@ -4667,6 +4667,24 @@
       });
     });
 
+    // Driving mode selector click handlers (KartRider Standard / Easy)
+    document.querySelectorAll('.drive-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const mode = btn.getAttribute('data-mode');
+        if (!DRIVING_MODES[mode]) return;
+        currentDrivingMode = mode;
+        document.querySelectorAll('.drive-mode-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-mode') === mode);
+        });
+        const descEl = document.getElementById('drive-mode-desc');
+        const dict = I18N[currentLang];
+        if (descEl && dict && dict.driveModes && dict.driveModes[mode]) {
+          descEl.textContent = dict.driveModes[mode].desc;
+        }
+      });
+    });
+
     startBtn.addEventListener('click', () => {
       engineAudio.init();
       startScreen.style.display = 'none';

@@ -787,6 +787,56 @@
       line-height: 1.4;
     }
 
+    /* Driving Mode Selector (KartRider Standard / Easy) */
+    .drive-mode-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      width: 92%;
+      max-width: 680px;
+    }
+    .drive-mode-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffd700;
+      letter-spacing: 0.4px;
+    }
+    .drive-mode-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .drive-mode-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(18, 26, 46, 0.88);
+      color: #d6e4ff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .drive-mode-btn:hover {
+      border-color: #00e5ff;
+      transform: translateY(-1px);
+    }
+    .drive-mode-btn.active {
+      border-color: #00e5ff;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.28), rgba(0, 145, 234, 0.45));
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
+    }
+    .drive-mode-desc {
+      font-size: 12px;
+      color: #b0c4de;
+      text-align: center;
+      line-height: 1.35;
+    }
+
     .btn {
       padding: 14px 45px;
       font-size: 22px;
@@ -1257,6 +1307,20 @@
         font-size: 12px;
         margin-bottom: 6px;
       }
+      .drive-mode-section {
+        gap: 3px;
+        margin-bottom: 6px;
+      }
+      .drive-mode-title {
+        font-size: 11px;
+      }
+      .drive-mode-btn {
+        padding: 4px 12px;
+        font-size: 11px;
+      }
+      .drive-mode-desc {
+        font-size: 10px;
+      }
       .btn {
         padding: 8px 26px;
         font-size: 15px;
@@ -1546,6 +1610,15 @@
       </div>
     </div>
 
+    <div class="drive-mode-section">
+      <div class="drive-mode-title" id="drive-mode-title">🎮 운전 모델 선택</div>
+      <div class="drive-mode-row">
+        <button type="button" class="drive-mode-btn active" data-mode="standard">⚡ 카트라이더 표준</button>
+        <button type="button" class="drive-mode-btn" data-mode="easy">🛡️ 카트라이더 입문</button>
+      </div>
+      <div class="drive-mode-desc" id="drive-mode-desc">즉각 조향 · 부드러운 드리프트 & 순부(미니 부스터) · 벽 슬라이딩</div>
+    </div>
+
     <button id="start-btn" class="btn" disabled>로딩 중...</button>
     <div class="controls-hint">
       <strong>[↑] / [W]</strong> 가속 (150 km/h) &nbsp;|&nbsp; <strong>[↓] / [S]</strong> 감속 / 후진 &nbsp;|&nbsp; <strong>[←][→]</strong> 조향<br>
@@ -1609,7 +1682,85 @@
     // --- State & Constants ---
     let gameState = 'START'; // 'START', 'COUNTDOWN', 'RACING', 'PODIUM'
     let currentLang = 'kr';
+    let currentDrivingMode = 'standard'; // 'standard' (카트라이더 표준) | 'easy' (카트라이더 입문)
     let currentRankedKarts = [];
+
+    const DRIVING_MODES = {
+      standard: {
+        steerResponse: 32,
+        baseForce: 0.035,
+        boostBonus: 0.032,
+        miniTurboBonus: 0.022,
+        brakeForce: 0.056,
+        maxSteerLow: 0.42,
+        maxSteerHigh: 0.25,
+        driftSteerMult: 1.18,
+        driftStartKmh: 34,
+        driftKeepKmh: 24,
+        driftRearGrip: 0.56,
+        driftFrontMult: 0.96,
+        driftEntryKick: 2.6,
+        driftHoldKick: 0.45,
+        driftVisualYaw: 0.22,
+        miniTurboMinDuration: 0.20,
+        miniTurboChargeRate: 1.9,
+        yawGain: 13.8,
+        yawDampGrip: 4.8,
+        yawDampDrift: 2.6,
+        stiffF: 5.4,
+        stiffRGrip: 6.8,
+        stiffRDrift: 2.5,
+        latDecayReleased: 0.86,
+        driftExitLatDamp: 0.45,
+        driftExitYawDamp: 0.30,
+        wallBounce: 0.08,
+        wallSpeedKeep: 0.96,
+        wallAlignRate: 0.22,
+        grassGrip: 0.72,
+        grassTopSpeed: 0.78,
+        curbGrip: 0.94,
+        curbTopSpeed: 0.97,
+        autoRecoverStrength: 0.0,
+        driftTangentAssist: 0.0
+      },
+      easy: {
+        steerResponse: 36,
+        baseForce: 0.037,
+        boostBonus: 0.033,
+        miniTurboBonus: 0.024,
+        brakeForce: 0.060,
+        maxSteerLow: 0.44,
+        maxSteerHigh: 0.26,
+        driftSteerMult: 1.20,
+        driftStartKmh: 28,
+        driftKeepKmh: 20,
+        driftRearGrip: 0.65,
+        driftFrontMult: 0.98,
+        driftEntryKick: 2.1,
+        driftHoldKick: 0.35,
+        driftVisualYaw: 0.19,
+        miniTurboMinDuration: 0.14,
+        miniTurboChargeRate: 2.4,
+        yawGain: 14.5,
+        yawDampGrip: 6.2,
+        yawDampDrift: 3.4,
+        stiffF: 6.0,
+        stiffRGrip: 7.5,
+        stiffRDrift: 3.0,
+        latDecayReleased: 0.78,
+        driftExitLatDamp: 0.30,
+        driftExitYawDamp: 0.20,
+        wallBounce: 0.04,
+        wallSpeedKeep: 0.98,
+        wallAlignRate: 0.40,
+        grassGrip: 0.86,
+        grassTopSpeed: 0.88,
+        curbGrip: 0.97,
+        curbTopSpeed: 0.99,
+        autoRecoverStrength: 1.0,
+        driftTangentAssist: 1.0
+      }
+    };
 
     // Multilingual Dictionary (KR / US / MX)
     const I18N = {
@@ -1617,6 +1768,17 @@
         title: 'MARIO KART 3D',
         subtitle: '카트라이더 그랑프리 에디션',
         selectTheme: '🏁 레이싱 트랙 배경 테마를 선택하세요 🏁',
+        selectDriveMode: '🎮 운전 모델 선택',
+        driveModes: {
+          standard: {
+            label: '⚡ 카트라이더 표준',
+            desc: '즉각 조향 · 부드러운 드리프트 & 순부(미니 부스터) · 벽 슬라이딩'
+          },
+          easy: {
+            label: '🛡️ 카트라이더 입문',
+            desc: '드리프트 각도 보정 강화 · 이탈 자동 복귀 보조 · 빠른 N2O 충전'
+          }
+        },
         themes: {
           witch: {
             name: '마녀 도시',
@@ -1650,6 +1812,17 @@
         title: 'MARIO KART 3D',
         subtitle: 'KartRider Grand Prix Edition',
         selectTheme: '🏁 Select Track Background Theme 🏁',
+        selectDriveMode: '🎮 Driving Model',
+        driveModes: {
+          standard: {
+            label: '⚡ KartRider Standard',
+            desc: 'Snappy steering · Smooth drift & mini-turbo · Wall sliding'
+          },
+          easy: {
+            label: '🛡️ KartRider Easy',
+            desc: 'Extra drift angle assist · Auto track recovery · Faster N2O charge'
+          }
+        },
         themes: {
           witch: {
             name: 'Witch City',
@@ -1683,6 +1856,17 @@
         title: 'MARIO KART 3D',
         subtitle: 'Edición Gran Premio KartRider',
         selectTheme: '🏁 Selecciona el Tema de la Pista 🏁',
+        selectDriveMode: '🎮 Modelo de Manejo',
+        driveModes: {
+          standard: {
+            label: '⚡ KartRider Estándar',
+            desc: 'Dirección ágil · Derrape suave y mini-turbo · Deslizamiento en muro'
+          },
+          easy: {
+            label: '🛡️ KartRider Fácil',
+            desc: 'Asistencia de ángulo en derrape · Recuperación automática · Carga N2O rápida'
+          }
+        },
         themes: {
           witch: {
             name: 'Ciudad Bruja',
@@ -1839,12 +2023,13 @@
       };
     }
 
-    function classifySurface(distFromCenter) {
+    function classifySurface(distFromCenter, mode = 'standard') {
+      const m = DRIVING_MODES[mode] || DRIVING_MODES.standard;
       if (distFromCenter > CURB_OUTER_W) {
-        return { type: 'grass', grip: 0.45, topSpeedRatio: 0.55, drag: 1.0, roughness: 1.0 };
+        return { type: 'grass', grip: m.grassGrip, topSpeedRatio: m.grassTopSpeed, drag: mode === 'easy' ? 0.35 : 0.65, roughness: 1.0 };
       }
       if (distFromCenter > TRACK_HALF_W - 0.25) {
-        return { type: 'curb', grip: 0.88, topSpeedRatio: 0.96, drag: 0.22, roughness: 0.5 };
+        return { type: 'curb', grip: m.curbGrip, topSpeedRatio: m.curbTopSpeed, drag: mode === 'easy' ? 0.08 : 0.14, roughness: 0.5 };
       }
       return { type: 'road', grip: 1.0, topSpeedRatio: 1.0, drag: 0.0, roughness: 0.0 };
     }
@@ -3701,12 +3886,15 @@
         let curbCount = 0;
         let grassCount = 0;
 
+        const activeModeName = this.isPlayer ? currentDrivingMode : 'standard';
+        const mode = DRIVING_MODES[activeModeName] || DRIVING_MODES.standard;
+
         for (let i = 0; i < 4; i++) {
           const [key, longOff, latOff] = wheelOffsets[i];
           const wx = this.pos.x + fwdX * longOff + leftX * latOff;
           const wz = this.pos.z + fwdZ * longOff + leftZ * latOff;
           const wInfo = getTrackDistanceInfo(wx, wz, nearestIdx, 2, 2);
-          const surf = classifySurface(wInfo.dist);
+          const surf = classifySurface(wInfo.dist, activeModeName);
           const w = this.wheelData[key];
           w.surface = surf.type;
           w.grip = surf.grip;
@@ -3724,6 +3912,8 @@
         this.distFromCenter = minDist;
         this.groundHeight = centerInfo.cy;
         this.pos.y = centerInfo.cy;
+        this.lastTrackDirX = centerInfo.dirX;
+        this.lastTrackDirZ = centerInfo.dirZ;
         const fwdDotTrack = fwdX * centerInfo.dirX + fwdZ * centerInfo.dirZ;
         const trueSin = centerInfo.dirY / Math.hypot(1, centerInfo.dirY);
         this.slopeSin = THREE.MathUtils.clamp(trueSin * fwdDotTrack, -0.35, 0.35);
@@ -3746,30 +3936,51 @@
         const rightRough = 0.5 * (wFR.roughness + wRR.roughness);
         this.leftRightRoughDiff = leftRough - rightRough;
 
-        // --- Smooth Continuous Wall Collision (No Stutter/Freezes) ---
+        // Easy mode: gentle auto track-recovery near outer curb so beginners stay smoothly on road
+        if (mode.autoRecoverStrength > 0 && minDist > CURB_OUTER_W - 1.2 && this.forwardSpeed > 0.08) {
+          const toCenterX = centerInfo.cx - this.pos.x;
+          const toCenterZ = centerInfo.cz - this.pos.z;
+          const tcLen = Math.hypot(toCenterX, toCenterZ) || 1;
+          const excess = Math.min(1.0, (minDist - (CURB_OUTER_W - 1.2)) / 3.0);
+          this.pos.x += (toCenterX / tcLen) * 0.14 * excess * mode.autoRecoverStrength;
+          this.pos.z += (toCenterZ / tcLen) * 0.14 * excess * mode.autoRecoverStrength;
+          if (fwdDotTrack > 0.1) {
+            const trackHeading = Math.atan2(centerInfo.dirX, centerInfo.dirZ);
+            let hDiff = Math.atan2(Math.sin(trackHeading - this.heading), Math.cos(trackHeading - this.heading));
+            this.heading += hDiff * 0.05 * excess * mode.autoRecoverStrength;
+          }
+        }
+
+        // --- KartRider Smooth Wall Sliding (No Pinball Bounce) ---
         if (minDist > WALL_LIMIT) {
           const toCenter = new THREE.Vector3(centerInfo.cx - this.pos.x, 0, centerInfo.cz - this.pos.z);
           if (toCenter.lengthSq() > 1e-8) {
             const normalInward = toCenter.normalize();
             const penetration = minDist - WALL_LIMIT;
-            this.pos.addScaledVector(normalInward, penetration * 0.45);
+            this.pos.addScaledVector(normalInward, penetration * 0.72);
             this.mesh.position.set(this.pos.x, this.pos.y + this.suspensionY, this.pos.z);
 
             const currentVel = new THREE.Vector3(this.velocity.x, 0, this.velocity.y);
             const dot = currentVel.dot(normalInward);
             if (dot < 0) {
-              const impulse = normalInward.clone().multiplyScalar(-(1 + 0.48) * dot);
+              const impulse = normalInward.clone().multiplyScalar(-(1 + mode.wallBounce) * dot);
               currentVel.add(impulse);
-              currentVel.multiplyScalar(0.92);
+              currentVel.multiplyScalar(mode.wallSpeedKeep);
 
               this.velocity.x = currentVel.x;
               this.velocity.y = currentVel.z;
               this.forwardSpeed = currentVel.x * fwdX + currentVel.z * fwdZ;
-              this.lateralSpeed = currentVel.x * leftX + currentVel.z * leftZ;
-              this.yawRate *= 0.45;
+              this.lateralSpeed = (currentVel.x * leftX + currentVel.z * leftZ) * 0.45;
+              this.yawRate *= 0.25;
 
-              emitCollisionSparks(this.pos, 8);
-              if (this.isPlayer) triggerSmoothCrash(0.5);
+              if (fwdDotTrack > 0.1) {
+                const trackHeading = Math.atan2(centerInfo.dirX, centerInfo.dirZ);
+                const hDiff = Math.atan2(Math.sin(trackHeading - this.heading), Math.cos(trackHeading - this.heading));
+                this.heading += hDiff * mode.wallAlignRate;
+              }
+
+              emitCollisionSparks(this.pos, 6);
+              if (this.isPlayer) triggerSmoothCrash(0.28);
             }
           }
         }
@@ -3778,13 +3989,14 @@
       applyPhysics(gasInput, brakeInput, steerInput, shiftInput, boosterTriggerInput, dt = 1 / 60) {
         const clampedDt = Math.min(Math.max(dt, 1 / 240), 0.05);
         const stepScale = clampedDt * 60; // normalized to 60Hz baseline
+        const mode = DRIVING_MODES[this.isPlayer ? currentDrivingMode : 'standard'] || DRIVING_MODES.standard;
 
         const fwdX = Math.sin(this.heading);
         const fwdZ = Math.cos(this.heading);
         const rightX = Math.cos(this.heading);
         const rightZ = -Math.sin(this.heading);
 
-        const steerAlpha = 1 - Math.exp(-24 * clampedDt);
+        const steerAlpha = 1 - Math.exp(-mode.steerResponse * clampedDt);
         this.steerAngle += (steerInput - this.steerAngle) * steerAlpha;
         const currentKmh = Math.max(0, this.forwardSpeed * KMH_PER_UNIT);
 
@@ -3803,22 +4015,22 @@
         const effectiveTopKmh = targetTopKmh * this.surfaceTopSpeedRatio;
         const effectiveTopUnits = effectiveTopKmh / KMH_PER_UNIT;
 
-        // Phase 4: Physics-driven Shift-Drift (supports counter-steering while Shift is held)
-        const canStartDrift = shiftInput && Math.abs(steerInput) > 0.15 && currentKmh > 40;
-        const canKeepDrift = this.isDrifting && shiftInput && currentKmh > 32;
+        // KartRider-style Shift-Drift (supports counter-steering & crisp Mini-Turbo exit)
+        const canStartDrift = shiftInput && Math.abs(steerInput) > 0.12 && currentKmh > mode.driftStartKmh;
+        const canKeepDrift = this.isDrifting && shiftInput && currentKmh > mode.driftKeepKmh;
         if (canStartDrift || canKeepDrift) {
           if (!this.isDrifting) {
             this.isDrifting = true;
             this.driftDir = steerInput > 0 ? 1 : -1;
             this.driftDuration = 0;
-            this.driftEntryTimer = 0.14;
+            this.driftEntryTimer = 0.12;
           }
           this.driftDuration += clampedDt;
           if (this.driftEntryTimer > 0) {
             this.driftEntryTimer = Math.max(0, this.driftEntryTimer - clampedDt);
           }
 
-          const chargeRate = (currentKmh / 150) * 1.1 * stepScale;
+          const chargeRate = (currentKmh / 150) * mode.miniTurboChargeRate * stepScale;
           this.driftGauge += chargeRate;
           if (this.driftGauge >= 100) {
             if (this.boosters < 2) {
@@ -3829,24 +4041,29 @@
             }
           }
 
-          // Subtle visual body lead (0.14 rad) on top of real physical drift slip angle (~15-24 deg)
-          const targetDriftYaw = this.driftDir * 0.14;
-          const driftLerp = 1 - Math.pow(1 - 0.18, stepScale);
+          // KartRider-like visual slip exaggeration while keeping physics controllable
+          const targetDriftYaw = this.driftDir * mode.driftVisualYaw;
+          const driftLerp = 1 - Math.pow(1 - 0.22, stepScale);
           this.driftYawOffset = THREE.MathUtils.lerp(this.driftYawOffset, targetDriftYaw, driftLerp);
         } else {
           if (this.isDrifting) {
-            if (this.driftDuration > 0.32 && gasInput > 0) this.triggerMiniTurbo();
+            if (this.driftDuration >= mode.miniTurboMinDuration && (gasInput > 0 || currentKmh > 45)) {
+              this.triggerMiniTurbo();
+            }
+            // Crisp KartRider corner-exit snap: immediately tame slide & spin
+            this.lateralSpeed *= mode.driftExitLatDamp;
+            this.yawRate *= mode.driftExitYawDamp;
             this.isDrifting = false;
             if (this.isPlayer) engineAudio.setDrifting(false);
           }
           this.driftEntryTimer = 0;
-          const recoverLerp = 1 - Math.pow(1 - 0.2, stepScale);
+          const recoverLerp = 1 - Math.pow(1 - 0.26, stepScale);
           this.driftYawOffset = THREE.MathUtils.lerp(this.driftYawOffset, 0, recoverLerp);
         }
 
-        // Smooth rear lateral grip drop during drift & clean recovery on release
-        const targetRearGrip = this.isDrifting ? 0.36 : 1.0;
-        const rearGripAlpha = 1 - Math.exp(-(this.isDrifting ? 15 : 11) * clampedDt);
+        // Smooth rear lateral grip drop during drift & fast recovery on release
+        const targetRearGrip = this.isDrifting ? mode.driftRearGrip : 1.0;
+        const rearGripAlpha = 1 - Math.exp(-(this.isDrifting ? 16 : 18) * clampedDt);
         this.rearGripFactor += (targetRearGrip - this.rearGripFactor) * rearGripAlpha;
 
         const rearLeft = new THREE.Vector3(this.pos.x + rightX * -1.05 - fwdX * 1.2, this.pos.y, this.pos.z + rightZ * -1.05 - fwdZ * 1.2);
@@ -3874,38 +4091,38 @@
 
         const speedNorm = THREE.MathUtils.clamp(currentKmh / 250, 0, 1);
 
-        // Phase 4: Separate front/rear axle grip from dynamic 4-wheel loads & per-wheel surfaces
+        // Separate front/rear axle grip from dynamic 4-wheel loads & per-wheel surfaces
         const gFL = wheelEffectiveGrip(this.wheelData.fl);
         const gFR = wheelEffectiveGrip(this.wheelData.fr);
         const gRL = wheelEffectiveGrip(this.wheelData.rl);
         const gRR = wheelEffectiveGrip(this.wheelData.rr);
         const frontGripCap = gFL + gFR;
         const rearGripCap = gRL + gRR;
-        const rearTraction = THREE.MathUtils.clamp(rearGripCap / 0.52, 0.42, 1.12);
+        const rearTraction = THREE.MathUtils.clamp(rearGripCap / 0.52, 0.55, 1.12);
 
         let engineForce = 0;
         if (gasInput > 0) {
           const speedRatio = THREE.MathUtils.clamp(this.forwardSpeed / effectiveTopUnits, 0, 1);
-          const accelCurve = Math.max(0.22, Math.pow(Math.max(0, 1 - speedRatio * 0.8), 1.05));
-          let baseForce = 0.020 * accelCurve * Math.min(1.05, rearTraction);
+          const accelCurve = Math.max(0.28, Math.pow(Math.max(0, 1 - speedRatio * 0.72), 1.0));
+          let baseForce = mode.baseForce * accelCurve * Math.min(1.05, rearTraction);
 
-          if (this.isBoosting) baseForce += 0.026 * Math.max(0.3, 1 - speedRatio * 0.65);
-          else if (this.miniTurboTimer > 0) baseForce += 0.015 * Math.max(0.3, 1 - speedRatio * 0.65);
+          if (this.isBoosting) baseForce += mode.boostBonus * Math.max(0.35, 1 - speedRatio * 0.6);
+          else if (this.miniTurboTimer > 0) baseForce += mode.miniTurboBonus * Math.max(0.35, 1 - speedRatio * 0.6);
           engineForce = baseForce;
         }
 
         let brakeForce = 0;
         if (brakeInput > 0) {
           if (this.forwardSpeed > 0.02) {
-            brakeForce = -0.042 * THREE.MathUtils.clamp(frontGripCap + rearGripCap, 0.50, 1.05);
+            brakeForce = -mode.brakeForce * THREE.MathUtils.clamp(frontGripCap + rearGripCap, 0.60, 1.08);
           } else {
             const maxRev = MAX_REVERSE_SPEED * this.surfaceTopSpeedRatio;
-            if (this.forwardSpeed > -maxRev) brakeForce = -0.014 * Math.min(1.05, rearTraction);
+            if (this.forwardSpeed > -maxRev) brakeForce = -0.018 * Math.min(1.05, rearTraction);
           }
         }
 
-        let maxSteerRad = THREE.MathUtils.lerp(0.38, 0.22, speedNorm);
-        if (this.isDrifting) maxSteerRad *= 1.12;
+        let maxSteerRad = THREE.MathUtils.lerp(mode.maxSteerLow, mode.maxSteerHigh, speedNorm);
+        if (this.isDrifting) maxSteerRad *= mode.driftSteerMult;
         const deltaPhys = this.steerAngle * maxSteerRad;
 
         // Sub-stepped 4-wheel lateral tire + yaw dynamics (subDt <= 1/240s for stability across 20-144Hz)
@@ -3913,20 +4130,21 @@
         const physSubDt = clampedDt / physSubSteps;
         const physSubScale = physSubDt * 60;
 
-        // Quadratic aerodynamic downforce (v^2): natural slide at 110 km/h, planted cornering at 250 km/h
+        // Strong planted grip + crisp arcade yaw response
         const aeroDownforce = 1.0 + 1.55 * speedNorm * speedNorm;
-        const C_LAT = 1.72 * aeroDownforce;
-        const STIFF_F = 4.2;
-        const STIFF_R_GRIP = 5.0;
-        const STIFF_R_DRIFT = 1.8;
+        const C_LAT = 1.88 * aeroDownforce;
+        const STIFF_F = mode.stiffF;
+        const STIFF_R_GRIP = mode.stiffRGrip;
+        const STIFF_R_DRIFT = mode.stiffRDrift;
+        const gripSpan = Math.max(0.1, 1.0 - mode.driftRearGrip);
         const stiffR = THREE.MathUtils.lerp(
           STIFF_R_DRIFT,
           STIFF_R_GRIP,
-          THREE.MathUtils.clamp((this.rearGripFactor - 0.36) / 0.64, 0, 1)
+          THREE.MathUtils.clamp((this.rearGripFactor - mode.driftRearGrip) / gripSpan, 0, 1)
         );
-        const YAW_GAIN = 12.5;
-        const YAW_DAMP = 1.4;
-        const ROT_ARM = 2.6;
+        const YAW_GAIN = mode.yawGain;
+        const YAW_DAMP = this.isDrifting ? mode.yawDampDrift : mode.yawDampGrip;
+        const ROT_ARM = 2.4;
 
         let avgLatAccel = 0;
 
@@ -3941,36 +4159,47 @@
           const alphaF = steerEff - Math.atan2(this.lateralSpeed + rotTerm, vRef);
           const alphaR = -Math.atan2(this.lateralSpeed - rotTerm, vRef);
 
-          const frontMult = this.isDrifting ? 0.92 : 1.0;
+          const frontMult = this.isDrifting ? mode.driftFrontMult : 1.0;
           const Ff = frontGripCap * frontMult * C_LAT * Math.tanh(alphaF * STIFF_F) * moveFade;
           const Fr = rearGripCap * this.rearGripFactor * C_LAT * Math.tanh(alphaR * stiffR) * moveFade;
 
           let driftYawKick = 0;
-          if (this.isDrifting && this.forwardSpeed > 0.15) {
+          if (this.isDrifting && this.forwardSpeed > 0.12) {
             if (this.driftEntryTimer > 0) {
-              driftYawKick = this.driftDir * 4.8 * (this.driftEntryTimer / 0.14);
+              driftYawKick = this.driftDir * mode.driftEntryKick * (this.driftEntryTimer / 0.12);
             }
             if (this.steerAngle * this.driftDir > 0.1) {
-              driftYawKick += this.driftDir * 0.55 * THREE.MathUtils.clamp(speedNorm, 0.3, 1);
+              driftYawKick += this.driftDir * mode.driftHoldKick * THREE.MathUtils.clamp(speedNorm, 0.3, 1);
             }
           }
 
           const speedPullScale = THREE.MathUtils.clamp(this.forwardSpeed / 0.7, -1, 1);
-          const dragTorque = this.asymmetricDragYaw * speedPullScale * 2.0;
+          const dragTorque = this.asymmetricDragYaw * speedPullScale * (mode.driftTangentAssist > 0 ? 0.6 : 1.1);
 
-          // Progressive anti-spinout guard above ~24 deg slip angle
+          // Progressive anti-spinout guard (tighter in Easy mode)
           const slipAngle = this.forwardSpeed > 0.08 ? Math.atan2(-this.lateralSpeed, this.forwardSpeed) : 0;
+          const slipGuardLimit = mode.driftTangentAssist > 0 ? 0.30 : 0.38;
           let spinGuard = 0;
-          if (Math.abs(slipAngle) > 0.42) {
-            spinGuard = -Math.sign(slipAngle) * (Math.abs(slipAngle) - 0.42) * 22.0;
+          if (Math.abs(slipAngle) > slipGuardLimit) {
+            spinGuard = -Math.sign(slipAngle) * (Math.abs(slipAngle) - slipGuardLimit) * 28.0;
+          }
+
+          // Easy mode: gentle drift angle assist toward track direction so beginners never over-rotate
+          let tangentAssistTorque = 0;
+          if (mode.driftTangentAssist > 0 && this.isDrifting && this.forwardSpeed > 0.12 && (this.lastTrackDirX || this.lastTrackDirZ)) {
+            const trackHeading = Math.atan2(this.lastTrackDirX, this.lastTrackDirZ);
+            const hDiff = Math.atan2(Math.sin(trackHeading - this.heading), Math.cos(trackHeading - this.heading));
+            if (Math.abs(hDiff) < 1.2) {
+              tangentAssistTorque = THREE.MathUtils.clamp(hDiff * 2.4, -1.8, 1.8) * mode.driftTangentAssist;
+            }
           }
 
           const dvlDt = (Ff + Fr) - this.yawRate * this.forwardSpeed;
-          const domegaDt = (Ff - Fr) * YAW_GAIN + driftYawKick + dragTorque + spinGuard - this.yawRate * YAW_DAMP;
+          const domegaDt = (Ff - Fr) * YAW_GAIN + driftYawKick + dragTorque + spinGuard + tangentAssistTorque - this.yawRate * YAW_DAMP;
 
           const rollingDrag = 0.0018 * Math.sign(this.forwardSpeed);
           const aeroDrag = 0.0038 * this.forwardSpeed * Math.abs(this.forwardSpeed);
-          const scrubDrag = (Math.abs(Ff * Math.sin(deltaPhys)) * 0.0005 + Math.abs(this.lateralSpeed) * 0.0016) * Math.sign(this.forwardSpeed);
+          const scrubDrag = (Math.abs(Ff * Math.sin(deltaPhys)) * 0.00035 + Math.abs(this.lateralSpeed) * 0.0010) * Math.sign(this.forwardSpeed);
           const slopeForce = -SLOPE_GRAVITY * this.slopeSin;
           const prevSubFwd = this.forwardSpeed;
           this.forwardSpeed += (engineForce + brakeForce + slopeForce - (rollingDrag + aeroDrag + scrubDrag)) * physSubScale;
@@ -3986,10 +4215,17 @@
           if (this.forwardSpeed < -MAX_REVERSE_SPEED) this.forwardSpeed = -MAX_REVERSE_SPEED;
 
           this.lateralSpeed += dvlDt * physSubDt;
+          // Crisp KartRider self-centering: kill lingering sideways slide when not drifting & not steering
+          if (!this.isDrifting && Math.abs(steerInput) < 0.1) {
+            this.lateralSpeed *= Math.pow(mode.latDecayReleased, physSubScale);
+          }
           if (speedMag < 0.06) this.lateralSpeed *= Math.pow(0.75, physSubScale);
-          this.lateralSpeed = THREE.MathUtils.clamp(this.lateralSpeed, -0.55, 0.55);
+          this.lateralSpeed = THREE.MathUtils.clamp(this.lateralSpeed, -0.45, 0.45);
 
           this.yawRate += domegaDt * physSubDt;
+          if (!this.isDrifting && Math.abs(steerInput) < 0.1) {
+            this.yawRate *= Math.pow(0.72, physSubScale);
+          }
           if (speedMag < 0.025) this.yawRate *= Math.pow(0.6, physSubScale);
           this.yawRate = THREE.MathUtils.clamp(this.yawRate, -2.5, 2.5);
 
@@ -4230,6 +4466,19 @@
         joseonCard.querySelector('.theme-desc').textContent = dict.themes.joseon.desc;
       }
 
+      const driveModeTitleEl = document.getElementById('drive-mode-title');
+      if (driveModeTitleEl && dict.selectDriveMode) driveModeTitleEl.textContent = dict.selectDriveMode;
+      document.querySelectorAll('.drive-mode-btn').forEach((btn) => {
+        const mKey = btn.getAttribute('data-mode');
+        if (dict.driveModes && dict.driveModes[mKey]) {
+          btn.textContent = dict.driveModes[mKey].label;
+        }
+      });
+      const driveModeDescEl = document.getElementById('drive-mode-desc');
+      if (driveModeDescEl && dict.driveModes && dict.driveModes[currentDrivingMode]) {
+        driveModeDescEl.textContent = dict.driveModes[currentDrivingMode].desc;
+      }
+
       if (startBtn) {
         if (!startBtn.disabled) startBtn.textContent = dict.startBtnReady;
         else startBtn.textContent = dict.startBtnLoading;
@@ -4418,6 +4667,24 @@
       });
     });
 
+    // Driving mode selector click handlers (KartRider Standard / Easy)
+    document.querySelectorAll('.drive-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const mode = btn.getAttribute('data-mode');
+        if (!DRIVING_MODES[mode]) return;
+        currentDrivingMode = mode;
+        document.querySelectorAll('.drive-mode-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-mode') === mode);
+        });
+        const descEl = document.getElementById('drive-mode-desc');
+        const dict = I18N[currentLang];
+        if (descEl && dict && dict.driveModes && dict.driveModes[mode]) {
+          descEl.textContent = dict.driveModes[mode].desc;
+        }
+      });
+    });
+
     startBtn.addEventListener('click', () => {
       engineAudio.init();
       startScreen.style.display = 'none';
@@ -4563,11 +4830,13 @@
     let currentFov = 60;
     let cameraShake = new THREE.Vector3();
 
-    function updateCamera(playerKmh) {
+    function updateCamera(playerKmh, dt = 1 / 60) {
+      const clampedDt = Math.min(Math.max(dt, 1 / 240), 0.05);
       const speedNorm = THREE.MathUtils.clamp(playerKmh / 250, 0, 1.2);
 
       const targetFov = playerKart.isBoosting ? 98 : (60 + speedNorm * 30);
-      currentFov = THREE.MathUtils.lerp(currentFov, targetFov, 0.08);
+      const fovAlpha = 1 - Math.exp(-5 * clampedDt);
+      currentFov = THREE.MathUtils.lerp(currentFov, targetFov, fovAlpha);
       camera.fov = currentFov;
       camera.updateProjectionMatrix();
 
@@ -4575,7 +4844,7 @@
       const baseHeight = 3.8 + speedNorm * 0.9;
 
       if (playerKmh > 150) {
-        const shakeIntensity = ((playerKmh - 150) / 100) * 0.22;
+        const shakeIntensity = ((playerKmh - 150) / 100) * 0.16;
         cameraShake.set(
           (Math.random() - 0.5) * shakeIntensity,
           (Math.random() - 0.5) * shakeIntensity,
@@ -4585,7 +4854,7 @@
         cameraShake.set(0, 0, 0);
       }
 
-      cameraCrashKick.multiplyScalar(0.85);
+      cameraCrashKick.multiplyScalar(Math.pow(0.85, clampedDt * 60));
       cameraShake.add(cameraCrashKick);
 
       const slopeCamLift = -playerKart.slopeSin * baseDist * 0.45;
@@ -4595,7 +4864,8 @@
         -Math.cos(playerKart.heading) * baseDist + cameraShake.z
       ));
 
-      camera.position.lerp(desiredCamPos, 0.32);
+      const camAlpha = 1 - Math.exp(-(playerKart.isDrifting ? 8 : 11) * clampedDt);
+      camera.position.lerp(desiredCamPos, camAlpha);
 
       const lookTarget = playerKart.pos.clone().add(new THREE.Vector3(
         Math.sin(playerKart.heading) * 4.5,
@@ -4978,7 +5248,7 @@
       const playerKmh = Math.max(0, playerKart.forwardSpeed * KMH_PER_UNIT);
 
       if (gameState === 'RACING' || gameState === 'COUNTDOWN') {
-        updateCamera(playerKmh);
+        updateCamera(playerKmh, dt);
         updateSpeedParticles(playerKmh, playerKart.pos, playerKart.heading);
         engineAudio.update(playerKmh);
       } else {

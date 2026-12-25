@@ -4505,6 +4505,46 @@
       return tex;
     }
 
+    const nycStorefrontTexCache = {};
+    function getNycStorefrontTex(isWarm) {
+      const key = isWarm ? 'warm' : 'cyan';
+      if (nycStorefrontTexCache[key]) return nycStorefrontTexCache[key];
+      const tex = makeCanvasTex(256, 64, (ctx, w, h) => {
+        // Dark steel facade frame and awning band
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, w, 12);
+        ctx.fillStyle = isWarm ? '#f59e0b' : '#38bdf8';
+        ctx.fillRect(0, 12, w, 3);
+        // 4 mullioned shop window panes
+        const panes = 4;
+        const gap = 8;
+        const pw = (w - gap * (panes + 1)) / panes;
+        for (let i = 0; i < panes; i++) {
+          const px = gap + i * (pw + gap);
+          const g = ctx.createLinearGradient(0, 18, 0, h - 6);
+          if (isWarm) {
+            g.addColorStop(0.0, '#78350f');
+            g.addColorStop(0.45, '#d97706');
+            g.addColorStop(1.0, '#fde68a');
+          } else {
+            g.addColorStop(0.0, '#0c4a6e');
+            g.addColorStop(0.45, '#0284c7');
+            g.addColorStop(1.0, '#7dd3fc');
+          }
+          ctx.fillStyle = g;
+          ctx.fillRect(px, 18, pw, h - 24);
+          // Subtle inner vertical mullion & transom bar
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(px + pw * 0.5 - 1.5, 18, 3, h - 24);
+          ctx.fillRect(px, 34, pw, 2.5);
+        }
+      }, THREE.RepeatWrapping, THREE.ClampToEdgeWrapping, 3, 1);
+      nycStorefrontTexCache[key] = tex;
+      return tex;
+    }
+
     function findSafeLandmarkSpot(targetX, targetZ, radius) {
       const check = (x, z) => {
         if (!isClearOfTrack(x, z, radius + CURB_OUTER_W + 7)) return false;
@@ -5100,8 +5140,8 @@
           roughness: idx === 1 ? 0.25 : 0.42,
           metalness: idx === 1 ? 0.55 : 0.32
         })));
-        const storeWarmMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0xfde68a }));
-        const storeCyanMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+        const storeWarmMat = markDisposable(new THREE.MeshBasicMaterial({ map: getNycStorefrontTex(true) }));
+        const storeCyanMat = markDisposable(new THREE.MeshBasicMaterial({ map: getNycStorefrontTex(false) }));
         const waterTankMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x7c5333, roughness: 0.82 }));
         const helipadMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
         const roofCapMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.5 }));
@@ -7074,6 +7114,11 @@
         this.finished = false;
         this.finishTime = 0;
         this.hasTireHistory = false;
+        if (this.boosterFlame) this.boosterFlame.group.visible = false;
+        if (this.lightRig) {
+          this.lightRig.tailLightMat.emissiveIntensity = 0.75;
+          if (this.lightRig.exhaustLight) this.lightRig.exhaustLight.intensity = 0;
+        }
       }
 
       updateDistanceToTrack() {
@@ -7271,7 +7316,7 @@
             const normalInward = toCenter.normalize();
             const penetration = minDist - WALL_LIMIT;
             this.pos.addScaledVector(normalInward, penetration * 0.72);
-            this.mesh.position.set(this.pos.x, this.pos.y + this.suspensionY, this.pos.z);
+            this.mesh.position.set(this.pos.x, this.pos.y + (this.isAirborne ? 0 : this.suspensionY), this.pos.z);
 
             const currentVel = new THREE.Vector3(this.velocity.x, 0, this.velocity.y);
             const dot = currentVel.dot(normalInward);
@@ -7302,7 +7347,7 @@
         }
 
         // --- 3D Road Boost Pad Trigger Detection ---
-        if (gameState === 'RACING' && this.padBoostCooldown <= 0 && activeBoostPads.length > 0) {
+        if (gameState === 'RACING' && (!this.isAirborne || this.airY < 0.55) && this.padBoostCooldown <= 0 && activeBoostPads.length > 0) {
           for (let i = 0; i < activeBoostPads.length; i++) {
             const pad = activeBoostPads[i];
             const dx = this.pos.x - pad.center.x;
@@ -7760,6 +7805,7 @@
         for (let j = i + 1; j < allKarts.length; j++) {
           const kA = allKarts[i];
           const kB = allKarts[j];
+          if (Math.abs(kB.pos.y - kA.pos.y) > 1.35) continue;
           const dx = kB.pos.x - kA.pos.x;
           const dz = kB.pos.z - kA.pos.z;
           const distSq = dx * dx + dz * dz;
@@ -7776,8 +7822,8 @@
             kA.pos.z -= nz * overlap * 0.65;
             kB.pos.x += nx * overlap * 0.65;
             kB.pos.z += nz * overlap * 0.65;
-            kA.mesh.position.set(kA.pos.x, kA.pos.y + kA.suspensionY, kA.pos.z);
-            kB.mesh.position.set(kB.pos.x, kB.pos.y + kB.suspensionY, kB.pos.z);
+            kA.mesh.position.set(kA.pos.x, kA.pos.y + (kA.isAirborne ? 0 : kA.suspensionY), kA.pos.z);
+            kB.mesh.position.set(kB.pos.x, kB.pos.y + (kB.isAirborne ? 0 : kB.suspensionY), kB.pos.z);
 
             // Elastic impulse
             const relVx = kB.velocity.x - kA.velocity.x;
@@ -7958,6 +8004,10 @@
       finalTimeStr = '00:00.00';
       cameraCrashKick.set(0, 0, 0);
       if (typeof smoothCamFocusY !== 'undefined') smoothCamFocusY = playerKart.pos.y;
+      if (typeof currentFov !== 'undefined') currentFov = 62;
+      camera.fov = 62;
+      camera.up.set(0, 1, 0);
+      camera.updateProjectionMatrix();
       gameState = 'START';
       setMobileTouchActive(false);
       confettiParticles.visible = false;
@@ -8439,7 +8489,8 @@
       // Speed Vignette (gentle peripheral cue <= 0.30 for motion comfort)
       const vignette = document.getElementById('screen-warp-vignette');
       if (vignette) {
-        if (playerKart.isBoosting) vignette.style.opacity = '0.30';
+        if (gameState !== 'RACING') vignette.style.opacity = '0';
+        else if (playerKart.isBoosting) vignette.style.opacity = '0.30';
         else if (playerKmh > 185) vignette.style.opacity = `${Math.min(0.18, (playerKmh - 185) / 65 * 0.18)}`;
         else vignette.style.opacity = '0';
       }
@@ -8559,6 +8610,12 @@
       gameState = 'PODIUM';
       setMobileTouchActive(false);
       document.getElementById('ui-layer').style.opacity = '0';
+      const vignetteEl = document.getElementById('screen-warp-vignette');
+      if (vignetteEl) vignetteEl.style.opacity = '0';
+      if (typeof currentFov !== 'undefined') currentFov = 62;
+      camera.fov = 62;
+      camera.up.set(0, 1, 0);
+      camera.updateProjectionMatrix();
       confettiParticles.visible = true;
 
       // Stop driving engine sounds
@@ -8585,6 +8642,18 @@
 
       // Top 3 Karts sit proudly on top of stacked tires (podium_bg.jpg reference)
       ranked.forEach((k, idx) => {
+        k.isBoosting = false;
+        k.boosterTimer = 0;
+        k.padBoostTimer = 0;
+        k.landingBoostTimer = 0;
+        k.miniTurboTimer = 0;
+        k.isDrifting = false;
+        k.forwardSpeed = 0;
+        if (k.boosterFlame) k.boosterFlame.group.visible = false;
+        if (k.lightRig) {
+          k.lightRig.tailLightMat.emissiveIntensity = 0.75;
+          if (k.lightRig.exhaustLight) k.lightRig.exhaustLight.intensity = 0;
+        }
         k.mesh.visible = true;
         if (idx === 0) {
           // 1st Place Kart on 3-tier stacked tires

@@ -837,6 +837,138 @@
       line-height: 1.35;
     }
 
+    /* Game Mode Switcher & NYC Open-World Selector */
+    .game-mode-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      width: 92%;
+      max-width: 680px;
+    }
+    .game-mode-btn {
+      padding: 9px 20px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(14, 22, 42, 0.90);
+      color: #d6e4ff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .game-mode-btn:hover {
+      border-color: #ffd700;
+      transform: translateY(-1px);
+    }
+    .game-mode-btn.active {
+      border-color: #ffd700;
+      background: linear-gradient(135deg, rgba(255, 193, 7, 0.28), rgba(255, 111, 0, 0.45));
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(255, 193, 7, 0.45);
+    }
+    #openworld-select-section {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 92%;
+      max-width: 780px;
+      margin-bottom: 14px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(10, 18, 36, 0.86);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+    .ow-summary {
+      font-size: 13px;
+      color: #e2e8f0;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .ow-chip-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+    .ow-chip-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+    .ow-chip-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .ow-chip-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(20, 32, 58, 0.85);
+      color: #d6e4ff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .ow-chip-btn:hover {
+      border-color: #38bdf8;
+    }
+    .ow-chip-btn.active {
+      border-color: #38bdf8;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.32), rgba(2, 132, 199, 0.50));
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+    #hud-district-banner {
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(8, 14, 28, 0.78);
+      border: 1.5px solid rgba(56, 189, 248, 0.5);
+      backdrop-filter: blur(8px);
+      max-width: 260px;
+    }
+    .ow-district-name {
+      font-size: 16px;
+      font-weight: 900;
+      color: #f8fafc;
+      letter-spacing: 0.3px;
+    }
+    .ow-district-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+    .ow-hud-btn {
+      display: none;
+      background: rgba(10, 18, 36, 0.86);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #e0f2fe;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: all 0.15s;
+    }
+    .ow-hud-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: #38bdf8;
+    }
+    #hud-minimap-card {
+      pointer-events: auto;
+      cursor: pointer;
+    }
     .btn {
       padding: 14px 45px;
       font-size: 22px;
@@ -1490,7 +1622,11 @@
         <div class="n2o-card" id="booster-card-2"><span class="n2o-badge-text">N2O</span></div>
       </div>
       <div class="hud-speech-bubble" id="hud-speech-bubble">부스터를 사용하여 빠르게 달려요.</div>
-      <div class="hud-rank-section">
+      <div id="hud-district-banner">
+        <div class="ow-district-name" id="ow-district-name">✨ 타임스퀘어</div>
+        <div class="ow-district-sub" id="ow-district-sub">Broadway & 42nd St · 자유주행</div>
+      </div>
+      <div class="hud-rank-section" id="hud-rank-section">
         <div class="hud-rank-big"><span id="hud-pos-num">1</span><span id="hud-rank-suffix" class="hud-rank-suffix">st</span><span class="hud-total-players">/ 4</span></div>
         <div class="hud-player-list">
           <div class="hud-player-row is-player"><span class="player-dot cyan"></span><span class="player-name" id="name-player">Player</span></div>
@@ -1504,15 +1640,18 @@
     <!-- Top-Right: Lap, Timing table, REC badge, Audio toggle -->
     <div id="hud-top-right">
       <div class="hud-lap-badge">
-        <span id="hud-lap-val">1</span><span class="hud-lap-total">/ 3</span>
+        <span id="hud-lap-val">1</span><span class="hud-lap-total" id="hud-lap-total">/ 3</span>
       </div>
       <div class="hud-timing-card">
-        <div class="timing-row"><span class="timing-lbl">LAP+</span><span class="timing-val" id="hud-lap-time">00:00:00</span></div>
-        <div class="timing-row"><span class="timing-lbl">TIME</span><span class="timing-val" id="hud-time-val">00:00:00</span></div>
-        <div class="timing-row"><span class="timing-lbl">BEST</span><span class="timing-val">00:20:90</span></div>
+        <div class="timing-row"><span class="timing-lbl" id="hud-lbl-1">LAP+</span><span class="timing-val" id="hud-lap-time">00:00:00</span></div>
+        <div class="timing-row"><span class="timing-lbl" id="hud-lbl-2">TIME</span><span class="timing-val" id="hud-time-val">00:00:00</span></div>
+        <div class="timing-row"><span class="timing-lbl" id="hud-lbl-3">BEST</span><span class="timing-val" id="hud-best-val">00:20:90</span></div>
       </div>
       <div class="hud-top-actions">
-        <div class="hud-rec-badge"><span class="rec-dot"></span> REC</div>
+        <button type="button" class="ow-hud-btn" id="hud-tod-btn">🌙 야경 [T]</button>
+        <button type="button" class="ow-hud-btn" id="hud-teleport-btn">📍 명소 이동 [R]</button>
+        <button type="button" class="ow-hud-btn" id="hud-menu-btn">🏠 메뉴 [ESC]</button>
+        <div class="hud-rec-badge" id="hud-rec-badge"><span class="rec-dot"></span> REC</div>
         <button id="hud-audio-btn">🔊 ON</button>
       </div>
     </div>
@@ -1589,7 +1728,12 @@
     <div class="title">MARIO KART 3D</div>
     <div class="subtitle" id="start-subtitle">카트라이더 그랑프리 에디션</div>
 
-    <div class="theme-select-section">
+    <div class="game-mode-row">
+      <button type="button" class="game-mode-btn active" data-gamemode="race" id="btn-gamemode-race">🏁 그랑프리 레이스</button>
+      <button type="button" class="game-mode-btn" data-gamemode="openworld" id="btn-gamemode-openworld">🗽 뉴욕 오픈월드 (자유주행)</button>
+    </div>
+
+    <div class="theme-select-section" id="theme-select-section">
       <div class="theme-select-title">🏁 레이싱 트랙 배경 테마를 선택하세요 🏁</div>
       <div class="theme-cards-row">
         <div class="theme-card active" data-theme="witch">
@@ -1606,6 +1750,27 @@
           <div class="theme-icon">🏯</div>
           <div class="theme-name">조선시대</div>
           <div class="theme-desc">노을빛 하늘과 청사초롱, 기와 한옥 누각과 돌담길이 어우러진 고궁 레이스</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="openworld-select-section">
+      <div class="ow-summary" id="ow-summary">실제 맨해튼 지도 배치(센트럴 파크 · 타임스퀘어 · 브로드웨이 · 엠파이어 · 크라이슬러 · 1WTC · 자유의 여신상 · 브루클린 브리지)를 자유롭게 주행하세요!</div>
+      <div class="ow-chip-group">
+        <div class="ow-chip-label" id="ow-tod-label">🌤️ 시간대 선택 (주행 중 [T]로 즉시 전환)</div>
+        <div class="ow-chip-row">
+          <button type="button" class="ow-chip-btn tod-btn active" data-tod="night">🌙 네온 야경</button>
+          <button type="button" class="ow-chip-btn tod-btn" data-tod="sunset">🌇 골든아워 노을</button>
+          <button type="button" class="ow-chip-btn tod-btn" data-tod="day">☀️ 맑은 낮</button>
+        </div>
+      </div>
+      <div class="ow-chip-group">
+        <div class="ow-chip-label" id="ow-spawn-label">📍 출발 명소 (주행 중 [R]로 순간이동)</div>
+        <div class="ow-chip-row">
+          <button type="button" class="ow-chip-btn spawn-btn active" data-spawn="timessq">✨ 타임스퀘어</button>
+          <button type="button" class="ow-chip-btn spawn-btn" data-spawn="centralpark">🌳 센트럴 파크</button>
+          <button type="button" class="ow-chip-btn spawn-btn" data-spawn="brooklyn">🌉 브루클린 브리지</button>
+          <button type="button" class="ow-chip-btn spawn-btn" data-spawn="wtc">🏛️ 원 월드 트레이드</button>
         </div>
       </div>
     </div>
@@ -1683,6 +1848,13 @@
     let gameState = 'START'; // 'START', 'COUNTDOWN', 'RACING', 'PODIUM'
     let currentLang = 'kr';
     let currentDrivingMode = 'standard'; // 'standard' (카트라이더 표준) | 'easy' (카트라이더 입문)
+    let currentGameMode = 'race'; // 'race' | 'openworld'
+    let currentTimeOfDay = 'night'; // 'night' | 'sunset' | 'day'
+    let currentOpenSpawn = 'timessq'; // 'timessq' | 'centralpark' | 'brooklyn' | 'wtc'
+    let openWorldMapFullZoom = false;
+    let openWorldDistanceM = 0;
+    let openWorldMaxKmh = 0;
+    let openWorldTeleportIdx = 0;
     let currentRankedKarts = [];
 
     const DRIVING_MODES = {
@@ -1942,7 +2114,7 @@
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 1800);
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 2800);
 
     // Zero-dependency subtle HDR Bloom post-processing (WebGL2 + HalfFloatType; falls back cleanly to direct render)
     const postFX = {
@@ -2170,6 +2342,7 @@
     dirLight.shadow.camera.near = 10;
     dirLight.shadow.camera.far = 500;
     scene.add(dirLight);
+    scene.add(dirLight.target);
 
     // Track Elevation & 3 Dedicated Theme Circuits (Map Phase 1: Centripetal Catmull-Rom Splines)
     const SLOPE_GRAVITY = 0.022;
@@ -4334,6 +4507,7 @@
       fog: false
     });
     const skyDomeMesh = new THREE.Mesh(skyDomeGeo, skyDomeMat);
+    skyDomeMesh.scale.setScalar(2.4);
     scene.add(skyDomeMesh);
 
     const haloTex = makeCanvasTex(128, 128, (ctx, w, h) => {
@@ -4717,8 +4891,1588 @@
 
     let skidmarkManager = null;
     let allKarts = [];
+    let podiumGroup = null;
+    let playerKart = null;
+    let aiKarts = [];
+    let smoothCamFocusY = 0;
+
+    // =========================================================================
+    // NYC MANHATTAN OPEN-WORLD FREE-ROAM ENGINE (Offline PBR 3D, 60 FPS)
+    // North = -Z, South = +Z, West = -X, East = +X
+    // =========================================================================
+    const OPEN_WORLD_I18N = {
+      kr: {
+        modeRace: '🏁 그랑프리 레이스',
+        modeOpen: '🗽 뉴욕 오픈월드 (자유주행)',
+        summary: '실제 맨해튼 지도 배치(센트럴 파크 · 타임스퀘어 · 브로드웨이 · 엠파이어 · 크라이슬러 · 1WTC · 자유의 여신상 · 브루클린 브리지)를 자유롭게 주행하세요!',
+        todLabel: '🌤️ 시간대 선택 (주행 중 [T]로 즉시 전환)',
+        spawnLabel: '📍 출발 명소 (주행 중 [R]로 순간이동)',
+        tods: { night: '🌙 네온 야경', sunset: '🌇 골든아워 노을', day: '☀️ 맑은 낮' },
+        hudTod: { night: '🌙 야경 [T]', sunset: '🌇 노을 [T]', day: '☀️ 낮 [T]' },
+        spawns: {
+          timessq: '✨ 타임스퀘어',
+          centralpark: '🌳 센트럴 파크',
+          brooklyn: '🌉 브루클린 브리지',
+          wtc: '🏛️ 원 월드 트레이드'
+        },
+        hudTeleport: '📍 명소 이동 [R]',
+        hudMenu: '🏠 메뉴 [ESC]',
+        controlsHint: '<strong>[↑][↓][←][→]</strong> 자유주행 &nbsp;|&nbsp; <strong>[SHIFT]</strong> 드리프트 & 3단계 스파크 &nbsp;|&nbsp; <strong>[SPACE]</strong> N2O 부스터<br><strong>[T]</strong> 야경·노을·낮 전환 &nbsp;|&nbsp; <strong>[R]</strong> 명소 순간이동 &nbsp;|&nbsp; <strong>[TAB]</strong> 전체 지도 &nbsp;|&nbsp; <strong>[ESC]</strong> 메뉴',
+        freeRoamTag: 'FREE ROAM'
+      },
+      us: {
+        modeRace: '🏁 Grand Prix Race',
+        modeOpen: '🗽 NYC Open World',
+        summary: 'Explore miniature Manhattan with real-world layout: Central Park, Times Square, Broadway, Empire State, Chrysler, 1WTC, Statue of Liberty & Brooklyn Bridge!',
+        todLabel: '🌤️ Time of Day (Press [T] in-game)',
+        spawnLabel: '📍 Spawn District (Press [R] to fast-travel)',
+        tods: { night: '🌙 Neon Night', sunset: '🌇 Golden Sunset', day: '☀️ Clear Day' },
+        hudTod: { night: '🌙 Night [T]', sunset: '🌇 Sunset [T]', day: '☀️ Day [T]' },
+        spawns: {
+          timessq: '✨ Times Square',
+          centralpark: '🌳 Central Park',
+          brooklyn: '🌉 Brooklyn Bridge',
+          wtc: '🏛️ One WTC'
+        },
+        hudTeleport: '📍 Teleport [R]',
+        hudMenu: '🏠 Menu [ESC]',
+        controlsHint: '<strong>[↑][↓][←][→]</strong> Drive &nbsp;|&nbsp; <strong>[SHIFT]</strong> Drift & Sparks &nbsp;|&nbsp; <strong>[SPACE]</strong> N2O Boost<br><strong>[T]</strong> Time of Day &nbsp;|&nbsp; <strong>[R]</strong> Fast Travel &nbsp;|&nbsp; <strong>[TAB]</strong> Full Map &nbsp;|&nbsp; <strong>[ESC]</strong> Menu',
+        freeRoamTag: 'FREE ROAM'
+      },
+      mx: {
+        modeRace: '🏁 Carrera Gran Premio',
+        modeOpen: '🗽 Mundo Abierto NYC',
+        summary: 'Explora Manhattan en miniatura con mapa real: Central Park, Times Square, Broadway, Empire State, Chrysler, 1WTC, Estatua de la Libertad y Puente de Brooklyn!',
+        todLabel: '🌤️ Hora del Día (Tecla [T] en juego)',
+        spawnLabel: '📍 Punto de Inicio (Tecla [R] teletransporte)',
+        tods: { night: '🌙 Noche Neón', sunset: '🌇 Atardecer', day: '☀️ Día Claro' },
+        hudTod: { night: '🌙 Noche [T]', sunset: '🌇 Ocaso [T]', day: '☀️ Día [T]' },
+        spawns: {
+          timessq: '✨ Times Square',
+          centralpark: '🌳 Central Park',
+          brooklyn: '🌉 Puente Brooklyn',
+          wtc: '🏛️ One WTC'
+        },
+        hudTeleport: '📍 Viajar [R]',
+        hudMenu: '🏠 Menú [ESC]',
+        controlsHint: '<strong>[↑][↓][←][→]</strong> Conducir &nbsp;|&nbsp; <strong>[SHIFT]</strong> Derrape y Chispas &nbsp;|&nbsp; <strong>[SPACE]</strong> Nitro N2O<br><strong>[T]</strong> Día/Noche &nbsp;|&nbsp; <strong>[R]</strong> Viajar &nbsp;|&nbsp; <strong>[TAB]</strong> Mapa &nbsp;|&nbsp; <strong>[ESC]</strong> Menú',
+        freeRoamTag: 'LIBRE'
+      }
+    };
+
+    const MANHATTAN_SPEC = {
+      island: { minX: -426, maxX: 426, minZ: -816, maxZ: 756 },
+      brooklyn: { minX: 736, maxX: 900, minZ: 170, maxZ: 570 },
+      centralPark: { minX: -183, maxX: 183, minZ: -768, maxZ: -272 },
+      reservoir: { minX: -102, maxX: 102, minZ: -720, maxZ: -552 },
+      avenues: [-390, -195, 0, 195, 390],
+      streets: [-780, -520, -260, -40, 160, 370, 580, 720],
+      dumboX: 790,
+      dumboZMin: 200,
+      dumboZMax: 540,
+      roadW: 22,
+      halfRoadW: 11,
+      broadwayW: 20,
+      broadwayA: { x: -195, z: -260 },
+      broadwayB: { x: 177, z: 370 },
+      bridge: { startX: 370, endX: 790, z: 370, halfW: 11.4, maxH: 11.5 }
+    };
+
+    const OPEN_WORLD_SPAWNS = {
+      timessq: { x: -65, z: -18, heading: 0, labelKey: 'timessq' },
+      centralpark: { x: 0, z: -260, heading: 0, labelKey: 'centralpark' },
+      brooklyn: { x: 398, z: 370, heading: Math.PI / 2, labelKey: 'brooklyn' },
+      wtc: { x: 0, z: 580, heading: 0, labelKey: 'wtc' },
+      empire: { x: 0, z: 120, heading: Math.PI, labelKey: 'empire' }
+    };
+    const OPEN_WORLD_TELEPORT_ORDER = ['timessq', 'centralpark', 'empire', 'brooklyn', 'wtc'];
+
+    const TIME_OF_DAY_PRESETS = {
+      night: {
+        bg: 0x050b18, fogColor: 0x091326, fogNear: 200, fogFar: 1180,
+        hemiSky: 0x6ea8ff, hemiGround: 0x182032, hemiInt: 0.90,
+        sunColor: 0xcbe0ff, sunInt: 1.25, sunOffset: [160, 190, -180],
+        celestialCol: 0xe2e8f0, haloCol: 0x93c5fd, haloScale: 1.0,
+        waterColor: 0x081d38, headSpotInt: 2.2, envRoadInt: 1.55,
+        skyStops: [[0.0, '#020612'], [0.36, '#081530'], [0.58, '#132a4f'], [0.70, '#2a3d5c'], [0.77, '#3f3245'], [1.0, '#050b18']],
+        cloudCol: 'rgba(56,189,248,0.10)',
+        accents: [0x38bdf8, 0xf472b6, 0xffe082, 0x60a5fa],
+        starVisible: true
+      },
+      sunset: {
+        bg: 0x3b1b2b, fogColor: 0x8f4c4c, fogNear: 260, fogFar: 1420,
+        hemiSky: 0xffc88a, hemiGround: 0x452736, hemiInt: 1.08,
+        sunColor: 0xffa85c, sunInt: 1.75, sunOffset: [-280, 115, 220],
+        celestialCol: 0xff8a3d, haloCol: 0xffb74d, haloScale: 2.0,
+        waterColor: 0x31304f, headSpotInt: 1.1, envRoadInt: 1.25,
+        skyStops: [[0.0, '#141738'], [0.30, '#442652'], [0.50, '#a6413b'], [0.64, '#ef7f42'], [0.72, '#ffd07d'], [0.80, '#422526'], [1.0, '#1a1118']],
+        cloudCol: 'rgba(255,190,120,0.22)',
+        accents: [0xff9e66, 0xffd07d, 0xf472b6, 0x7aa2f7],
+        starVisible: false
+      },
+      day: {
+        bg: 0x7cb8f0, fogColor: 0xc2def7, fogNear: 340, fogFar: 1650,
+        hemiSky: 0xdff2ff, hemiGround: 0x5c646d, hemiInt: 1.25,
+        sunColor: 0xfff8e7, sunInt: 2.05, sunOffset: [210, 260, 170],
+        celestialCol: 0xfffde7, haloCol: 0xfff59d, haloScale: 1.8,
+        waterColor: 0x165e8c, headSpotInt: 0.2, envRoadInt: 0.95,
+        skyStops: [[0.0, '#1d64b5'], [0.35, '#4b98e2'], [0.58, '#8ec5f5'], [0.68, '#d4ebfc'], [0.75, '#e8f4fd'], [1.0, '#b3d4ec']],
+        cloudCol: 'rgba(255,255,255,0.28)',
+        accents: [0xffffff, 0xbae6fd, 0xfef3c7, 0x93c5fd],
+        starVisible: false
+      }
+    };
+
+    const openWorldGroup = new THREE.Group();
+    openWorldGroup.visible = false;
+    scene.add(openWorldGroup);
+
+    let openWorldWaterMesh = null;
+    let openWorldWaterMat = null;
+    let openWorldStars = null;
+    let openWorldColliders = [];
+    let openWorldColliderGrid = new Map();
+    let openWorldLandmarks = [];
+    let openWorldTraffic = [];
+    let openWorldTodSunOffset = new THREE.Vector3(160, 190, -180);
+
+    const urbanSidewalkTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#525b68';
+      ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 32) {
+        for (let x = 0; x < w; x += 32) {
+          const s = 78 + Math.floor(Math.random() * 20);
+          ctx.fillStyle = `rgb(${s},${s + 4},${s + 10})`;
+          ctx.fillRect(x + 1, y + 1, 30, 30);
+        }
+      }
+    }, THREE.RepeatWrapping, THREE.RepeatWrapping, 28, 52);
+
+    const parkGrassTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#2d6134';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 650; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(72,135,66,0.34)' : 'rgba(30,72,38,0.32)';
+        ctx.fillRect(Math.random() * w, Math.random() * h, 6, 6);
+      }
+      ctx.strokeStyle = 'rgba(180,170,145,0.22)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, 128); ctx.lineTo(w, 128); ctx.stroke();
+    }, THREE.RepeatWrapping, THREE.RepeatWrapping, 10, 14);
+
+    const waterNormalTex = makeHeightNormalTex(128, 128, (ctx, w, h) => {
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 4) {
+        for (let x = 0; x < w; x += 4) {
+          const wave = Math.sin((x / w) * Math.PI * 8 + Math.cos((y / h) * Math.PI * 6)) * 0.5
+            + Math.cos((y / h) * Math.PI * 10 - (x / w) * Math.PI * 4) * 0.5;
+          const v = Math.round(128 + wave * 62);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.fillRect(x, y, 4, 4);
+        }
+      }
+    }, 1.35, THREE.RepeatWrapping, THREE.RepeatWrapping, 28, 28);
+
+    const nycIntersectionTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#242a34';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 420; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.14)';
+        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+      }
+      // Crisp NYC white zebra crosswalks along all 4 sides
+      ctx.fillStyle = '#e5e7eb';
+      for (let s = 26; s < 230; s += 22) {
+        ctx.fillRect(s, 6, 12, 24);
+        ctx.fillRect(s, h - 30, 12, 24);
+        ctx.fillRect(6, s, 24, 12);
+        ctx.fillRect(w - 30, s, 24, 12);
+      }
+      // Subtle intersection guide box
+      ctx.strokeStyle = 'rgba(250,204,21,0.35)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(42, 42, w - 84, h - 84);
+    }, THREE.ClampToEdgeWrapping, THREE.ClampToEdgeWrapping, 1, 1);
+
+    const todSkyDomeCache = {};
+    const todEnvMapCache = {};
+
+    function getOpenWorldSkyDomeTexture(todKey) {
+      if (todSkyDomeCache[todKey]) return todSkyDomeCache[todKey];
+      const preset = TIME_OF_DAY_PRESETS[todKey] || TIME_OF_DAY_PRESETS.night;
+      const tex = makeCanvasTex(512, 512, (ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        preset.skyStops.forEach(([stop, col]) => g.addColorStop(stop, col));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 28; i++) {
+          const cx = Math.random() * w;
+          const cy = h * (0.42 + Math.random() * 0.24);
+          const rx = 45 + Math.random() * 95;
+          const ry = 6 + Math.random() * 14;
+          const rg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
+          rg.addColorStop(0, preset.cloudCol);
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rg;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, ry / rx);
+          ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }, THREE.ClampToEdgeWrapping, THREE.ClampToEdgeWrapping, 1, 1);
+      todSkyDomeCache[todKey] = tex;
+      return tex;
+    }
+
+    function getOpenWorldEnvironmentMap(todKey) {
+      if (todEnvMapCache[todKey]) return todEnvMapCache[todKey];
+      if (typeof renderer.getContext !== 'function' || typeof THREE.PMREMGenerator !== 'function') return null;
+      try {
+        if (!pmremGenerator) {
+          pmremGenerator = new THREE.PMREMGenerator(renderer);
+          if (typeof pmremGenerator.compileEquirectangularShader === 'function') {
+            pmremGenerator.compileEquirectangularShader();
+          }
+        }
+        const preset = TIME_OF_DAY_PRESETS[todKey] || TIME_OF_DAY_PRESETS.night;
+        const envScene = new THREE.Scene();
+        const sg = new THREE.SphereGeometry(50, 20, 14);
+        const sm = new THREE.MeshBasicMaterial({ map: getOpenWorldSkyDomeTexture(todKey), side: THREE.BackSide });
+        envScene.add(new THREE.Mesh(sg, sm));
+        const pg = new THREE.PlaneGeometry(24, 10);
+        const pmList = [];
+        const dirs = [[0, 12, -30, 0], [30, 8, 0, -Math.PI / 2], [0, 10, 30, Math.PI], [-30, 8, 0, Math.PI / 2]];
+        for (let i = 0; i < 4; i++) {
+          const m = new THREE.MeshBasicMaterial({ color: preset.accents[i], side: THREE.DoubleSide });
+          pmList.push(m);
+          const p = new THREE.Mesh(pg, m);
+          p.position.set(dirs[i][0], dirs[i][1], dirs[i][2]);
+          p.rotation.y = dirs[i][3];
+          envScene.add(p);
+        }
+        const rt = pmremGenerator.fromScene(envScene, 0.035);
+        sg.dispose(); sm.dispose(); pg.dispose(); pmList.forEach((m) => m.dispose());
+        todEnvMapCache[todKey] = rt.texture;
+        return rt.texture;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function applyTimeOfDay(todKey) {
+      currentTimeOfDay = TIME_OF_DAY_PRESETS[todKey] ? todKey : 'night';
+      const p = TIME_OF_DAY_PRESETS[currentTimeOfDay];
+      scene.background = new THREE.Color(p.bg);
+      scene.fog = new THREE.Fog(p.fogColor, p.fogNear, p.fogFar);
+      hemiLight.color.setHex(p.hemiSky);
+      hemiLight.groundColor.setHex(p.hemiGround);
+      hemiLight.intensity = p.hemiInt;
+      dirLight.color.setHex(p.sunColor);
+      dirLight.intensity = p.sunInt;
+      openWorldTodSunOffset.set(p.sunOffset[0], p.sunOffset[1], p.sunOffset[2]);
+      dirLight.position.set(
+        dirLight.target.position.x + p.sunOffset[0],
+        p.sunOffset[1],
+        dirLight.target.position.z + p.sunOffset[2]
+      );
+      skyDomeMat.map = getOpenWorldSkyDomeTexture(currentTimeOfDay);
+      skyDomeMat.needsUpdate = true;
+      const envTex = getOpenWorldEnvironmentMap(currentTimeOfDay);
+      if (envTex) scene.environment = envTex;
+
+      celestialMesh.material.color.setHex(p.celestialCol);
+      celestialMesh.position.set(p.sunOffset[0] * 3.8, Math.max(240, p.sunOffset[1] * 2.2), p.sunOffset[2] * 3.8);
+      celestialMesh.scale.setScalar(currentTimeOfDay === 'sunset' ? 1.8 : 1.1);
+      celestialHalo.position.copy(celestialMesh.position);
+      celestialHalo.lookAt(0, 0, 0);
+      celestialHaloMat.color.setHex(p.haloCol);
+      celestialHalo.scale.set(p.haloScale, p.haloScale, 1);
+
+      if (openWorldWaterMat) {
+        openWorldWaterMat.color.setHex(p.waterColor);
+        openWorldWaterMat.envMapIntensity = currentTimeOfDay === 'day' ? 1.35 : 1.65;
+      }
+      if (openWorldStars) openWorldStars.visible = !!p.starVisible;
+      if (playerKart && playerKart.lightRig && playerKart.lightRig.headSpotLight) {
+        playerKart.lightRig.headSpotLight.intensity = p.headSpotInt;
+      }
+      document.querySelectorAll('.tod-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-tod') === currentTimeOfDay);
+      });
+      const todHudBtn = document.getElementById('hud-tod-btn');
+      if (todHudBtn && OPEN_WORLD_I18N[currentLang]) {
+        todHudBtn.textContent = OPEN_WORLD_I18N[currentLang].hudTod[currentTimeOfDay];
+      }
+    }
+
+    function distToSegment2D(px, pz, ax, az, bx, bz) {
+      const abx = bx - ax, abz = bz - az;
+      const lenSq = abx * abx + abz * abz || 1;
+      const t = Math.max(0, Math.min(1, ((px - ax) * abx + (pz - az) * abz) / lenSq));
+      return Math.hypot(px - (ax + abx * t), pz - (az + abz * t));
+    }
+
+    function getBrooklynBridgeY(x) {
+      const br = MANHATTAN_SPEC.bridge;
+      const u = THREE.MathUtils.clamp((x - br.startX) / (br.endX - br.startX), 0, 1);
+      return br.maxH * 0.5 * (1 - Math.cos(Math.PI * 2 * u));
+    }
+
+    function getBrooklynBridgeSlopeX(x) {
+      const br = MANHATTAN_SPEC.bridge;
+      if (x < br.startX || x > br.endX) return 0;
+      const span = br.endX - br.startX;
+      const u = (x - br.startX) / span;
+      return (br.maxH * Math.PI / span) * Math.sin(Math.PI * 2 * u);
+    }
+
+    function getOpenWorldSurfaceInfo(x, z) {
+      const sp = MANHATTAN_SPEC;
+      const br = sp.bridge;
+      // 1) Elevated Brooklyn Bridge span connecting Manhattan East River shore to DUMBO Brooklyn
+      if (x >= br.startX && x <= br.endX && Math.abs(z - br.z) <= br.halfW + 1.8) {
+        const y = getBrooklynBridgeY(x);
+        const onEdge = Math.abs(z - br.z) > br.halfW - 1.2;
+        return {
+          surfaceY: y + 0.04,
+          type: onEdge ? 'curb' : 'road',
+          onBridge: true,
+          slopeX: getBrooklynBridgeSlopeX(x)
+        };
+      }
+      // 2) Road grid check: Avenues, Cross-Streets, DUMBO waterfront, Broadway diagonal
+      let minRoadDist = Infinity;
+      for (let i = 0; i < sp.avenues.length; i++) {
+        const ax = sp.avenues[i];
+        const zStart = (ax === 0) ? -260 : -780;
+        if (z >= zStart - 12 && z <= 732) {
+          minRoadDist = Math.min(minRoadDist, Math.abs(x - ax));
+        }
+      }
+      for (let i = 0; i < sp.streets.length; i++) {
+        const sz = sp.streets[i];
+        const xMax = (sz === 370) ? 385 : 401;
+        if (x >= -401 && x <= xMax) {
+          minRoadDist = Math.min(minRoadDist, Math.abs(z - sz));
+        }
+      }
+      if (z >= sp.dumboZMin - 12 && z <= sp.dumboZMax + 12 && Math.abs(x - sp.dumboX) < 15) {
+        minRoadDist = Math.min(minRoadDist, Math.abs(x - sp.dumboX));
+      }
+      const bDist = distToSegment2D(x, z, sp.broadwayA.x, sp.broadwayA.z, sp.broadwayB.x, sp.broadwayB.z);
+      if (bDist <= sp.broadwayW * 0.5 + 2.0) {
+        return { surfaceY: 0.035, type: bDist > sp.broadwayW * 0.5 - 0.5 ? 'curb' : 'road', onBridge: false, slopeX: 0 };
+      }
+      if (minRoadDist <= sp.halfRoadW) {
+        return { surfaceY: 0.03, type: minRoadDist > sp.halfRoadW - 0.6 ? 'curb' : 'road', onBridge: false, slopeX: 0 };
+      }
+      // 3) Central Park green lawn (outside Reservoir)
+      const cp = sp.centralPark;
+      if (x >= cp.minX && x <= cp.maxX && z >= cp.minZ && z <= cp.maxZ) {
+        return { surfaceY: 0.014, type: 'grass', onBridge: false, slopeX: 0 };
+      }
+      // 4) Drivable urban concrete plaza / sidewalk
+      return { surfaceY: 0.0, type: 'curb', onBridge: false, slopeX: 0 };
+    }
+
+    function registerOpenWorldCollider(minX, maxX, minZ, maxZ, maxY = 200) {
+      const box = { minX, maxX, minZ, maxZ, maxY };
+      openWorldColliders.push(box);
+      const cell = 100;
+      const gx0 = Math.floor(minX / cell);
+      const gx1 = Math.floor(maxX / cell);
+      const gz0 = Math.floor(minZ / cell);
+      const gz1 = Math.floor(maxZ / cell);
+      for (let gx = gx0; gx <= gx1; gx++) {
+        for (let gz = gz0; gz <= gz1; gz++) {
+          const k = `${gx},${gz}`;
+          if (!openWorldColliderGrid.has(k)) openWorldColliderGrid.set(k, []);
+          openWorldColliderGrid.get(k).push(box);
+        }
+      }
+    }
+
+    // Stage 2–4 extension hooks (implemented cleanly in Stages 2, 3, and 4)
+    function buildManhattanLandmarks() {
+      const sp = MANHATTAN_SPEC;
+      const br = sp.bridge;
+      const addLmMesh = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, castShadow = false) => {
+        const m = new THREE.Mesh(markDisposable(geo), mat);
+        m.position.set(x, y, z);
+        m.rotation.set(rx, ry, rz);
+        m.castShadow = castShadow;
+        m.receiveShadow = true;
+        openWorldGroup.add(m);
+        return m;
+      };
+
+      const limestoneMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xd8d0c2, roughness: 0.72, metalness: 0.08 }));
+      const graniteMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.80, metalness: 0.12 }));
+      const darkGraniteMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.28 }));
+      const chromeMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.18, metalness: 0.90, envMapIntensity: 1.8 }));
+      const wtcGlassMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.12, metalness: 0.78, emissive: 0x0c4a6e, emissiveIntensity: 0.35, envMapIntensity: 2.0 }));
+      const brickMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x8f3a2c, roughness: 0.86, metalness: 0.05 }));
+      const copperMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x4ca98c, roughness: 0.48, metalness: 0.52 }));
+      const goldGlowMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0xffd54f }));
+      const cyanGlowMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      const whiteGlowMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+
+      // 1) Times Square: One Times Square wedge billboard tower + NYE Ball + TKTS Red Steps
+      const tsBaseMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x181c28, roughness: 0.5, metalness: 0.35 }));
+      addLmMesh(new THREE.BoxGeometry(22, 62, 22), tsBaseMat, -105, 31, 8, 0, 0, 0, true);
+      const bbDefs = [
+        ['TIMES SQUARE', 'BROADWAY · 42ND ST', '#38bdf8', 16, 8, -93.8, 12, 8, Math.PI / 2],
+        ['BROADWAY LIVE', 'NYC OPEN WORLD', '#f472b6', 18, 9, -93.8, 24, 8, Math.PI / 2],
+        ['KART TURBO', 'DRIFT · BOOST · FLY', '#facc15', 18, 9, -93.8, 36, 8, Math.PI / 2],
+        ['NYC 24/7', 'MIDTOWN MANHATTAN', '#34d399', 16, 8, -93.8, 48, 8, Math.PI / 2],
+        ['TIMES SQUARE', 'LIVE NEON PLAZA', '#fb923c', 18, 9, -105, 28, -3.2, Math.PI],
+        ['MIDTOWN NYC', 'FREE ROAM DRIVE', '#60a5fa', 18, 9, -105, 42, -3.2, Math.PI]
+      ];
+      for (const [title, sub, accent, bw, bh, bx, by, bz, rotY] of bbDefs) {
+        const bMat = markDisposable(new THREE.MeshBasicMaterial({ map: getBillboardTex(title, sub, accent) }));
+        addLmMesh(new THREE.PlaneGeometry(bw, bh), bMat, bx, by, bz, 0, rotY, 0);
+      }
+      addLmMesh(new THREE.CylinderGeometry(0.45, 0.85, 20, 8), chromeMat, -105, 72, 8);
+      addLmMesh(new THREE.SphereGeometry(2.6, 16, 12), whiteGlowMat, -105, 81, 8);
+      registerOpenWorldCollider(-116, -94, -3, 19, 84);
+
+      // TKTS Red Steps amphitheater (safely east of Broadway, north of 42nd St)
+      const tktsMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      for (let step = 0; step < 5; step++) {
+        const sh = 1.6 + step * 1.4;
+        addLmMesh(new THREE.BoxGeometry(16, sh, 3.8), tktsMat, -42, sh * 0.5, -74 - step * 3.8);
+      }
+      const tktsSignMat = markDisposable(new THREE.MeshBasicMaterial({ map: getBillboardTex('TKTS NYC', 'BROADWAY TICKETS', '#f87171') }));
+      addLmMesh(new THREE.BoxGeometry(14, 7.5, 1.2), tktsSignMat, -42, 13.5, -90.5);
+      registerOpenWorldCollider(-50, -34, -92, -72, 18);
+      openWorldLandmarks.push({ id: 'timessq', name: 'TIMES SQ', x: -65, z: -40 });
+
+      // 2) Central Park: Bethesda Fountain & ~220 instanced lush park trees
+      addLmMesh(new THREE.CylinderGeometry(12.5, 13.5, 1.0, 24), limestoneMat, 0, 0.5, -340);
+      addLmMesh(new THREE.CylinderGeometry(10.5, 10.5, 1.12, 24), cyanGlowMat, 0, 0.56, -340);
+      addLmMesh(new THREE.CylinderGeometry(1.4, 2.2, 6.2, 12), limestoneMat, 0, 3.5, -340);
+      addLmMesh(new THREE.CylinderGeometry(4.2, 2.2, 0.8, 16), limestoneMat, 0, 5.2, -340);
+      addLmMesh(new THREE.ConeGeometry(1.4, 4.2, 10), copperMat, 0, 8.2, -340);
+      registerOpenWorldCollider(-14, 14, -354, -326, 10);
+
+      let treeSeed = 193105;
+      const tRand = () => { treeSeed = (treeSeed * 1664525 + 1013904223) >>> 0; return treeSeed / 4294967296; };
+      const treeCoords = [];
+      for (let i = 0; i < 420 && treeCoords.length < 220; i++) {
+        const tx = -172 + tRand() * 344;
+        const tz = -756 + tRand() * 472;
+        if (Math.abs(tz - (-520)) < 20) continue; // Keep 79th St Transverse clear
+        if (tx > -112 && tx < 112 && tz > -732 && tz < -542) continue; // Keep Reservoir clear
+        if (Math.hypot(tx, tz + 340) < 28) continue; // Keep Bethesda Plaza clear
+        treeCoords.push([tx, tz, 0.82 + tRand() * 0.55]);
+      }
+      const trunkGeo = markDisposable(new THREE.CylinderGeometry(0.42, 0.65, 5.6, 6));
+      const trunkMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x5b4231, roughness: 0.92 }));
+      const crownGeo = markDisposable(new THREE.DodecahedronGeometry(3.4, 0));
+      const crownMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x2f7d44, roughness: 0.88 }));
+      const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCoords.length);
+      const crownInst = new THREE.InstancedMesh(crownGeo, crownMat, treeCoords.length);
+      const tDummy = new THREE.Object3D();
+      const foliageColors = [new THREE.Color(0x2d6a3e), new THREE.Color(0x3f8f4c), new THREE.Color(0x509e46), new THREE.Color(0x285a35)];
+      treeCoords.forEach(([tx, tz, sc], idx) => {
+        tDummy.position.set(tx, 2.8 * sc, tz);
+        tDummy.scale.set(sc, sc, sc);
+        tDummy.rotation.set(0, idx * 0.7, 0);
+        tDummy.updateMatrix();
+        trunkInst.setMatrixAt(idx, tDummy.matrix);
+        tDummy.position.set(tx, 6.9 * sc, tz);
+        tDummy.scale.set(sc * (0.9 + (idx % 3) * 0.14), sc * 1.15, sc * (0.9 + (idx % 2) * 0.18));
+        tDummy.updateMatrix();
+        crownInst.setMatrixAt(idx, tDummy.matrix);
+        crownInst.setColorAt(idx, foliageColors[idx % foliageColors.length]);
+      });
+      trunkInst.instanceMatrix.needsUpdate = true;
+      crownInst.instanceMatrix.needsUpdate = true;
+      if (crownInst.instanceColor) crownInst.instanceColor.needsUpdate = true;
+      openWorldGroup.add(trunkInst, crownInst);
+      openWorldLandmarks.push({ id: 'centralpark', name: 'CENTRAL PARK', x: 0, z: -430 });
+
+      // 3) Empire State Building (5-tier Art Deco limestone setbacks + spire at (-52, 112))
+      const esbX = -52, esbZ = 112;
+      const esbMat = markDisposable(new THREE.MeshStandardMaterial({
+        map: nycFacadeTextures[0], color: 0xe7dfd1, roughness: 0.62, metalness: 0.22
+      }));
+      const esbTiers = [
+        [30, 18, 30, 9],
+        [24, 58, 22, 47],
+        [18, 36, 16, 94],
+        [13, 24, 12, 124],
+        [8.5, 14, 8.5, 143]
+      ];
+      for (const [tw, th, td, ty] of esbTiers) {
+        addLmMesh(new THREE.BoxGeometry(tw, th, td), esbMat, esbX, ty, esbZ, 0, 0, 0, true);
+      }
+      addLmMesh(new THREE.BoxGeometry(10.5, 3.0, 10.5), goldGlowMat, esbX, 138, esbZ);
+      addLmMesh(new THREE.CylinderGeometry(0.45, 2.2, 24, 10), chromeMat, esbX, 162, esbZ);
+      addLmMesh(new THREE.SphereGeometry(1.3, 10, 8), goldGlowMat, esbX, 174, esbZ);
+      registerOpenWorldCollider(esbX - 16, esbX + 16, esbZ - 16, esbZ + 16, 176);
+      openWorldLandmarks.push({ id: 'empire', name: 'EMPIRE STATE', x: esbX, z: esbZ });
+
+      // 4) Chrysler Building (silver sunburst terraced crown + needle spire at (142, -88))
+      const chX = 142, chZ = -88;
+      const chShaftMat = markDisposable(new THREE.MeshStandardMaterial({
+        map: nycFacadeTextures[1], color: 0xdbeafe, roughness: 0.45, metalness: 0.42
+      }));
+      addLmMesh(new THREE.BoxGeometry(28, 16, 28), chShaftMat, chX, 8, chZ, 0, 0, 0, true);
+      addLmMesh(new THREE.BoxGeometry(21, 68, 21), chShaftMat, chX, 50, chZ, 0, 0, 0, true);
+      addLmMesh(new THREE.BoxGeometry(16.5, 24, 16.5), limestoneMat, chX, 96, chZ);
+      for (let i = 0; i < 5; i++) {
+        const s = 13.5 - i * 2.2;
+        addLmMesh(new THREE.CylinderGeometry(s * 0.42, s * 0.56, 4.4, 8), chromeMat, chX, 110 + i * 4.4, chZ);
+        addLmMesh(new THREE.CylinderGeometry(s * 0.46, s * 0.46, 0.7, 8), cyanGlowMat, chX, 112.2 + i * 4.4, chZ);
+      }
+      addLmMesh(new THREE.ConeGeometry(1.4, 24, 8), chromeMat, chX, 142, chZ);
+      addLmMesh(new THREE.SphereGeometry(1.0, 8, 8), whiteGlowMat, chX, 154, chZ);
+      registerOpenWorldCollider(chX - 14, chX + 14, chZ - 14, chZ + 14, 156);
+      openWorldLandmarks.push({ id: 'chrysler', name: 'CHRYSLER', x: chX, z: chZ });
+
+      // 5) One World Trade Center (1WTC) & 9/11 Memorial Twin Reflecting Pools
+      const wtcX = -62, wtcZ = 646;
+      addLmMesh(new THREE.BoxGeometry(30, 26, 30), darkGraniteMat, wtcX, 13, wtcZ, 0, 0, 0, true);
+      addLmMesh(new THREE.CylinderGeometry(10.8, 18.8, 136, 8), wtcGlassMat, wtcX, 94, wtcZ, 0, Math.PI / 8, 0, true);
+      addLmMesh(new THREE.CylinderGeometry(10.2, 10.6, 4.0, 16), chromeMat, wtcX, 164, wtcZ);
+      addLmMesh(new THREE.CylinderGeometry(0.35, 1.35, 28, 8), whiteGlowMat, wtcX, 179, wtcZ);
+      addLmMesh(new THREE.SphereGeometry(1.4, 10, 8), cyanGlowMat, wtcX, 193, wtcZ);
+      registerOpenWorldCollider(wtcX - 15, wtcX + 15, wtcZ - 15, wtcZ + 15, 195);
+
+      for (const pz of [632, 662]) {
+        addLmMesh(new THREE.BoxGeometry(28, 1.1, 26), darkGraniteMat, -126, 0.55, pz);
+        addLmMesh(new THREE.BoxGeometry(23.5, 1.2, 21.5), cyanGlowMat, -126, 0.42, pz);
+        registerOpenWorldCollider(-140, -112, pz - 13, pz + 13, 2);
+      }
+      openWorldLandmarks.push({ id: 'wtc', name: 'ONE WTC', x: wtcX, z: wtcZ });
+
+      // 6) Brooklyn Bridge Gothic Towers, Catenary Suspension Cables & DUMBO Warehouses
+      const towerXs = [495, 665];
+      const towerH = 48;
+      const deckAtTower = getBrooklynBridgeY(495);
+      for (const tx of towerXs) {
+        // Outer limestone masonry piers (roadway Z in [358.2, 381.8] stays 100% unobstructed)
+        addLmMesh(new THREE.BoxGeometry(9.5, towerH, 4.8), limestoneMat, tx, towerH * 0.5 - 2, br.z - 15.3, 0, 0, 0, true);
+        addLmMesh(new THREE.BoxGeometry(9.5, towerH, 4.8), limestoneMat, tx, towerH * 0.5 - 2, br.z + 15.3, 0, 0, 0, true);
+        // Overhead Gothic crossbeam & crown cornice well above bridge deck
+        const archBaseY = deckAtTower + 14.5;
+        addLmMesh(new THREE.BoxGeometry(9.8, 6.2, 35.4), limestoneMat, tx, archBaseY + 3.1, br.z);
+        addLmMesh(new THREE.BoxGeometry(9.4, 14.0, 4.0), limestoneMat, tx, archBaseY + 13.0, br.z);
+        addLmMesh(new THREE.BoxGeometry(11.2, 2.4, 37.2), graniteMat, tx, towerH - 1.2, br.z);
+        // Subtle pointed arch shoulder trim
+        addLmMesh(new THREE.BoxGeometry(9.9, 2.6, 5.2), graniteMat, tx, archBaseY - 0.5, br.z - 10.6, 0, 0, 0);
+        addLmMesh(new THREE.BoxGeometry(9.9, 2.6, 5.2), graniteMat, tx, archBaseY - 0.5, br.z + 10.6, 0, 0, 0);
+        // Colliders strictly on outer piers (never on roadway!)
+        registerOpenWorldCollider(tx - 4.8, tx + 4.8, br.z - 17.8, br.z - 12.8, towerH);
+        registerOpenWorldCollider(tx - 4.8, tx + 4.8, br.z + 12.8, br.z + 17.8, towerH);
+      }
+      // 4 sweeping main suspension cables (TubeGeometry) + instanced vertical suspenders
+      const cableMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.4, metalness: 0.72 }));
+      const cableZs = [br.z - 11.7, br.z - 15.0, br.z + 11.7, br.z + 15.0];
+      const suspPoints = [];
+      for (const cz of cableZs) {
+        const pts = [];
+        for (let i = 0; i <= 24; i++) {
+          const x = br.startX + (br.endX - br.startX) * (i / 24);
+          let cy;
+          if (x <= 495) {
+            const u = (x - br.startX) / (495 - br.startX);
+            cy = 4.0 + Math.pow(u, 1.45) * (towerH - 6.0);
+          } else if (x <= 665) {
+            const u = (x - 495) / (665 - 495);
+            const sag = Math.sin(u * Math.PI);
+            cy = (towerH - 2.0) - sag * 26.5;
+          } else {
+            const u = (br.endX - x) / (br.endX - 665);
+            cy = 4.0 + Math.pow(u, 1.45) * (towerH - 6.0);
+          }
+          pts.push(new THREE.Vector3(x, cy, cz));
+          if (Math.abs(Math.abs(cz - br.z) - 11.7) < 0.2 && i > 0 && i < 24) {
+            suspPoints.push([x, getBrooklynBridgeY(x), cy, cz]);
+          }
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const tube = new THREE.Mesh(markDisposable(new THREE.TubeGeometry(curve, 36, 0.58, 6, false)), cableMat);
+        openWorldGroup.add(tube);
+      }
+      const suspGeo = markDisposable(new THREE.CylinderGeometry(0.11, 0.11, 1, 5));
+      const suspInst = new THREE.InstancedMesh(suspGeo, cableMat, suspPoints.length);
+      const sDummy = new THREE.Object3D();
+      suspPoints.forEach(([sx, y0, y1, sz], idx) => {
+        const h = Math.max(0.5, y1 - y0);
+        sDummy.position.set(sx, y0 + h * 0.5, sz);
+        sDummy.scale.set(1, h, 1);
+        sDummy.rotation.set(0, 0, 0);
+        sDummy.updateMatrix();
+        suspInst.setMatrixAt(idx, sDummy.matrix);
+      });
+      suspInst.instanceMatrix.needsUpdate = true;
+      openWorldGroup.add(suspInst);
+
+      // DUMBO Brooklyn red-brick waterfront warehouses flanking bridge landing
+      for (const wz of [275, 465]) {
+        addLmMesh(new THREE.BoxGeometry(46, 32, 76), brickMat, 848, 16, wz, 0, 0, 0, true);
+        addLmMesh(new THREE.BoxGeometry(48, 1.8, 78), graniteMat, 848, 32.9, wz);
+        registerOpenWorldCollider(825, 871, wz - 38, wz + 38, 34);
+      }
+      const dumboSignMat = markDisposable(new THREE.MeshBasicMaterial({ map: getBillboardTex('DUMBO NYC', 'BROOKLYN WATERFRONT', '#fbbf24') }));
+      addLmMesh(new THREE.PlaneGeometry(24, 11), dumboSignMat, 824.6, 20, 305, 0, -Math.PI / 2, 0);
+      openWorldLandmarks.push({ id: 'brooklynbridge', name: 'BROOKLYN BR', x: 580, z: 370 });
+
+      // 7) Statue of Liberty (Liberty Island in Upper NY Harbor south of Battery Park)
+      const solX = -230, solZ = 980;
+      addLmMesh(new THREE.CylinderGeometry(36, 42, 4.5, 11), graniteMat, solX, 0.4, solZ);
+      addLmMesh(new THREE.BoxGeometry(20, 28, 20), limestoneMat, solX, 16.5, solZ);
+      addLmMesh(new THREE.BoxGeometry(23, 3.0, 23), graniteMat, solX, 30.5, solZ);
+      addLmMesh(new THREE.CylinderGeometry(5.5, 9.2, 26, 12), copperMat, solX, 45, solZ);
+      addLmMesh(new THREE.SphereGeometry(4.2, 12, 10), copperMat, solX, 60.5, solZ);
+      addLmMesh(new THREE.ConeGeometry(4.6, 3.8, 7), copperMat, solX, 64.5, solZ);
+      addLmMesh(new THREE.CylinderGeometry(1.1, 1.6, 18, 8), copperMat, solX + 5.8, 66, solZ - 1.5, 0, 0, -0.24);
+      addLmMesh(new THREE.SphereGeometry(2.8, 12, 10), goldGlowMat, solX + 8.0, 76, solZ - 1.8);
+      openWorldLandmarks.push({ id: 'statueofliberty', name: 'LIBERTY', x: solX, z: solZ });
+    }
+
+    function buildManhattanBuildings() {
+      const sp = MANHATTAN_SPEC;
+      const bSlots = [[], [], []];
+      const storeWarm = [];
+      const storeCyan = [];
+      const roofCaps = [];
+      const lampCoords = [];
+
+      let seed = 20261225;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+      const overlapsExisting = (minX, maxX, minZ, maxZ, margin) => {
+        for (let i = 0; i < openWorldColliders.length; i++) {
+          const c = openWorldColliders[i];
+          if (maxX + margin > c.minX && minX - margin < c.maxX && maxZ + margin > c.minZ && minZ - margin < c.maxZ) {
+            return true;
+          }
+        }
+        return false;
+      };
+
+      const isClearOfRoadsAndSpawns = (bx, bz, bw, bd) => {
+        const hw = bw * 0.5, hd = bd * 0.5;
+        const clear = 14.2;
+        // Skip Central Park + border margin
+        if (bx + hw > sp.centralPark.minX - 6 && bx - hw < sp.centralPark.maxX + 6 &&
+            bz + hd > sp.centralPark.minZ - 6 && bz - hd < sp.centralPark.maxZ + 6) return false;
+        // Keep away from Avenues & Cross-Streets
+        for (const ax of sp.avenues) {
+          if (ax === 0 && bz < -250) continue;
+          if (Math.abs(bx - ax) < hw + clear) return false;
+        }
+        for (const sz of sp.streets) {
+          if (Math.abs(bz - sz) < hd + clear) return false;
+        }
+        // Keep away from Broadway diagonal corridor
+        const halfDiag = Math.hypot(hw, hd);
+        if (distToSegment2D(bx, bz, sp.broadwayA.x, sp.broadwayA.z, sp.broadwayB.x, sp.broadwayB.z) < halfDiag + 15.5) return false;
+        // Keep inside Manhattan seawall margin
+        if (bx - hw < sp.island.minX + 12 || bx + hw > sp.island.maxX - 12 ||
+            bz - hd < sp.island.minZ + 12 || bz + hd > sp.island.maxZ - 12) return false;
+        // Keep clear of existing landmarks & Reservoir
+        if (overlapsExisting(bx - hw, bx + hw, bz - hd, bz + hd, 4.5)) return false;
+        return true;
+      };
+
+      // Populate authentic Manhattan block grid between Avenues & Cross-Streets
+      for (let ai = 0; ai < sp.avenues.length - 1; ai++) {
+        const x0 = sp.avenues[ai];
+        const x1 = sp.avenues[ai + 1];
+        for (let si = 0; si < sp.streets.length - 1; si++) {
+          const z0 = sp.streets[si];
+          const z1 = sp.streets[si + 1];
+          const cols = Math.max(2, Math.floor((x1 - x0 - 44) / 48));
+          const rows = Math.max(2, Math.floor((z1 - z0 - 44) / 48));
+          const cellW = (x1 - x0 - 38) / cols;
+          const cellD = (z1 - z0 - 38) / rows;
+          for (let c = 0; c < cols; c++) {
+            for (let r = 0; r < rows; r++) {
+              const bx = x0 + 19 + (c + 0.5) * cellW + (rand() - 0.5) * 6;
+              const bz = z0 + 19 + (r + 0.5) * cellD + (rand() - 0.5) * 6;
+              const bw = Math.min(38, cellW * (0.64 + rand() * 0.22));
+              const bd = Math.min(38, cellD * (0.64 + rand() * 0.22));
+              if (!isClearOfRoadsAndSpawns(bx, bz, bw, bd)) continue;
+
+              // Manhattan real-world skyline profile: Midtown tall, SoHo valley low, FiDi tall
+              let bh;
+              if (bz > -260 && bz <= 160) bh = 48 + rand() * 68;
+              else if (bz > 160 && bz <= 370) bh = 20 + rand() * 24;
+              else if (bz > 370) bh = 52 + rand() * 72;
+              else bh = 26 + rand() * 32;
+
+              const slot = Math.floor(rand() * 3);
+              bSlots[slot].push([bx, bz, bw, bh, bd]);
+              if (rand() > 0.45) storeWarm.push([bx, bz, bw + 0.5, bd + 0.5]);
+              else storeCyan.push([bx, bz, bw + 0.5, bd + 0.5]);
+              if (rand() > 0.35) roofCaps.push([bx, bh, bz, bw * 0.55, bd * 0.55, 3 + rand() * 8]);
+              registerOpenWorldCollider(bx - bw * 0.5, bx + bw * 0.5, bz - bd * 0.5, bz + bd * 0.5, bh);
+            }
+          }
+        }
+      }
+
+      // Batched Manhattan tower InstancedMeshes (3 draw calls total!)
+      const unitBox = markDisposable(new THREE.BoxGeometry(1, 1, 1));
+      const dummy = new THREE.Object3D();
+      bSlots.forEach((arr, idx) => {
+        if (!arr.length) return;
+        const mat = markDisposable(new THREE.MeshStandardMaterial({
+          map: nycFacadeTextures[idx],
+          roughness: idx === 1 ? 0.28 : 0.48,
+          metalness: idx === 1 ? 0.55 : 0.26,
+          envMapIntensity: 1.25
+        }));
+        const inst = new THREE.InstancedMesh(unitBox, mat, arr.length);
+        inst.receiveShadow = true;
+        arr.forEach(([bx, bz, bw, bh, bd], i) => {
+          dummy.position.set(bx, bh * 0.5, bz);
+          dummy.scale.set(bw, bh, bd);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          inst.setMatrixAt(i, dummy.matrix);
+        });
+        inst.instanceMatrix.needsUpdate = true;
+        openWorldGroup.add(inst);
+      });
+
+      // Ground-floor mullioned NYC storefront InstancedMeshes (2 draw calls)
+      const addStoreBatch = (arr, isWarm) => {
+        if (!arr.length) return;
+        const mat = markDisposable(new THREE.MeshBasicMaterial({ map: getNycStorefrontTex(isWarm) }));
+        const inst = new THREE.InstancedMesh(unitBox, mat, arr.length);
+        arr.forEach(([bx, bz, bw, bd], i) => {
+          dummy.position.set(bx, 2.8, bz);
+          dummy.scale.set(bw, 5.6, bd);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          inst.setMatrixAt(i, dummy.matrix);
+        });
+        inst.instanceMatrix.needsUpdate = true;
+        openWorldGroup.add(inst);
+      };
+      addStoreBatch(storeWarm, true);
+      addStoreBatch(storeCyan, false);
+
+      // Rooftop mechanical penthouses & classic water-tower silhouettes (1 draw call)
+      if (roofCaps.length) {
+        const capMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72, metalness: 0.35 }));
+        const capInst = new THREE.InstancedMesh(unitBox, capMat, roofCaps.length);
+        roofCaps.forEach(([bx, bh, bz, rw, rd, rh], i) => {
+          dummy.position.set(bx, bh + rh * 0.5, bz);
+          dummy.scale.set(rw, rh, rd);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          capInst.setMatrixAt(i, dummy.matrix);
+        });
+        capInst.instanceMatrix.needsUpdate = true;
+        openWorldGroup.add(capInst);
+      }
+
+      // Batched Avenue Streetlamps (2 draw calls: poles + warm bulbs)
+      for (const ax of sp.avenues) {
+        const zStart = (ax === 0) ? -230 : -740;
+        for (let z = zStart; z <= 700; z += 90) {
+          lampCoords.push([ax + 12.2, z]);
+        }
+      }
+      if (lampCoords.length) {
+        const poleGeo = markDisposable(new THREE.CylinderGeometry(0.16, 0.22, 8.6, 5));
+        const poleMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.75 }));
+        const bulbGeo = markDisposable(new THREE.SphereGeometry(0.65, 6, 6));
+        const bulbMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0xffe082 }));
+        const poleInst = new THREE.InstancedMesh(poleGeo, poleMat, lampCoords.length);
+        const bulbInst = new THREE.InstancedMesh(bulbGeo, bulbMat, lampCoords.length);
+        lampCoords.forEach(([lx, lz], i) => {
+          dummy.position.set(lx, 4.3, lz);
+          dummy.scale.set(1, 1, 1);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          poleInst.setMatrixAt(i, dummy.matrix);
+          dummy.position.set(lx, 8.8, lz);
+          dummy.updateMatrix();
+          bulbInst.setMatrixAt(i, dummy.matrix);
+        });
+        poleInst.instanceMatrix.needsUpdate = true;
+        bulbInst.instanceMatrix.needsUpdate = true;
+        openWorldGroup.add(poleInst, bulbInst);
+      }
+
+      // Distant New Jersey (West) & Queens/Brooklyn (East) horizon silhouettes (1 draw call)
+      const horizonBlocks = [];
+      for (let z = -880; z <= 820; z += 75) {
+        horizonBlocks.push([-680 - rand() * 80, z, 42 + rand() * 28, 18 + rand() * 48, 48 + rand() * 24]);
+        horizonBlocks.push([990 + rand() * 110, z, 48 + rand() * 34, 22 + rand() * 58, 52 + rand() * 26]);
+      }
+      const horizMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.15 }));
+      const horizInst = new THREE.InstancedMesh(unitBox, horizMat, horizonBlocks.length);
+      horizonBlocks.forEach(([hx, hz, hw, hh, hd], i) => {
+        dummy.position.set(hx, hh * 0.5 - 1.5, hz);
+        dummy.scale.set(hw, hh, hd);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        horizInst.setMatrixAt(i, dummy.matrix);
+      });
+      horizInst.instanceMatrix.needsUpdate = true;
+      openWorldGroup.add(horizInst);
+    }
+    function resolveOpenWorldCollisions(kart, mode) {
+      if (!openWorldColliderGrid || openWorldColliderGrid.size === 0) return;
+      const cell = 100;
+      const gx0 = Math.floor(kart.pos.x / cell);
+      const gz0 = Math.floor(kart.pos.z / cell);
+      const kartR = 2.05;
+      const checked = new Set();
+      let hitAny = false;
+      const fwdX = Math.sin(kart.heading);
+      const fwdZ = Math.cos(kart.heading);
+      const leftX = Math.cos(kart.heading);
+      const leftZ = -Math.sin(kart.heading);
+
+      for (let gx = gx0 - 1; gx <= gx0 + 1; gx++) {
+        for (let gz = gz0 - 1; gz <= gz0 + 1; gz++) {
+          const bucket = openWorldColliderGrid.get(`${gx},${gz}`);
+          if (!bucket) continue;
+          for (let i = 0; i < bucket.length; i++) {
+            const box = bucket[i];
+            if (checked.has(box)) continue;
+            checked.add(box);
+            if (kart.pos.y > box.maxY + 0.25) continue;
+
+            const closestX = THREE.MathUtils.clamp(kart.pos.x, box.minX, box.maxX);
+            const closestZ = THREE.MathUtils.clamp(kart.pos.z, box.minZ, box.maxZ);
+            const dx = kart.pos.x - closestX;
+            const dz = kart.pos.z - closestZ;
+            const distSq = dx * dx + dz * dz;
+            if (distSq >= kartR * kartR) continue;
+
+            let nx = 0, nz = 0, pen = 0;
+            if (distSq > 1e-6) {
+              const dist = Math.sqrt(distSq);
+              nx = dx / dist;
+              nz = dz / dist;
+              pen = kartR - dist;
+            } else {
+              // Inside box: push out through nearest face
+              const dL = Math.abs(kart.pos.x - box.minX);
+              const dR = Math.abs(box.maxX - kart.pos.x);
+              const dT = Math.abs(kart.pos.z - box.minZ);
+              const dB = Math.abs(box.maxZ - kart.pos.z);
+              const m = Math.min(dL, dR, dT, dB);
+              if (m === dL) { nx = -1; pen = dL + kartR; }
+              else if (m === dR) { nx = 1; pen = dR + kartR; }
+              else if (m === dT) { nz = -1; pen = dT + kartR; }
+              else { nz = 1; pen = dB + kartR; }
+            }
+
+            kart.pos.x += nx * pen;
+            kart.pos.z += nz * pen;
+            const vn = kart.velocity.x * nx + kart.velocity.y * nz;
+            if (vn < 0) {
+              kart.velocity.x -= (1 + mode.wallBounce) * vn * nx;
+              kart.velocity.y -= (1 + mode.wallBounce) * vn * nz;
+              kart.velocity.multiplyScalar(mode.wallSpeedKeep);
+              kart.forwardSpeed = kart.velocity.x * fwdX + kart.velocity.y * fwdZ;
+              kart.lateralSpeed = (kart.velocity.x * leftX + kart.velocity.y * leftZ) * 0.45;
+              kart.yawRate *= 0.30;
+              hitAny = true;
+            }
+          }
+        }
+      }
+
+      if (hitAny && kart.wallHitCooldown <= 0) {
+        emitCollisionSparks(kart.pos, 6);
+        if (kart.isPlayer) triggerSmoothCrash(0.24);
+        kart.wallHitCooldown = 0.22;
+      }
+    }
+    let owTrafficBatches = null;
+
+    function buildOpenWorldExtras() {
+      clearDisposableGroup(boostPadGroup);
+      clearDisposableGroup(jumpRampGroup);
+      activeBoostPads = [];
+      activeJumpRamps = [];
+      openWorldTraffic = [];
+      owTrafficBatches = null;
+
+      // 1) World-space Metro Boost Pads (8 placed along avenues, Broadway, Brooklyn Bridge & Battery Park)
+      const padMat = markDisposable(new THREE.MeshBasicMaterial({ map: boostPadTexture, transparent: false, side: THREE.DoubleSide }));
+      const padFrameMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.85 }));
+      const addWorldBoostPad = (x, z, yaw, width = 8.4, length = 14) => {
+        const dir = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).normalize();
+        const norm = new THREE.Vector3(-dir.z, 0, dir.x);
+        const surfY = getOpenWorldSurfaceInfo(x, z).surfaceY;
+        const posPad = [], uvPad = [];
+        const hw = width * 0.5, hl = length * 0.5;
+        const segs = 4;
+        for (let i = 0; i < segs; i++) {
+          const f1 = i / segs, f2 = (i + 1) / segs;
+          const o1 = -hl + f1 * length, o2 = -hl + f2 * length;
+          const x1 = x + dir.x * o1, z1 = z + dir.z * o1;
+          const x2 = x + dir.x * o2, z2 = z + dir.z * o2;
+          const y1 = getOpenWorldSurfaceInfo(x1, z1).surfaceY + 0.06;
+          const y2 = getOpenWorldSurfaceInfo(x2, z2).surfaceY + 0.06;
+          posPad.push(
+            x1 - norm.x * hw, y1, z1 - norm.z * hw,
+            x1 + norm.x * hw, y1, z1 + norm.z * hw,
+            x2 - norm.x * hw, y2, z2 - norm.z * hw,
+            x1 + norm.x * hw, y1, z1 + norm.z * hw,
+            x2 + norm.x * hw, y2, z2 + norm.z * hw,
+            x2 - norm.x * hw, y2, z2 - norm.z * hw
+          );
+          uvPad.push(0, f1 * 2, 1, f1 * 2, 0, f2 * 2, 1, f1 * 2, 1, f2 * 2, 0, f2 * 2);
+        }
+        const pg = markDisposable(new THREE.BufferGeometry());
+        pg.setAttribute('position', new THREE.Float32BufferAttribute(posPad, 3));
+        pg.setAttribute('uv', new THREE.Float32BufferAttribute(uvPad, 2));
+        pg.computeVertexNormals();
+        boostPadGroup.add(new THREE.Mesh(pg, padMat));
+
+        const railGeo = markDisposable(new THREE.BoxGeometry(width + 0.9, 0.14, 0.6));
+        for (const sgn of [-1, 1]) {
+          const rail = new THREE.Mesh(railGeo, padFrameMat);
+          const rx = x + dir.x * (sgn * (hl + 0.25));
+          const rz = z + dir.z * (sgn * (hl + 0.25));
+          rail.position.set(rx, getOpenWorldSurfaceInfo(rx, rz).surfaceY + 0.08, rz);
+          rail.rotation.y = yaw;
+          boostPadGroup.add(rail);
+        }
+        activeBoostPads.push({ center: new THREE.Vector3(x, surfY, z), dir, norm, length, width });
+      };
+
+      const boostPadSpecs = [
+        [60, -40, Math.PI / 2],                    // 42nd St Eastbound near Times Sq
+        [-195, -390, Math.PI],                     // 8th Ave Central Park West Northbound
+        [195, 40, 0],                              // Lexington Ave Midtown Southbound
+        [84, 212, Math.atan2(372, 630)],           // Broadway Flatiron / Herald Sq SE
+        [575, 374.5, Math.PI / 2],                 // Brooklyn Bridge Crest Eastbound
+        [-390, -350, 0],                           // Hudson West Side Hwy Southbound
+        [390, 220, Math.PI],                       // FDR East River Northbound
+        [-95, 720, -Math.PI / 2]                   // Battery Park Harbor Loop Westbound
+      ];
+      boostPadSpecs.forEach(([x, z, yaw]) => addWorldBoostPad(x, z, yaw));
+
+      // 2) World-space 3D Wedge Stunt Jump Ramps (10 placed flush on surface incl. Brooklyn Bridge)
+      const rampDeckMat = markDisposable(new THREE.MeshBasicMaterial({ map: jumpRampTexture, side: THREE.DoubleSide }));
+      const rampSideMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.72, side: THREE.DoubleSide }));
+      const rampLipMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0x00f5ff }));
+      const addWorldJumpRamp = (x, z, yaw, width = 7.6, length = 15, height = 2.45) => {
+        const dir = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).normalize();
+        const norm = new THREE.Vector3(-dir.z, 0, dir.x);
+        const hw = width * 0.5, hl = length * 0.5;
+        const rSegs = 6;
+        const posDeck = [], uvDeck = [], posSkirt = [];
+        let endLTop, endRTop, endLBot, endRBot;
+        for (let s = 0; s < rSegs; s++) {
+          const f1 = s / rSegs, f2 = (s + 1) / rSegs;
+          const o1 = -hl + f1 * length, o2 = -hl + f2 * length;
+          const l1x = x + dir.x * o1 - norm.x * hw, l1z = z + dir.z * o1 - norm.z * hw;
+          const r1x = x + dir.x * o1 + norm.x * hw, r1z = z + dir.z * o1 + norm.z * hw;
+          const l2x = x + dir.x * o2 - norm.x * hw, l2z = z + dir.z * o2 - norm.z * hw;
+          const r2x = x + dir.x * o2 + norm.x * hw, r2z = z + dir.z * o2 + norm.z * hw;
+          const l1b = getOpenWorldSurfaceInfo(l1x, l1z).surfaceY + 0.02;
+          const r1b = getOpenWorldSurfaceInfo(r1x, r1z).surfaceY + 0.02;
+          const l2b = getOpenWorldSurfaceInfo(l2x, l2z).surfaceY + 0.02;
+          const r2b = getOpenWorldSurfaceInfo(r2x, r2z).surfaceY + 0.02;
+          const lift1 = Math.pow(f1, 1.12) * height;
+          const lift2 = Math.pow(f2, 1.12) * height;
+          const l1t = l1b + lift1 + 0.04, r1t = r1b + lift1 + 0.04;
+          const l2t = l2b + lift2 + 0.04, r2t = r2b + lift2 + 0.04;
+          posDeck.push(l1x, l1t, l1z, r1x, r1t, r1z, l2x, l2t, l2z);
+          posDeck.push(r1x, r1t, r1z, r2x, r2t, r2z, l2x, l2t, l2z);
+          uvDeck.push(0, f1 * 1.4, 1, f1 * 1.4, 0, f2 * 1.4, 1, f1 * 1.4, 1, f2 * 1.4, 0, f2 * 1.4);
+          posSkirt.push(l1x, l1b, l1z, l2x, l2b, l2z, l1x, l1t, l1z);
+          posSkirt.push(l2x, l2b, l2z, l2x, l2t, l2z, l1x, l1t, l1z);
+          posSkirt.push(r2x, r2b, r2z, r1x, r1b, r1z, r2x, r2t, r2z);
+          posSkirt.push(r1x, r1b, r1z, r1x, r1t, r1z, r2x, r2t, r2z);
+          if (s === rSegs - 1) {
+            endLTop = [l2x, l2t, l2z]; endRTop = [r2x, r2t, r2z];
+            endLBot = [l2x, l2b, l2z]; endRBot = [r2x, r2b, r2z];
+          }
+        }
+        posSkirt.push(endLBot[0], endLBot[1], endLBot[2], endRBot[0], endRBot[1], endRBot[2], endLTop[0], endLTop[1], endLTop[2]);
+        posSkirt.push(endRBot[0], endRBot[1], endRBot[2], endRTop[0], endRTop[1], endRTop[2], endLTop[0], endLTop[1], endLTop[2]);
+        const dg = markDisposable(new THREE.BufferGeometry());
+        dg.setAttribute('position', new THREE.Float32BufferAttribute(posDeck, 3));
+        dg.setAttribute('uv', new THREE.Float32BufferAttribute(uvDeck, 2));
+        dg.computeVertexNormals();
+        jumpRampGroup.add(new THREE.Mesh(dg, rampDeckMat));
+        const sg = markDisposable(new THREE.BufferGeometry());
+        sg.setAttribute('position', new THREE.Float32BufferAttribute(posSkirt, 3));
+        sg.computeVertexNormals();
+        jumpRampGroup.add(new THREE.Mesh(sg, rampSideMat));
+
+        const lipBar = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(width + 0.35, 0.22, 0.30)), rampLipMat);
+        lipBar.position.set((endLTop[0] + endRTop[0]) * 0.5, (endLTop[1] + endRTop[1]) * 0.5 + 0.04, (endLTop[2] + endRTop[2]) * 0.5);
+        lipBar.rotation.y = yaw;
+        jumpRampGroup.add(lipBar);
+
+        const baseSurfY = getOpenWorldSurfaceInfo(x, z).surfaceY;
+        activeJumpRamps.push({ center: new THREE.Vector3(x, baseSurfY, z), dir, norm, length, width, height });
+      };
+
+      const jumpRampSpecs = [
+        [-195, -10, 0],             // 1) Times Sq / 8th Ave Southbound
+        [0, -235, Math.PI],         // 2) Central Park 59th St Entrance Northbound
+        [-45, -520, Math.PI / 2],   // 3) Central Park 79th St Transverse Eastbound
+        [0, 75, Math.PI],           // 4) 5th Ave Empire State Northbound
+        [445, 374.5, Math.PI / 2],  // 5) Brooklyn Bridge Eastbound Ascent
+        [715, 365.5, -Math.PI / 2], // 6) Brooklyn Bridge Westbound Ascent
+        [790, 465, Math.PI],        // 7) DUMBO Waterfront Northbound
+        [-390, 80, Math.PI],        // 8) Hudson River West Side Hwy Northbound
+        [390, -140, 0],             // 9) East River FDR Drive Southbound
+        [0, 645, 0]                 // 10) Lower Manhattan 1WTC Southbound
+      ];
+      jumpRampSpecs.forEach(([x, z, yaw]) => addWorldJumpRamp(x, z, yaw));
+
+      // 3) 18 Autonomous NYC Traffic Vehicles (12 Yellow Cabs, 3 MTA Buses, 3 Metro Cruisers)
+      // Batched into shared InstancedMeshes to keep draw calls < 180 and FPS locked at 60!
+      const loops = {
+        midtown: [[-195, -260], [195, -260], [195, 160], [-195, 160]],
+        island: [[-390, -780], [390, -780], [390, 720], [-390, 720]],
+        fidi: [[-195, 160], [195, 160], [195, 720], [-195, 720]],
+        uptown: [[-390, -520], [390, -520], [390, -260], [-390, -260]],
+        bridge: [[-195, 370], [782, 370]]
+      };
+      const trafficDefs = [
+        // 12 Yellow Cabs
+        { kind: 'taxi', loop: loops.midtown, seg: 0, t: 0.18, dir: 1, speed: 18 },
+        { kind: 'taxi', loop: loops.midtown, seg: 1, t: 0.55, dir: 1, speed: 16 },
+        { kind: 'taxi', loop: loops.midtown, seg: 2, t: 0.30, dir: -1, speed: 19 },
+        { kind: 'taxi', loop: loops.midtown, seg: 3, t: 0.65, dir: 1, speed: 17 },
+        { kind: 'taxi', loop: loops.island, seg: 0, t: 0.42, dir: 1, speed: 21 },
+        { kind: 'taxi', loop: loops.island, seg: 1, t: 0.25, dir: 1, speed: 22 },
+        { kind: 'taxi', loop: loops.island, seg: 3, t: 0.72, dir: -1, speed: 20 },
+        { kind: 'taxi', loop: loops.fidi, seg: 1, t: 0.38, dir: 1, speed: 17 },
+        { kind: 'taxi', loop: loops.fidi, seg: 2, t: 0.62, dir: 1, speed: 16 },
+        { kind: 'taxi', loop: loops.uptown, seg: 0, t: 0.50, dir: 1, speed: 18 },
+        { kind: 'taxi', loop: loops.bridge, seg: 0, t: 0.66, dir: 1, speed: 19 },
+        { kind: 'taxi', loop: loops.bridge, seg: 0, t: 0.88, dir: -1, speed: 18 },
+        // 3 MTA City Buses
+        { kind: 'bus', loop: loops.island, seg: 1, t: 0.58, dir: 1, speed: 14 },
+        { kind: 'bus', loop: loops.midtown, seg: 2, t: 0.74, dir: 1, speed: 14 },
+        { kind: 'bus', loop: loops.bridge, seg: 0, t: 0.76, dir: 1, speed: 15 },
+        // 3 Metro Cruisers
+        { kind: 'cruiser', loop: loops.island, seg: 3, t: 0.28, dir: 1, speed: 22 },
+        { kind: 'cruiser', loop: loops.fidi, seg: 3, t: 0.52, dir: -1, speed: 21 },
+        { kind: 'cruiser', loop: loops.uptown, seg: 2, t: 0.45, dir: 1, speed: 20 }
+      ];
+
+      const counts = { taxi: 0, bus: 0, cruiser: 0 };
+      trafficDefs.forEach((d) => {
+        const slot = counts[d.kind]++;
+        openWorldTraffic.push({
+          kind: d.kind, slot, loop: d.loop, seg: d.seg, t: d.t, dir: d.dir, speed: d.speed,
+          isShuttle: d.loop.length === 2,
+          x: 0, y: 0, z: 0, dirX: 0, dirZ: 1, heading: 0, pitch: 0,
+          halfRadius: d.kind === 'bus' ? 2.4 : 1.7
+        });
+      });
+
+      const unitBox = markDisposable(new THREE.BoxGeometry(1, 1, 1));
+      const taxiBody = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.30, metalness: 0.28 })), counts.taxi);
+      const taxiCab = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.18, metalness: 0.65 })), counts.taxi);
+      const taxiSign = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshBasicMaterial({ color: 0xfef3c7 })), counts.taxi);
+      const busBody = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0xeff6ff, roughness: 0.38, metalness: 0.18 })), counts.bus);
+      const busStripe = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshBasicMaterial({ color: 0x2563eb })), counts.bus);
+      const copBody = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.35 })), counts.cruiser);
+      const copBar = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshBasicMaterial({ color: 0x3b82f6 })), counts.cruiser);
+      const allBatchMeshes = [taxiBody, taxiCab, taxiSign, busBody, busStripe, copBody, copBar];
+      allBatchMeshes.forEach((m) => openWorldGroup.add(m));
+      owTrafficBatches = { taxiBody, taxiCab, taxiSign, busBody, busStripe, copBody, copBar };
+
+      updateOpenWorldTraffic(0);
+    }
+
+    function updateOpenWorldTraffic(dt) {
+      if (!openWorldTraffic.length || !owTrafficBatches) return;
+      const laneOffset = 4.8;
+      const dummy = new THREE.Object3D();
+
+      for (let i = 0; i < openWorldTraffic.length; i++) {
+        const car = openWorldTraffic[i];
+        const pts = car.loop;
+        const nPts = pts.length;
+        const aIdx = car.seg;
+        const bIdx = (car.seg + 1) % nPts;
+        const ax = pts[aIdx][0], az = pts[aIdx][1];
+        const bx = pts[bIdx][0], bz = pts[bIdx][1];
+        const segLen = Math.hypot(bx - ax, bz - az) || 1;
+
+        if (dt > 0) {
+          car.t += (car.dir * car.speed * dt) / segLen;
+          if (car.isShuttle) {
+            if (car.t >= 1) { car.t = 1; car.dir = -1; }
+            else if (car.t <= 0) { car.t = 0; car.dir = 1; }
+          } else {
+            if (car.t >= 1) { car.t -= 1; car.seg = (car.seg + 1) % nPts; }
+            else if (car.t < 0) { car.t += 1; car.seg = (car.seg - 1 + nPts) % nPts; }
+          }
+        }
+
+        const pA = pts[car.seg];
+        const pB = pts[(car.seg + 1) % nPts];
+        const vx = pB[0] - pA[0], vz = pB[1] - pA[1];
+        const vLen = Math.hypot(vx, vz) || 1;
+        const dx = (vx / vLen) * car.dir;
+        const dz = (vz / vLen) * car.dir;
+        const rx = -dz, rz = dx; // US right-hand traffic offset
+        const cx = pA[0] + vx * car.t + rx * laneOffset;
+        const cz = pA[1] + vz * car.t + rz * laneOffset;
+        const surf = getOpenWorldSurfaceInfo(cx, cz);
+
+        car.x = cx;
+        car.z = cz;
+        car.y = surf.surfaceY;
+        car.dirX = dx;
+        car.dirZ = dz;
+        car.heading = Math.atan2(dx, dz);
+        car.pitch = surf.onBridge ? -Math.atan(surf.slopeX * dx) : 0;
+
+        // Player vs Traffic smooth bumper collision (skipped when airborne above car!)
+        if (dt > 0 && gameState === 'RACING' && playerKart && Math.abs(playerKart.pos.y - car.y) <= 1.35) {
+          const pdx = playerKart.pos.x - car.x;
+          const pdz = playerKart.pos.z - car.z;
+          const minDist = 2.05 + car.halfRadius;
+          const dSq = pdx * pdx + pdz * pdz;
+          if (dSq < minDist * minDist && dSq > 1e-6) {
+            const dist = Math.sqrt(dSq);
+            const nx = pdx / dist, nz = pdz / dist;
+            const pen = minDist - dist;
+            playerKart.pos.x += nx * pen * 0.85;
+            playerKart.pos.z += nz * pen * 0.85;
+            const vn = playerKart.velocity.x * nx + playerKart.velocity.y * nz;
+            if (vn < 0) {
+              playerKart.velocity.x -= 1.25 * vn * nx;
+              playerKart.velocity.y -= 1.25 * vn * nz;
+              playerKart.velocity.multiplyScalar(0.84);
+              const fwdX = Math.sin(playerKart.heading), fwdZ = Math.cos(playerKart.heading);
+              playerKart.forwardSpeed = playerKart.velocity.x * fwdX + playerKart.velocity.y * fwdZ;
+              if (playerKart.wallHitCooldown <= 0) {
+                emitCollisionSparks(playerKart.pos, 7);
+                triggerSmoothCrash(0.28);
+                playerKart.wallHitCooldown = 0.25;
+              }
+            }
+          }
+        }
+
+        // Write batched InstancedMesh transforms
+        const s = car.slot;
+        dummy.rotation.set(car.pitch, car.heading, 0, 'YXZ');
+        if (car.kind === 'taxi') {
+          dummy.position.set(car.x, car.y + 0.72, car.z);
+          dummy.scale.set(2.05, 1.02, 4.4);
+          dummy.updateMatrix();
+          owTrafficBatches.taxiBody.setMatrixAt(s, dummy.matrix);
+          dummy.position.set(car.x, car.y + 1.48, car.z);
+          dummy.scale.set(1.78, 0.70, 2.35);
+          dummy.updateMatrix();
+          owTrafficBatches.taxiCab.setMatrixAt(s, dummy.matrix);
+          dummy.position.set(car.x, car.y + 1.98, car.z);
+          dummy.scale.set(0.95, 0.26, 0.42);
+          dummy.updateMatrix();
+          owTrafficBatches.taxiSign.setMatrixAt(s, dummy.matrix);
+        } else if (car.kind === 'bus') {
+          dummy.position.set(car.x, car.y + 1.55, car.z);
+          dummy.scale.set(2.6, 2.75, 8.6);
+          dummy.updateMatrix();
+          owTrafficBatches.busBody.setMatrixAt(s, dummy.matrix);
+          dummy.position.set(car.x, car.y + 1.25, car.z);
+          dummy.scale.set(2.68, 0.55, 8.4);
+          dummy.updateMatrix();
+          owTrafficBatches.busStripe.setMatrixAt(s, dummy.matrix);
+        } else {
+          dummy.position.set(car.x, car.y + 0.76, car.z);
+          dummy.scale.set(2.1, 1.08, 4.55);
+          dummy.updateMatrix();
+          owTrafficBatches.copBody.setMatrixAt(s, dummy.matrix);
+          dummy.position.set(car.x, car.y + 1.52, car.z);
+          dummy.scale.set(1.35, 0.24, 0.45);
+          dummy.updateMatrix();
+          owTrafficBatches.copBar.setMatrixAt(s, dummy.matrix);
+        }
+      }
+
+      owTrafficBatches.taxiBody.instanceMatrix.needsUpdate = true;
+      owTrafficBatches.taxiCab.instanceMatrix.needsUpdate = true;
+      owTrafficBatches.taxiSign.instanceMatrix.needsUpdate = true;
+      owTrafficBatches.busBody.instanceMatrix.needsUpdate = true;
+      owTrafficBatches.busStripe.instanceMatrix.needsUpdate = true;
+      owTrafficBatches.copBody.instanceMatrix.needsUpdate = true;
+      owTrafficBatches.copBar.instanceMatrix.needsUpdate = true;
+    }
+    function getManhattanDistrict(x, z) {
+      if (x >= 370 && x <= 740 && Math.abs(z - 370) < 42) return { name: '🌉 브루클린 브리지', sub: 'Brooklyn Bridge · East River' };
+      if (x > 736) return { name: '🧱 덤보 (브루클린)', sub: 'DUMBO Brooklyn Waterfront' };
+      if (x >= -185 && x <= 185 && z >= -770 && z <= -270) return { name: '🌳 센트럴 파크', sub: 'Central Park · Manhattan' };
+      if (Math.hypot(x + 65, z + 40) < 110) return { name: '✨ 타임스퀘어', sub: 'Times Square · Broadway & 42nd St' };
+      if (z > 500 && z < 690) return { name: '🏛️ 월스트리트 · 1WTC', sub: 'Financial District · Lower Manhattan' };
+      if (z >= 690) return { name: '🗽 배터리 파크 항구', sub: 'Battery Park · Statue of Liberty View' };
+      return { name: '🏙️ 맨해튼 미드타운', sub: 'Midtown Manhattan Grid' };
+    }
+
+    function addOwRoadStrip(x1, z1, x2, z2, width, y, mat) {
+      const len = Math.hypot(x2 - x1, z2 - z1);
+      const geo = markDisposable(new THREE.PlaneGeometry(width, len));
+      geo.rotateX(-Math.PI / 2);
+      const uv = geo.attributes.uv;
+      const repV = Math.max(1, len / 18);
+      for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * repV);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set((x1 + x2) * 0.5, y, (z1 + z2) * 0.5);
+      mesh.rotation.y = Math.atan2(x2 - x1, z2 - z1);
+      mesh.receiveShadow = true;
+      openWorldGroup.add(mesh);
+    }
+
+    function buildManhattanWorld() {
+      clearDisposableGroup(openWorldGroup);
+      openWorldColliders = [];
+      openWorldColliderGrid = new Map();
+      openWorldLandmarks = [];
+      openWorldTraffic = [];
+      owTrafficBatches = null;
+      openWorldWaterMesh = null;
+      openWorldWaterMat = null;
+      openWorldStars = null;
+
+      const sp = MANHATTAN_SPEC;
+      const isl = sp.island;
+      const bk = sp.brooklyn;
+
+      // 1) Surrounding Rivers & Upper NY Bay Water Plane
+      openWorldWaterMat = markDisposable(new THREE.MeshStandardMaterial({
+        color: TIME_OF_DAY_PRESETS[currentTimeOfDay].waterColor,
+        normalMap: waterNormalTex,
+        normalScale: new THREE.Vector2(0.45, 0.45),
+        roughness: 0.14,
+        metalness: 0.35,
+        envMapIntensity: 1.65
+      }));
+      openWorldWaterMesh = new THREE.Mesh(markDisposable(new THREE.PlaneGeometry(3600, 3600)), openWorldWaterMat);
+      openWorldWaterMesh.rotation.x = -Math.PI / 2;
+      openWorldWaterMesh.position.set(200, -1.6, 50);
+      openWorldGroup.add(openWorldWaterMesh);
+
+      // 2) Manhattan & Brooklyn DUMBO Land Slabs (top surface y = 0.00m)
+      const landMat = markDisposable(new THREE.MeshStandardMaterial({ map: urbanSidewalkTex, roughness: 0.88, metalness: 0.06 }));
+      const seawallMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.78, metalness: 0.16 }));
+      const railMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.72 }));
+
+      const manW = isl.maxX - isl.minX;
+      const manD = isl.maxZ - isl.minZ;
+      const manSlab = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(manW, 2.2, manD)), landMat);
+      manSlab.position.set((isl.minX + isl.maxX) * 0.5, -1.1, (isl.minZ + isl.maxZ) * 0.5);
+      manSlab.receiveShadow = true;
+      openWorldGroup.add(manSlab);
+
+      const bkW = bk.maxX - bk.minX;
+      const bkD = bk.maxZ - bk.minZ;
+      const bkSlab = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(bkW, 2.2, bkD)), landMat);
+      bkSlab.position.set((bk.minX + bk.maxX) * 0.5, -1.1, (bk.minZ + bk.maxZ) * 0.5);
+      bkSlab.receiveShadow = true;
+      openWorldGroup.add(bkSlab);
+
+      // Waterfront Seawall Perimeter Guardrails (leave open portal at Z in [356, 384] for Brooklyn Bridge)
+      const addWallSeg = (x1, z1, x2, z2) => {
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const seg = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(0.9, 1.35, len)), railMat);
+        seg.position.set((x1 + x2) * 0.5, 0.65, (z1 + z2) * 0.5);
+        seg.rotation.y = Math.atan2(x2 - x1, z2 - z1);
+        openWorldGroup.add(seg);
+        const coping = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(2.2, 0.45, len)), seawallMat);
+        coping.position.set((x1 + x2) * 0.5, 0.12, (z1 + z2) * 0.5);
+        coping.rotation.y = seg.rotation.y;
+        openWorldGroup.add(coping);
+      };
+      addWallSeg(isl.minX + 4, isl.minZ + 4, isl.minX + 4, isl.maxZ - 4); // Hudson West shore
+      addWallSeg(isl.minX + 4, isl.minZ + 4, isl.maxX - 4, isl.minZ + 4); // North shore
+      addWallSeg(isl.minX + 4, isl.maxZ - 4, isl.maxX - 4, isl.maxZ - 4); // Battery Park South shore
+      addWallSeg(isl.maxX - 4, isl.minZ + 4, isl.maxX - 4, sp.bridge.z - 14); // East River north of bridge
+      addWallSeg(isl.maxX - 4, sp.bridge.z + 14, isl.maxX - 4, isl.maxZ - 4); // East River south of bridge
+      addWallSeg(bk.minX + 4, bk.minZ + 4, bk.minX + 4, sp.bridge.z - 14);
+      addWallSeg(bk.minX + 4, sp.bridge.z + 14, bk.minX + 4, bk.maxZ - 4);
+      addWallSeg(bk.maxX - 4, bk.minZ + 4, bk.maxX - 4, bk.maxZ - 4);
+      addWallSeg(bk.minX + 4, bk.minZ + 4, bk.maxX - 4, bk.minZ + 4);
+      addWallSeg(bk.minX + 4, bk.maxZ - 4, bk.maxX - 4, bk.maxZ - 4);
+
+      // 3) Central Park Lawn & Jacqueline Kennedy Onassis Reservoir
+      const cp = sp.centralPark;
+      const cpMesh = new THREE.Mesh(
+        markDisposable(new THREE.PlaneGeometry(cp.maxX - cp.minX, cp.maxZ - cp.minZ)),
+        markDisposable(new THREE.MeshStandardMaterial({ map: parkGrassTex, roughness: 0.94, metalness: 0.02 }))
+      );
+      cpMesh.rotation.x = -Math.PI / 2;
+      cpMesh.position.set(0, 0.014, (cp.minZ + cp.maxZ) * 0.5);
+      cpMesh.receiveShadow = true;
+      openWorldGroup.add(cpMesh);
+
+      const res = sp.reservoir;
+      const resW = res.maxX - res.minX;
+      const resD = res.maxZ - res.minZ;
+      const resWater = new THREE.Mesh(markDisposable(new THREE.PlaneGeometry(resW, resD)), openWorldWaterMat);
+      resWater.rotation.x = -Math.PI / 2;
+      resWater.position.set(0, 0.024, (res.minZ + res.maxZ) * 0.5);
+      openWorldGroup.add(resWater);
+      const resRimMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xb8b2a7, roughness: 0.85 }));
+      const rimSpecs = [
+        [0, res.minZ, resW + 3, 2.2],
+        [0, res.maxZ, resW + 3, 2.2],
+        [res.minX, (res.minZ + res.maxZ) * 0.5, 2.2, resD + 3],
+        [res.maxX, (res.minZ + res.maxZ) * 0.5, 2.2, resD + 3]
+      ];
+      for (const [rx, rz, rw, rd] of rimSpecs) {
+        const rim = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(rw, 0.72, rd)), resRimMat);
+        rim.position.set(rx, 0.36, rz);
+        openWorldGroup.add(rim);
+      }
+      registerOpenWorldCollider(res.minX - 1.2, res.maxX + 1.2, res.minZ - 1.2, res.maxZ + 1.2, 1.5);
+
+      // 4) Drivable PBR Road Grid (layered 4mm apart to guarantee zero Z-fighting)
+      const nycSurf = THEME_SURFACES.nyc;
+      const owRoadBaseMat = markDisposable(new THREE.MeshStandardMaterial({
+        map: nycSurf.roadTex,
+        normalMap: nycSurf.roadNormalTex,
+        normalScale: new THREE.Vector2(nycSurf.roadNormalScale, nycSurf.roadNormalScale),
+        roughnessMap: nycSurf.roadRoughnessTex,
+        roughness: 1.0,
+        metalness: 0.22,
+        envMapIntensity: 1.45,
+        polygonOffset: true,
+        polygonOffsetFactor: -1
+      }));
+      // Avenues (y = 0.028)
+      for (const ax of sp.avenues) {
+        const zStart = (ax === 0) ? -260 : -780;
+        addOwRoadStrip(ax, zStart, ax, 720, sp.roadW, 0.028, owRoadBaseMat);
+      }
+      addOwRoadStrip(sp.dumboX, sp.dumboZMin, sp.dumboX, sp.dumboZMax, sp.roadW, 0.028, owRoadBaseMat);
+      // Cross-Streets (y = 0.032)
+      for (const sz of sp.streets) {
+        const xEnd = (sz === 370) ? 380 : 401;
+        addOwRoadStrip(-401, sz, xEnd, sz, sp.roadW, 0.032, owRoadBaseMat);
+      }
+      // Diagonal Broadway (y = 0.035)
+      addOwRoadStrip(sp.broadwayA.x, sp.broadwayA.z, sp.broadwayB.x, sp.broadwayB.z, sp.broadwayW, 0.035, owRoadBaseMat);
+
+      // White NYC Zebra Crosswalk Intersection Junction Pads (InstancedMesh, y = 0.038)
+      const junctCoords = [];
+      for (const ax of sp.avenues) {
+        for (const sz of sp.streets) {
+          if (ax === 0 && sz < -260) continue;
+          if (ax === 390 && sz === 370) continue;
+          junctCoords.push([ax, sz]);
+        }
+      }
+      junctCoords.push([-65, -40], [53, 160]); // Times Sq & Herald Sq Broadway junctions
+      const junctGeo = markDisposable(new THREE.PlaneGeometry(22.4, 22.4));
+      junctGeo.rotateX(-Math.PI / 2);
+      const junctMat = markDisposable(new THREE.MeshStandardMaterial({
+        map: nycIntersectionTex,
+        roughness: 0.55,
+        metalness: 0.14,
+        polygonOffset: true,
+        polygonOffsetFactor: -2
+      }));
+      const junctInst = new THREE.InstancedMesh(junctGeo, junctMat, junctCoords.length);
+      const jDummy = new THREE.Object3D();
+      junctCoords.forEach(([jx, jz], idx) => {
+        jDummy.position.set(jx, 0.038, jz);
+        jDummy.rotation.set(0, 0, 0);
+        jDummy.scale.set(1, 1, 1);
+        jDummy.updateMatrix();
+        junctInst.setMatrixAt(idx, jDummy.matrix);
+      });
+      junctInst.instanceMatrix.needsUpdate = true;
+      openWorldGroup.add(junctInst);
+
+      // 5) Drivable Elevated Brooklyn Bridge Deck (smooth 32-segment cosine arch across East River)
+      const br = sp.bridge;
+      const bSegs = 32;
+      const bPos = [], bUv = [], bSide = [];
+      for (let i = 0; i < bSegs; i++) {
+        const f1 = i / bSegs, f2 = (i + 1) / bSegs;
+        const x1 = br.startX + (br.endX - br.startX) * f1;
+        const x2 = br.startX + (br.endX - br.startX) * f2;
+        const y1 = getBrooklynBridgeY(x1) + 0.04;
+        const y2 = getBrooklynBridgeY(x2) + 0.04;
+        const zL = br.z - br.halfW, zR = br.z + br.halfW;
+        bPos.push(x1, y1, zL, x1, y1, zR, x2, y2, zL);
+        bPos.push(x1, y1, zR, x2, y2, zR, x2, y2, zL);
+        bUv.push(0, f1 * 22, 1, f1 * 22, 0, f2 * 22);
+        bUv.push(1, f1 * 22, 1, f2 * 22, 0, f2 * 22);
+        // Side deck girders & low crash barrier parapet
+        for (const [zs, sgn] of [[zL, -1], [zR, 1]]) {
+          const zo = zs + sgn * 0.7;
+          bSide.push(x1, y1 - 1.2, zs, x2, y2 - 1.2, zs, x1, y1 + 1.05, zs);
+          bSide.push(x2, y2 - 1.2, zs, x2, y2 + 1.05, zs, x1, y1 + 1.05, zs);
+          bSide.push(x1, y1 + 1.05, zs, x2, y2 + 1.05, zs, x1, y1 + 1.05, zo);
+          bSide.push(x2, y2 + 1.05, zs, x2, y2 + 1.05, zo, x1, y1 + 1.05, zo);
+        }
+      }
+      const bDeckGeo = markDisposable(new THREE.BufferGeometry());
+      bDeckGeo.setAttribute('position', new THREE.Float32BufferAttribute(bPos, 3));
+      bDeckGeo.setAttribute('uv', new THREE.Float32BufferAttribute(bUv, 2));
+      bDeckGeo.computeVertexNormals();
+      const bDeck = new THREE.Mesh(bDeckGeo, owRoadBaseMat);
+      bDeck.receiveShadow = true;
+      openWorldGroup.add(bDeck);
+      const bSideGeo = markDisposable(new THREE.BufferGeometry());
+      bSideGeo.setAttribute('position', new THREE.Float32BufferAttribute(bSide, 3));
+      bSideGeo.computeVertexNormals();
+      const bSideMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55, metalness: 0.45, side: THREE.DoubleSide }));
+      openWorldGroup.add(new THREE.Mesh(bSideGeo, bSideMat));
+
+      // Night starfield specific to Open World (toggled by applyTimeOfDay)
+      const owStarPos = new Float32Array(360 * 3);
+      for (let i = 0; i < 360; i++) {
+        const th = Math.random() * Math.PI * 2;
+        const ph = 0.08 + Math.random() * 0.4 * Math.PI;
+        const r = 1650;
+        owStarPos[i * 3] = Math.cos(th) * Math.cos(ph) * r;
+        owStarPos[i * 3 + 1] = Math.sin(ph) * r;
+        owStarPos[i * 3 + 2] = Math.sin(th) * Math.cos(ph) * r;
+      }
+      const owStarGeo = markDisposable(new THREE.BufferGeometry());
+      owStarGeo.setAttribute('position', new THREE.Float32BufferAttribute(owStarPos, 3));
+      const owStarMat = markDisposable(new THREE.PointsMaterial({
+        color: 0xffffff, size: 6.5, map: softParticleSpriteTex,
+        transparent: true, alphaTest: 0.01, depthWrite: false, fog: false
+      }));
+      openWorldStars = new THREE.Points(owStarGeo, owStarMat);
+      openWorldGroup.add(openWorldStars);
+
+      // Stages 2 & 4 extension hooks
+      buildManhattanLandmarks();
+      buildManhattanBuildings();
+      buildOpenWorldExtras();
+    }
+
+    function setRaceSceneVisible(visible) {
+      if (roadMesh) roadMesh.visible = visible;
+      if (cInMesh) cInMesh.visible = visible;
+      if (cOutMesh) cOutMesh.visible = visible;
+      if (skirtMesh) skirtMesh.visible = visible;
+      if (grassMesh) grassMesh.visible = visible;
+      if (finishLine) finishLine.visible = visible;
+      if (archGroup) archGroup.visible = visible;
+      if (guardrailGroup) guardrailGroup.visible = visible;
+      if (chevronGroup) chevronGroup.visible = visible;
+      if (structureGroup) structureGroup.visible = visible;
+      if (environmentGroup) environmentGroup.visible = visible;
+      if (skyGroup) skyGroup.visible = visible;
+      if (podiumGroup) podiumGroup.visible = visible;
+    }
+
+    function spawnPlayerAtOpenWorldSpot(spawnKey) {
+      const sp = OPEN_WORLD_SPAWNS[spawnKey] || OPEN_WORLD_SPAWNS.timessq;
+      currentOpenSpawn = OPEN_WORLD_SPAWNS[spawnKey] ? spawnKey : 'timessq';
+      const surf = getOpenWorldSurfaceInfo(sp.x, sp.z);
+      playerKart.setGridPosition(0);
+      playerKart.pos.set(sp.x, surf.surfaceY, sp.z);
+      playerKart.prevPosX = sp.x;
+      playerKart.prevPosZ = sp.z;
+      playerKart.heading = sp.heading;
+      playerKart.groundHeight = surf.surfaceY;
+      playerKart.mesh.position.set(sp.x, surf.surfaceY, sp.z);
+      playerKart.mesh.rotation.set(0, sp.heading, 0);
+      playerKart.boosters = 2;
+      smoothCamFocusY = surf.surfaceY;
+      cameraCrashKick.set(0, 0, 0);
+      document.querySelectorAll('.spawn-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-spawn') === currentOpenSpawn);
+      });
+    }
+
+    function activateOpenWorld() {
+      currentGameMode = 'openworld';
+      clearDisposableGroup(boostPadGroup);
+      clearDisposableGroup(jumpRampGroup);
+      activeBoostPads = [];
+      activeJumpRamps = [];
+      setRaceSceneVisible(false);
+      if (skidmarkManager && typeof skidmarkManager.clear === 'function') skidmarkManager.clear();
+      openWorldDistanceM = 0;
+      openWorldMaxKmh = 0;
+      openWorldGroup.visible = true;
+      buildManhattanWorld();
+      applyTimeOfDay(currentTimeOfDay);
+      if (aiKarts && aiKarts.length) {
+        aiKarts.forEach((ai) => { ai.mesh.visible = false; });
+      }
+      if (playerKart) {
+        playerKart.mesh.visible = true;
+        spawnPlayerAtOpenWorldSpot(currentOpenSpawn);
+      }
+      updateHudModeVisibility();
+    }
+
+    function updateHudModeVisibility() {
+      const isOW = currentGameMode === 'openworld';
+      const rankSec = document.getElementById('hud-rank-section');
+      const distBanner = document.getElementById('hud-district-banner');
+      const recBadge = document.getElementById('hud-rec-badge');
+      const todBtn = document.getElementById('hud-tod-btn');
+      const tpBtn = document.getElementById('hud-teleport-btn');
+      const menuBtn = document.getElementById('hud-menu-btn');
+      if (rankSec) rankSec.style.display = isOW ? 'none' : '';
+      if (distBanner) distBanner.style.display = isOW ? 'flex' : 'none';
+      if (recBadge) recBadge.style.display = isOW ? 'none' : '';
+      if (todBtn) todBtn.style.display = isOW ? 'inline-block' : 'none';
+      if (tpBtn) tpBtn.style.display = isOW ? 'inline-block' : 'none';
+      if (menuBtn) menuBtn.style.display = isOW ? 'inline-block' : 'none';
+      const lapTotal = document.getElementById('hud-lap-total');
+      const lapVal = document.getElementById('hud-lap-val');
+      const lbl1 = document.getElementById('hud-lbl-1');
+      const lbl2 = document.getElementById('hud-lbl-2');
+      const lbl3 = document.getElementById('hud-lbl-3');
+      const bestVal = document.getElementById('hud-best-val');
+      if (isOW) {
+        if (lapVal) lapVal.textContent = '🗽';
+        if (lapTotal) lapTotal.textContent = (OPEN_WORLD_I18N[currentLang] || OPEN_WORLD_I18N.kr).freeRoamTag;
+        if (lbl1) lbl1.textContent = 'DIST';
+        if (lbl2) lbl2.textContent = 'TIME';
+        if (lbl3) lbl3.textContent = 'MAX';
+      } else {
+        if (lapTotal) lapTotal.textContent = `/ ${TOTAL_LAPS}`;
+        if (lbl1) lbl1.textContent = 'LAP+';
+        if (lbl2) lbl2.textContent = 'TIME';
+        if (lbl3) lbl3.textContent = 'BEST';
+        if (bestVal) bestVal.textContent = '00:20:90';
+      }
+    }
 
     function applyTheme(themeKey) {
+      currentGameMode = 'race';
+      openWorldGroup.visible = false;
+      clearDisposableGroup(openWorldGroup);
+      openWorldColliders = [];
+      openWorldColliderGrid = new Map();
+      openWorldLandmarks = [];
+      openWorldTraffic = [];
+      owTrafficBatches = null;
+      openWorldWaterMesh = null;
+      openWorldWaterMat = null;
+      openWorldStars = null;
+      setRaceSceneVisible(true);
+      dirLight.target.position.set(0, 0, 0);
+      dirLight.position.set(100, 150, 80);
+      if (aiKarts && aiKarts.length) {
+        aiKarts.forEach((ai) => { ai.mesh.visible = true; });
+      }
+      if (playerKart && playerKart.lightRig && playerKart.lightRig.headSpotLight) {
+        playerKart.lightRig.headSpotLight.intensity = 2.2;
+      }
+      updateHudModeVisibility();
       currentTheme = TRACK_DEFS[themeKey] ? themeKey : 'witch';
       const surf = THEME_SURFACES[currentTheme] || THEME_SURFACES.witch;
       roadMat.map = surf.roadTex;
@@ -5733,7 +7487,7 @@
 
     // --- 3D Podium Stage (KartRider Grand Prix Edition) ---
     const PODIUM_ORIGIN = new THREE.Vector3(0, 0, -315);
-    const podiumGroup = new THREE.Group();
+    podiumGroup = new THREE.Group();
     podiumGroup.position.copy(PODIUM_ORIGIN);
     scene.add(podiumGroup);
 
@@ -7122,6 +8876,188 @@
       }
 
       updateDistanceToTrack() {
+        if (currentGameMode === 'openworld') {
+          const ow = getOpenWorldSurfaceInfo(this.pos.x, this.pos.z);
+          const activeModeName = this.isPlayer ? currentDrivingMode : 'standard';
+          const mode = DRIVING_MODES[activeModeName] || DRIVING_MODES.standard;
+          const fwdX = Math.sin(this.heading);
+          const fwdZ = Math.cos(this.heading);
+          const leftX = Math.cos(this.heading);
+          const leftZ = -Math.sin(this.heading);
+
+          if (this.isPlayer && gameState === 'RACING' && this.prevPosX !== undefined && this.prevPosZ !== undefined) {
+            const stepDist = Math.hypot(this.pos.x - this.prevPosX, this.pos.z - this.prevPosZ);
+            if (stepDist < 20) openWorldDistanceM += stepDist;
+          }
+          this.prevPosX = this.pos.x;
+          this.prevPosZ = this.pos.z;
+
+          // Smooth Manhattan / Brooklyn seawall & elevated Brooklyn Bridge parapet containment
+          const sp = MANHATTAN_SPEC;
+          const br = sp.bridge;
+          const inBridgePortalZ = Math.abs(this.pos.z - br.z) <= 12.2;
+          let wallNX = 0, wallNZ = 0, hitWall = false;
+          if (this.pos.x >= 395 && this.pos.x <= 765) {
+            // Elevated Brooklyn Bridge span over East River
+            if (this.pos.z < br.z - 10.2) { this.pos.z = br.z - 10.2; wallNZ = 1; hitWall = true; }
+            else if (this.pos.z > br.z + 10.2) { this.pos.z = br.z + 10.2; wallNZ = -1; hitWall = true; }
+          } else if (this.pos.x > 765) {
+            // DUMBO Brooklyn waterfront
+            if (this.pos.x > 893) { this.pos.x = 893; wallNX = -1; hitWall = true; }
+            else if (this.pos.x < 743 && !inBridgePortalZ) { this.pos.x = 743; wallNX = 1; hitWall = true; }
+            if (this.pos.z < 177) { this.pos.z = 177; wallNZ = 1; hitWall = true; }
+            else if (this.pos.z > 563) { this.pos.z = 563; wallNZ = -1; hitWall = true; }
+          } else {
+            // Manhattan Island waterfront
+            if (this.pos.x < -419) { this.pos.x = -419; wallNX = 1; hitWall = true; }
+            else if (this.pos.x > 419 && !inBridgePortalZ) { this.pos.x = 419; wallNX = -1; hitWall = true; }
+            if (this.pos.z < -809) { this.pos.z = -809; wallNZ = 1; hitWall = true; }
+            else if (this.pos.z > 749) { this.pos.z = 749; wallNZ = -1; hitWall = true; }
+          }
+          if (hitWall) {
+            const wLen = Math.hypot(wallNX, wallNZ) || 1;
+            const nx = wallNX / wLen, nz = wallNZ / wLen;
+            const vn = this.velocity.x * nx + this.velocity.y * nz;
+            if (vn < 0) {
+              this.velocity.x -= (1 + mode.wallBounce) * vn * nx;
+              this.velocity.y -= (1 + mode.wallBounce) * vn * nz;
+              this.velocity.multiplyScalar(mode.wallSpeedKeep);
+              this.forwardSpeed = this.velocity.x * fwdX + this.velocity.y * fwdZ;
+              this.lateralSpeed = (this.velocity.x * leftX + this.velocity.y * leftZ) * 0.45;
+              this.yawRate *= 0.25;
+              if (this.wallHitCooldown <= 0) {
+                emitCollisionSparks(this.pos, 6);
+                if (this.isPlayer) triggerSmoothCrash(0.24);
+                this.wallHitCooldown = 0.22;
+              }
+            }
+          }
+
+          // Stage 3 hook: smooth AABB sliding against Manhattan skyscrapers, landmarks & park reservoir
+          resolveOpenWorldCollisions(this, mode);
+
+          const owAfter = getOpenWorldSurfaceInfo(this.pos.x, this.pos.z);
+          this.groundHeight = owAfter.surfaceY;
+          this.surfaceType = owAfter.type;
+          this.distFromCenter = 0;
+          this.currentBankSlope = 0;
+          this.asymmetricDragYaw = 0;
+          this.leftRightRoughDiff = 0;
+          if (owAfter.type === 'road') {
+            this.surfaceGrip = 1.0;
+            this.surfaceTopSpeedRatio = 1.0;
+            this.curbFrac = 0;
+            this.grassFrac = 0;
+          } else if (owAfter.type === 'grass') {
+            this.surfaceGrip = mode.grassGrip;
+            this.surfaceTopSpeedRatio = mode.grassTopSpeed;
+            this.curbFrac = 0;
+            this.grassFrac = 1.0;
+          } else {
+            this.surfaceGrip = mode.curbGrip;
+            this.surfaceTopSpeedRatio = mode.curbTopSpeed;
+            this.curbFrac = 1.0;
+            this.grassFrac = 0;
+          }
+          const wheelSurf = {
+            surface: owAfter.type,
+            grip: this.surfaceGrip,
+            topSpeedRatio: this.surfaceTopSpeedRatio,
+            drag: owAfter.type === 'grass' ? 0.35 : (owAfter.type === 'curb' ? 0.08 : 0.0),
+            roughness: owAfter.type === 'grass' ? 0.55 : (owAfter.type === 'curb' ? 0.14 : 0.0),
+            dist: 0
+          };
+          for (const key of ['fl', 'fr', 'rl', 'rr']) {
+            const load = this.wheelData[key].load;
+            this.wheelData[key] = { ...wheelSurf, load };
+          }
+          this.lastTrackDirX = fwdX;
+          this.lastTrackDirZ = fwdZ;
+          this.lastTrackNX = leftX;
+          this.lastTrackNZ = leftZ;
+          this.lastFwdDotTrack = 1;
+          this.slopeSin = owAfter.onBridge ? THREE.MathUtils.clamp(owAfter.slopeX * fwdX, -0.35, 0.35) : 0;
+
+          // World-space Jump Ramp climb, launch & Landing Boost (no track direction gate)
+          const rampHit = (gameState === 'RACING' && activeJumpRamps.length > 0)
+            ? this.evaluateJumpRamp()
+            : { onRamp: false, frac: 0, lift: 0, ramp: null };
+          if (!this.isAirborne) {
+            if (this.onRamp && !rampHit.onRamp && this.lastRampFrac >= 0.58 && this.lastRampRef && (this.forwardSpeed * KMH_PER_UNIT) > 55) {
+              const rRef = this.lastRampRef;
+              const worldSpeedMps = this.forwardSpeed * 60;
+              this.isAirborne = true;
+              this.airTime = 0;
+              this.onRamp = false;
+              this.airY = Math.max(0.25, Math.pow(this.lastRampFrac, 1.12) * rRef.height);
+              this.airVelY = THREE.MathUtils.clamp(worldSpeedMps * (rRef.height / rRef.length) * 1.28, 3.8, 9.5);
+              this.rampSurfaceOffset = 0;
+              this.lastRampFrac = 0;
+              this.lastRampRef = null;
+            } else if (rampHit.onRamp) {
+              const rDot = fwdX * rampHit.ramp.dir.x + fwdZ * rampHit.ramp.dir.z;
+              if (rDot > 0.25) {
+                this.onRamp = true;
+                this.lastRampFrac = rampHit.frac;
+                this.lastRampRef = rampHit.ramp;
+                this.rampSurfaceOffset = rampHit.lift;
+                this.airY = 0;
+                this.airVelY = 0;
+              }
+            } else {
+              this.onRamp = false;
+              this.lastRampFrac = 0;
+              this.lastRampRef = null;
+              this.rampSurfaceOffset = 0;
+              this.airY = 0;
+              this.airVelY = 0;
+            }
+          } else {
+            const floorLift = rampHit.onRamp ? rampHit.lift : 0;
+            if (this.airY <= floorLift && this.airVelY <= 0) {
+              const flightTime = this.airTime;
+              this.isAirborne = false;
+              this.airY = 0;
+              this.airVelY = 0;
+              this.airTime = 0;
+              this.onRamp = rampHit.onRamp;
+              this.rampSurfaceOffset = floorLift;
+              this.lastRampFrac = rampHit.frac;
+              this.lastRampRef = rampHit.ramp;
+              this.suspensionYVel = -1.4;
+              if (this.isPlayer) cameraCrashKick.y = Math.max(cameraCrashKick.y - 0.09, -0.11);
+              if (flightTime >= 0.24) {
+                this.landingBoostTimer = 0.80;
+                this.driftGauge = Math.min(100, this.driftGauge + 16);
+                if (this.driftGauge >= 100 && this.boosters < 2) {
+                  this.boosters++;
+                  this.driftGauge = 0;
+                }
+                emitCollisionSparks(this.pos, 10);
+                if (this.isPlayer) engineAudio.playLandingBoostSound();
+              }
+            }
+          }
+          this.pos.y = this.groundHeight + (this.isAirborne ? this.airY : this.rampSurfaceOffset);
+          this.mesh.position.set(this.pos.x, this.pos.y + (this.isAirborne ? 0 : this.suspensionY), this.pos.z);
+
+          // World-space Metro Boost Pad trigger check
+          if (gameState === 'RACING' && (!this.isAirborne || this.airY < 0.55) && this.padBoostCooldown <= 0 && activeBoostPads.length > 0) {
+            for (let i = 0; i < activeBoostPads.length; i++) {
+              const pad = activeBoostPads[i];
+              const dx = this.pos.x - pad.center.x;
+              const dz = this.pos.z - pad.center.z;
+              const longDist = Math.abs(dx * pad.dir.x + dz * pad.dir.z);
+              const latDist = Math.abs(dx * pad.norm.x + dz * pad.norm.z);
+              if (longDist <= pad.length * 0.52 && latDist <= pad.width * 0.55) {
+                this.triggerPadBoost();
+                break;
+              }
+            }
+          }
+          return;
+        }
+
         const totalW = waypoints.length;
         const searchWin = Math.max(8, Math.round(totalW * 0.06));
         let centerInfo = getTrackDistanceInfo(this.pos.x, this.pos.z, this.trackIdx, searchWin, searchWin);
@@ -7790,8 +9726,8 @@
       }
     }
 
-    const playerKart = new Kart(true, 'kart-oobi', 0x00c8ff, 'Player (Electric Cyan)', 150.0, '#00e5ff');
-    const aiKarts = [
+    playerKart = new Kart(true, 'kart-oobi', 0x00c8ff, 'Player (Electric Cyan)', 150.0, '#00e5ff');
+    aiKarts = [
       new Kart(false, 'kart-oodi', 0xff1744, 'Oodi (Flame Red)', 150.0, '#ff2d55'),
       new Kart(false, 'kart-ooli', 0x00e676, 'Ooli (Toxic Lime)', 150.0, '#00ff66'),
       new Kart(false, 'kart-oopi', 0xd500f9, 'Oopi (Cyber Violet)', 150.0, '#d500f9')
@@ -7921,11 +9857,37 @@
       }
 
       const hintEl = document.querySelector('.controls-hint');
-      if (hintEl) hintEl.innerHTML = dict.controlsHint;
+      const owDict = OPEN_WORLD_I18N[lang] || OPEN_WORLD_I18N.kr;
+      if (hintEl) hintEl.innerHTML = currentGameMode === 'openworld' ? owDict.controlsHint : dict.controlsHint;
+
+      const gmRaceBtn = document.getElementById('btn-gamemode-race');
+      const gmOpenBtn = document.getElementById('btn-gamemode-openworld');
+      if (gmRaceBtn) gmRaceBtn.textContent = owDict.modeRace;
+      if (gmOpenBtn) gmOpenBtn.textContent = owDict.modeOpen;
+      const owSummaryEl = document.getElementById('ow-summary');
+      if (owSummaryEl) owSummaryEl.textContent = owDict.summary;
+      const owTodLabelEl = document.getElementById('ow-tod-label');
+      if (owTodLabelEl) owTodLabelEl.textContent = owDict.todLabel;
+      const owSpawnLabelEl = document.getElementById('ow-spawn-label');
+      if (owSpawnLabelEl) owSpawnLabelEl.textContent = owDict.spawnLabel;
+      document.querySelectorAll('.tod-btn').forEach((b) => {
+        const k = b.getAttribute('data-tod');
+        if (owDict.tods && owDict.tods[k]) b.textContent = owDict.tods[k];
+      });
+      document.querySelectorAll('.spawn-btn').forEach((b) => {
+        const k = b.getAttribute('data-spawn');
+        if (owDict.spawns && owDict.spawns[k]) b.textContent = owDict.spawns[k];
+      });
+      const hudTodBtn = document.getElementById('hud-tod-btn');
+      if (hudTodBtn && owDict.hudTod) hudTodBtn.textContent = owDict.hudTod[currentTimeOfDay] || owDict.hudTod.night;
+      const hudTpBtn = document.getElementById('hud-teleport-btn');
+      if (hudTpBtn) hudTpBtn.textContent = owDict.hudTeleport;
+      const hudMenuBtn = document.getElementById('hud-menu-btn');
+      if (hudMenuBtn) hudMenuBtn.textContent = owDict.hudMenu;
 
       // HUD
       const lapLbl = document.getElementById('hud-lap-lbl');
-      if (lapLbl) lapLbl.textContent = dict.lapLabel;
+      if (lapLbl) lapLbl.textContent = currentGameMode === 'openworld' ? owDict.freeRoamTag : dict.lapLabel;
       const isSoundOn = !engineAudio.muted;
       hudAudioBtn.textContent = dict.soundBtn(isSoundOn);
 
@@ -7944,6 +9906,7 @@
       if (ceremonyTitleEl) ceremonyTitleEl.textContent = dict.podiumTitle;
       if (podiumRestartBtn) podiumRestartBtn.textContent = dict.restartBtn;
 
+      updateHudModeVisibility();
       if (gameState === 'PODIUM') {
         renderPodiumStandings();
       }
@@ -7986,13 +9949,17 @@
     let setMobileTouchActive = () => {};
 
     function resetRace() {
-      allKarts.forEach((k) => {
-        k.mesh.visible = true;
-      });
+      if (currentGameMode === 'openworld') {
+        allKarts.forEach((k) => { k.mesh.visible = k.isPlayer; });
+        spawnPlayerAtOpenWorldSpot(currentOpenSpawn);
+        openWorldMapFullZoom = false;
+      } else {
+        allKarts.forEach((k) => { k.mesh.visible = true; });
+        allKarts.forEach((k, idx) => k.setGridPosition(idx));
+      }
       podiumCharacters.forEach((c) => {
         c.group.visible = false;
       });
-      allKarts.forEach((k, idx) => k.setGridPosition(idx));
       engineAudio.stopAll();
 
       // Pause/Stop YouTube BGM
@@ -8053,10 +10020,33 @@
 
     // Controls
     const keys = {};
+    const TOD_ORDER = ['night', 'sunset', 'day'];
+    function cycleOpenWorldTimeOfDay() {
+      const idx = TOD_ORDER.indexOf(currentTimeOfDay);
+      const nextTod = TOD_ORDER[(idx + 1) % TOD_ORDER.length];
+      applyTimeOfDay(nextTod);
+    }
+    function cycleOpenWorldTeleport() {
+      openWorldTeleportIdx = (openWorldTeleportIdx + 1) % OPEN_WORLD_TELEPORT_ORDER.length;
+      spawnPlayerAtOpenWorldSpot(OPEN_WORLD_TELEPORT_ORDER[openWorldTeleportIdx]);
+    }
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight'].includes(e.code)) {
         e.preventDefault();
+      }
+      if (e.code === 'Tab' && currentGameMode === 'openworld') {
+        e.preventDefault();
+        openWorldMapFullZoom = !openWorldMapFullZoom;
+      }
+      if (e.code === 'KeyT' && currentGameMode === 'openworld' && !e.repeat) {
+        cycleOpenWorldTimeOfDay();
+      }
+      if (e.code === 'KeyR' && currentGameMode === 'openworld' && gameState === 'RACING' && !e.repeat) {
+        cycleOpenWorldTeleport();
+      }
+      if (e.code === 'Escape' && currentGameMode === 'openworld' && (gameState === 'RACING' || gameState === 'COUNTDOWN')) {
+        resetRace();
       }
       if (e.code === 'KeyM') {
         const isSoundOn = engineAudio.toggleMute();
@@ -8130,10 +10120,99 @@
       });
     });
 
+    function setGameMode(mode) {
+      const targetMode = mode === 'openworld' ? 'openworld' : 'race';
+      currentGameMode = targetMode;
+      document.querySelectorAll('.game-mode-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-gamemode') === targetMode);
+      });
+      const themeSec = document.getElementById('theme-select-section');
+      const owSec = document.getElementById('openworld-select-section');
+      if (themeSec) themeSec.style.display = targetMode === 'race' ? '' : 'none';
+      if (owSec) owSec.style.display = targetMode === 'openworld' ? 'block' : 'none';
+      if (targetMode === 'openworld') {
+        activateOpenWorld();
+      } else {
+        applyTheme(currentTheme);
+        allKarts.forEach((k, idx) => k.setGridPosition(idx));
+        openWorldMapFullZoom = false;
+      }
+      setLanguage(currentLang);
+    }
+
+    document.querySelectorAll('.game-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setGameMode(btn.getAttribute('data-gamemode'));
+      });
+    });
+
+    document.querySelectorAll('.tod-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyTimeOfDay(btn.getAttribute('data-tod'));
+      });
+    });
+
+    document.querySelectorAll('.spawn-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const spKey = btn.getAttribute('data-spawn');
+        currentOpenSpawn = OPEN_WORLD_SPAWNS[spKey] ? spKey : 'timessq';
+        if (currentGameMode === 'openworld') spawnPlayerAtOpenWorldSpot(currentOpenSpawn);
+      });
+    });
+
+    const hudTodBtnEl = document.getElementById('hud-tod-btn');
+    if (hudTodBtnEl) {
+      hudTodBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentGameMode === 'openworld') cycleOpenWorldTimeOfDay();
+      });
+    }
+    const hudTpBtnEl = document.getElementById('hud-teleport-btn');
+    if (hudTpBtnEl) {
+      hudTpBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentGameMode === 'openworld') cycleOpenWorldTeleport();
+      });
+    }
+    const hudMenuBtnEl = document.getElementById('hud-menu-btn');
+    if (hudMenuBtnEl) {
+      hudMenuBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentGameMode === 'openworld') resetRace();
+      });
+    }
+    const minimapCardEl = document.getElementById('hud-minimap-card');
+    if (minimapCardEl) {
+      minimapCardEl.addEventListener('click', (e) => {
+        if (currentGameMode === 'openworld') {
+          e.stopPropagation();
+          openWorldMapFullZoom = !openWorldMapFullZoom;
+        }
+      });
+    }
+
     startBtn.addEventListener('click', () => {
       engineAudio.init();
       startScreen.style.display = 'none';
-      runCountdown();
+      if (currentGameMode === 'openworld') {
+        if (!openWorldGroup.visible) activateOpenWorld();
+        setMobileTouchActive(true);
+        gameState = 'RACING';
+        startTime = performance.now();
+        playerKart.lapStartTime = startTime;
+        openWorldDistanceM = 0;
+        openWorldMaxKmh = 0;
+        countdownText.textContent = I18N[currentLang].goText;
+        countdownText.className = 'countdown-num go';
+        countdownOverlay.style.display = 'flex';
+        engineAudio.playCountdownBeep(true);
+        setTimeout(() => { countdownOverlay.style.display = 'none'; }, 700);
+      } else {
+        runCountdown();
+      }
     });
 
     podiumRestartBtn.addEventListener('click', () => {
@@ -8149,6 +10228,139 @@
       const w = minimapCanvas.width;
       const h = minimapCanvas.height;
       mmCtx.clearRect(0, 0, w, h);
+
+      if (currentGameMode === 'openworld') {
+        const sp = MANHATTAN_SPEC;
+        mmCtx.fillStyle = 'rgba(8, 24, 44, 0.92)';
+        mmCtx.fillRect(0, 0, w, h);
+
+        const viewCX = openWorldMapFullZoom ? 140 : playerKart.pos.x;
+        const viewCZ = openWorldMapFullZoom ? 20 : playerKart.pos.z;
+        const span = openWorldMapFullZoom ? 1960 : 520;
+        const scale = Math.min(w, h) / span;
+        const mx = (wx) => w * 0.5 + (wx - viewCX) * scale;
+        const my = (wz) => h * 0.5 + (wz - viewCZ) * scale;
+
+        // Manhattan & Brooklyn land slabs
+        mmCtx.fillStyle = '#2c3545';
+        mmCtx.fillRect(mx(sp.island.minX), my(sp.island.minZ), (sp.island.maxX - sp.island.minX) * scale, (sp.island.maxZ - sp.island.minZ) * scale);
+        mmCtx.fillRect(mx(sp.brooklyn.minX), my(sp.brooklyn.minZ), (sp.brooklyn.maxX - sp.brooklyn.minX) * scale, (sp.brooklyn.maxZ - sp.brooklyn.minZ) * scale);
+
+        // Central Park & Reservoir
+        mmCtx.fillStyle = '#2d6a3e';
+        mmCtx.fillRect(mx(sp.centralPark.minX), my(sp.centralPark.minZ), (sp.centralPark.maxX - sp.centralPark.minX) * scale, (sp.centralPark.maxZ - sp.centralPark.minZ) * scale);
+        mmCtx.fillStyle = '#124e78';
+        mmCtx.fillRect(mx(sp.reservoir.minX), my(sp.reservoir.minZ), (sp.reservoir.maxX - sp.reservoir.minX) * scale, (sp.reservoir.maxZ - sp.reservoir.minZ) * scale);
+
+        // Statue of Liberty Island dot
+        mmCtx.beginPath();
+        mmCtx.arc(mx(-230), my(980), Math.max(2.5, 36 * scale), 0, Math.PI * 2);
+        mmCtx.fillStyle = '#4ca98c';
+        mmCtx.fill();
+
+        // Manhattan Road Grid & Diagonal Broadway
+        mmCtx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+        mmCtx.lineWidth = Math.max(1.2, 20 * scale);
+        mmCtx.beginPath();
+        for (const ax of sp.avenues) {
+          const zStart = ax === 0 ? -260 : -780;
+          mmCtx.moveTo(mx(ax), my(zStart));
+          mmCtx.lineTo(mx(ax), my(720));
+        }
+        for (const sz of sp.streets) {
+          const xEnd = sz === 370 ? 380 : 401;
+          mmCtx.moveTo(mx(-401), my(sz));
+          mmCtx.lineTo(mx(xEnd), my(sz));
+        }
+        mmCtx.moveTo(mx(sp.dumboX), my(sp.dumboZMin));
+        mmCtx.lineTo(mx(sp.dumboX), my(sp.dumboZMax));
+        mmCtx.moveTo(mx(sp.broadwayA.x), my(sp.broadwayA.z));
+        mmCtx.lineTo(mx(sp.broadwayB.x), my(sp.broadwayB.z));
+        mmCtx.stroke();
+
+        // Golden Brooklyn Bridge span
+        mmCtx.strokeStyle = '#fbbf24';
+        mmCtx.lineWidth = Math.max(2.2, 22 * scale);
+        mmCtx.beginPath();
+        mmCtx.moveTo(mx(sp.bridge.startX), my(sp.bridge.z));
+        mmCtx.lineTo(mx(sp.bridge.endX), my(sp.bridge.z));
+        mmCtx.stroke();
+
+        // Boost pads & jump ramps
+        for (let i = 0; i < activeBoostPads.length; i++) {
+          const pad = activeBoostPads[i];
+          mmCtx.fillStyle = '#00f5ff';
+          mmCtx.beginPath();
+          mmCtx.arc(mx(pad.center.x), my(pad.center.z), 2.2, 0, Math.PI * 2);
+          mmCtx.fill();
+        }
+        for (let i = 0; i < activeJumpRamps.length; i++) {
+          const r = activeJumpRamps[i];
+          const rx = mx(r.center.x), ry = my(r.center.z);
+          mmCtx.fillStyle = '#ff9100';
+          mmCtx.beginPath();
+          mmCtx.moveTo(rx, ry - 2.8);
+          mmCtx.lineTo(rx + 2.6, ry);
+          mmCtx.lineTo(rx, ry + 2.8);
+          mmCtx.lineTo(rx - 2.6, ry);
+          mmCtx.closePath();
+          mmCtx.fill();
+        }
+
+        // Autonomous traffic vehicle dots
+        for (let i = 0; i < openWorldTraffic.length; i++) {
+          const car = openWorldTraffic[i];
+          mmCtx.fillStyle = car.kind === 'taxi' ? '#facc15' : (car.kind === 'bus' ? '#93c5fd' : '#e2e8f0');
+          mmCtx.fillRect(mx(car.x) - 1.3, my(car.z) - 1.3, 2.6, 2.6);
+        }
+
+        // Landmarks markers (with short labels in Full NYC view)
+        mmCtx.font = 'bold 7px sans-serif';
+        mmCtx.textAlign = 'center';
+        mmCtx.textBaseline = 'bottom';
+        for (let i = 0; i < openWorldLandmarks.length; i++) {
+          const lm = openWorldLandmarks[i];
+          const lx = mx(lm.x), ly = my(lm.z);
+          if (lx < -12 || lx > w + 12 || ly < -12 || ly > h + 12) continue;
+          mmCtx.fillStyle = '#f472b6';
+          mmCtx.beginPath();
+          mmCtx.arc(lx, ly, 2.4, 0, Math.PI * 2);
+          mmCtx.fill();
+          if (openWorldMapFullZoom) {
+            mmCtx.fillStyle = 'rgba(255,255,255,0.88)';
+            mmCtx.fillText(lm.name, lx, ly - 3);
+          }
+        }
+
+        // Directional Cyan Player Arrow (rotated to heading)
+        const px = mx(playerKart.pos.x);
+        const py = my(playerKart.pos.z);
+        mmCtx.save();
+        mmCtx.translate(px, py);
+        mmCtx.rotate(-playerKart.heading + Math.PI);
+        mmCtx.beginPath();
+        mmCtx.moveTo(0, -6.2);
+        mmCtx.lineTo(4.4, 4.6);
+        mmCtx.lineTo(0, 2.2);
+        mmCtx.lineTo(-4.4, 4.6);
+        mmCtx.closePath();
+        mmCtx.fillStyle = '#00e5ff';
+        mmCtx.fill();
+        mmCtx.strokeStyle = '#ffffff';
+        mmCtx.lineWidth = 1.2;
+        mmCtx.stroke();
+        mmCtx.restore();
+
+        // Compact zoom badge
+        mmCtx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        mmCtx.fillRect(4, 4, openWorldMapFullZoom ? 46 : 28, 12);
+        mmCtx.fillStyle = '#38bdf8';
+        mmCtx.font = 'bold 8px sans-serif';
+        mmCtx.textAlign = 'left';
+        mmCtx.textBaseline = 'middle';
+        mmCtx.fillText(openWorldMapFullZoom ? 'NYC FULL' : 'GPS', 7, 10);
+        return;
+      }
 
       const centerX = w / 2;
       const centerY = h / 2;
@@ -8350,7 +10562,7 @@
     }
 
     let currentFov = 62;
-    let smoothCamFocusY = 0;
+    smoothCamFocusY = 0;
     let cameraShake = new THREE.Vector3();
 
     function updateCamera(playerKmh, dt = 1 / 60) {
@@ -8457,32 +10669,54 @@
         }
       }
 
-      // Top-Left Rank Position
-      const posNumEl = document.getElementById('hud-pos-num');
-      if (posNumEl) {
-        const sorted = [...allKarts].sort((a, b) => b.totalProgress - a.totalProgress);
-        const rank = sorted.indexOf(playerKart) + 1;
-        posNumEl.textContent = rank;
-        const suffixEl = document.getElementById('hud-rank-suffix');
-        if (suffixEl) suffixEl.textContent = rank === 1 ? 'st' : rank === 2 ? 'nd' : rank === 3 ? 'rd' : 'th';
-      }
+      // Top-Left Rank Position OR Open-World District Banner
+      if (currentGameMode === 'openworld') {
+        if (gameState === 'RACING' && playerKmh > openWorldMaxKmh) openWorldMaxKmh = playerKmh;
+        const dInfo = getManhattanDistrict(playerKart.pos.x, playerKart.pos.z);
+        const dNameEl = document.getElementById('ow-district-name');
+        const dSubEl = document.getElementById('ow-district-sub');
+        if (dNameEl) dNameEl.textContent = dInfo.name;
+        if (dSubEl) dSubEl.textContent = dInfo.sub;
 
-      // Top-Right Lap and Timers
-      const lapValEl = document.getElementById('hud-lap-val');
-      if (lapValEl) lapValEl.textContent = Math.min(playerKart.lap, TOTAL_LAPS);
+        const lapValEl = document.getElementById('hud-lap-val');
+        if (lapValEl) lapValEl.textContent = '🗽';
 
-      const timeValEl = document.getElementById('hud-time-val');
-      const lapTimeEl = document.getElementById('hud-lap-time');
-      if (timeValEl) {
-        if (gameState === 'RACING') {
-          const now = performance.now();
-          const elapsedMs = Math.max(0, now - startTime);
-          const lapElapsedMs = Math.max(0, now - (playerKart.lapStartTime || startTime));
-          timeValEl.textContent = formatTime(elapsedMs);
-          if (lapTimeEl) lapTimeEl.textContent = formatTime(lapElapsedMs);
-        } else if (gameState === 'START') {
-          timeValEl.textContent = '00:00.00';
-          if (lapTimeEl) lapTimeEl.textContent = '00:00.00';
+        const timeValEl = document.getElementById('hud-time-val');
+        const lapTimeEl = document.getElementById('hud-lap-time');
+        const bestValEl = document.getElementById('hud-best-val');
+        if (lapTimeEl) lapTimeEl.textContent = `${(openWorldDistanceM / 1000).toFixed(2)} km`;
+        if (bestValEl) bestValEl.textContent = `${Math.round(openWorldMaxKmh)} km/h`;
+        if (timeValEl) {
+          if (gameState === 'RACING') timeValEl.textContent = formatTime(Math.max(0, performance.now() - startTime));
+          else if (gameState === 'START') timeValEl.textContent = '00:00.00';
+        }
+      } else {
+        const posNumEl = document.getElementById('hud-pos-num');
+        if (posNumEl) {
+          const sorted = [...allKarts].sort((a, b) => b.totalProgress - a.totalProgress);
+          const rank = sorted.indexOf(playerKart) + 1;
+          posNumEl.textContent = rank;
+          const suffixEl = document.getElementById('hud-rank-suffix');
+          if (suffixEl) suffixEl.textContent = rank === 1 ? 'st' : rank === 2 ? 'nd' : rank === 3 ? 'rd' : 'th';
+        }
+
+        // Top-Right Lap and Timers
+        const lapValEl = document.getElementById('hud-lap-val');
+        if (lapValEl) lapValEl.textContent = Math.min(playerKart.lap, TOTAL_LAPS);
+
+        const timeValEl = document.getElementById('hud-time-val');
+        const lapTimeEl = document.getElementById('hud-lap-time');
+        if (timeValEl) {
+          if (gameState === 'RACING') {
+            const now = performance.now();
+            const elapsedMs = Math.max(0, now - startTime);
+            const lapElapsedMs = Math.max(0, now - (playerKart.lapStartTime || startTime));
+            timeValEl.textContent = formatTime(elapsedMs);
+            if (lapTimeEl) lapTimeEl.textContent = formatTime(lapElapsedMs);
+          } else if (gameState === 'START') {
+            timeValEl.textContent = '00:00.00';
+            if (lapTimeEl) lapTimeEl.textContent = '00:00.00';
+          }
         }
       }
 
@@ -8726,7 +10960,7 @@
       updateDriftSparks(dt);
       boostPadTexture.offset.y = (boostPadTexture.offset.y - dt * 2.6) % 1;
       jumpRampTexture.offset.y = (jumpRampTexture.offset.y - dt * 3.1) % 1;
-      if (ambientParticles && ambientBasePositions) {
+      if (ambientParticles && ambientBasePositions && currentGameMode !== 'openworld') {
         const aPos = ambientParticles.geometry.attributes.position.array;
         const n = ambientBasePositions.length / 3;
         for (let i = 0; i < n; i++) {
@@ -8737,15 +10971,30 @@
         ambientParticles.geometry.attributes.position.needsUpdate = true;
       }
 
-      
+      if (currentGameMode === 'openworld') {
+        waterNormalTex.offset.x = (waterNormalTex.offset.x + dt * 0.018) % 1;
+        waterNormalTex.offset.y = (waterNormalTex.offset.y + dt * 0.012) % 1;
+        const tx = Math.round(playerKart.pos.x / 4) * 4;
+        const tz = Math.round(playerKart.pos.z / 4) * 4;
+        dirLight.target.position.set(tx, 0, tz);
+        dirLight.position.set(
+          tx + openWorldTodSunOffset.x,
+          openWorldTodSunOffset.y,
+          tz + openWorldTodSunOffset.z
+        );
+      }
 
       if (gameState === 'RACING' || gameState === 'COUNTDOWN') {
         updatePlayer(dt);
-        aiKarts.forEach((ai) => updateAI(ai, dt));
-        checkKartCollisions();
+        if (currentGameMode === 'openworld') {
+          updateOpenWorldTraffic(dt);
+        } else {
+          aiKarts.forEach((ai) => updateAI(ai, dt));
+          checkKartCollisions();
 
-        if (playerKart.finished && gameState === 'RACING') {
-          startPodiumCeremony();
+          if (playerKart.finished && gameState === 'RACING') {
+            startPodiumCeremony();
+          }
         }
       } else if (gameState === 'START') {
         const time = performance.now() * 0.0005;
@@ -8821,6 +11070,11 @@
       } else {
         speedMat.opacity = 0;
         engineAudio.update(0);
+      }
+
+      skyDomeMesh.position.set(camera.position.x, 0, camera.position.z);
+      if (openWorldStars && currentGameMode === 'openworld') {
+        openWorldStars.position.set(camera.position.x, 0, camera.position.z);
       }
 
       updateHUD();

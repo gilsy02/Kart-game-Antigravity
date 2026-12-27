@@ -2100,6 +2100,7 @@
       CAMERA_MODE_ORDER, WEATHER_MODE_ORDER, CAMERA_MODE_LABELS, WEATHER_MODE_LABELS,
       getTrafficSignalState, shouldNpcStopForRedLight, computeOpenWorldCameraPose, createPhase4OpenWorldSystems
     } from './src/openworld/phase4Gameplay.js';
+    import { createNycWorldEnrichment } from './src/openworld/nycWorldEnrichment.js';
 
     // --- YouTube Background Music Player (KartRider Awards Ceremony BGM: 2477y1EBpqU) ---
     let ytPlayer = null;
@@ -5828,41 +5829,55 @@
       }, THREE.RepeatWrapping, THREE.RepeatWrapping, 2, 2));
       const crownGeoA = markDisposable(perturbCanopy(new THREE.SphereGeometry(3.6, 12, 10), 1.1));
       const crownGeoB = markDisposable(perturbCanopy(new THREE.SphereGeometry(2.7, 10, 8), 2.7));
-      const crownMatA = markDisposable(new THREE.MeshStandardMaterial({ map: foliageLeafTex, color: 0x86c278, roughness: 0.88, metalness: 0.02 }));
-      const crownMatB = markDisposable(new THREE.MeshStandardMaterial({ map: foliageLeafTex, color: 0x9ad486, roughness: 0.86, metalness: 0.02 }));
+      const crownGeoC = markDisposable(perturbCanopy(new THREE.SphereGeometry(2.35, 10, 8), 4.3));
+      const crownMatA = markDisposable(new THREE.MeshStandardMaterial({ map: foliageLeafTex, color: 0x7cb86e, roughness: 0.88, metalness: 0.02 }));
+      const crownMatB = markDisposable(new THREE.MeshStandardMaterial({ map: foliageLeafTex, color: 0x90cb7c, roughness: 0.86, metalness: 0.02 }));
+      const crownMatC = markDisposable(new THREE.MeshStandardMaterial({ map: foliageLeafTex, color: 0x6ea85c, roughness: 0.90, metalness: 0.02 }));
       const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCoords.length);
       const crownInstA = new THREE.InstancedMesh(crownGeoA, crownMatA, treeCoords.length);
       const crownInstB = new THREE.InstancedMesh(crownGeoB, crownMatB, treeCoords.length);
+      const crownInstC = new THREE.InstancedMesh(crownGeoC, crownMatC, treeCoords.length);
       trunkInst.castShadow = true; trunkInst.receiveShadow = true; trunkInst.frustumCulled = false;
       crownInstA.castShadow = true; crownInstA.receiveShadow = true; crownInstA.frustumCulled = false;
       crownInstB.castShadow = true; crownInstB.receiveShadow = true; crownInstB.frustumCulled = false;
+      crownInstC.castShadow = true; crownInstC.receiveShadow = true; crownInstC.frustumCulled = false;
       const tDummy = new THREE.Object3D();
-      const foliageColors = [new THREE.Color(0x5d9452), new THREE.Color(0x6ea85c), new THREE.Color(0x7db35b), new THREE.Color(0x4e8048)];
+      const foliageColors = [
+        new THREE.Color(0x4c8546), new THREE.Color(0x5e9c50),
+        new THREE.Color(0x73ab54), new THREE.Color(0x3f733e), new THREE.Color(0x88a84e)
+      ];
       treeCoords.forEach(([tx, tz, sc], idx) => {
         tDummy.position.set(tx, 3.2 * sc, tz);
         tDummy.scale.set(sc, sc, sc);
         tDummy.rotation.set(0, idx * 0.7, 0);
         tDummy.updateMatrix();
         trunkInst.setMatrixAt(idx, tDummy.matrix);
-        tDummy.position.set(tx, 7.6 * sc, tz);
-        tDummy.scale.set(sc * 1.18, sc * 0.90, sc * 1.12);
+        tDummy.position.set(tx, 7.5 * sc, tz);
+        tDummy.scale.set(sc * 1.18, sc * 0.88, sc * 1.12);
         tDummy.updateMatrix();
         crownInstA.setMatrixAt(idx, tDummy.matrix);
         crownInstA.setColorAt(idx, foliageColors[idx % foliageColors.length]);
-        tDummy.position.set(tx + Math.sin(idx) * 1.1 * sc, 10.1 * sc, tz + Math.cos(idx) * 1.1 * sc);
-        tDummy.scale.set(sc * 0.96, sc * 0.86, sc * 0.96);
+        tDummy.position.set(tx + Math.sin(idx) * 1.3 * sc, 9.9 * sc, tz + Math.cos(idx) * 1.3 * sc);
+        tDummy.scale.set(sc * 0.94, sc * 0.84, sc * 0.94);
         tDummy.updateMatrix();
         crownInstB.setMatrixAt(idx, tDummy.matrix);
         crownInstB.setColorAt(idx, foliageColors[(idx + 1) % foliageColors.length]);
+        tDummy.position.set(tx - Math.cos(idx) * 1.5 * sc, 8.2 * sc, tz + Math.sin(idx) * 1.4 * sc);
+        tDummy.scale.set(sc * 0.92, sc * 0.80, sc * 0.92);
+        tDummy.updateMatrix();
+        crownInstC.setMatrixAt(idx, tDummy.matrix);
+        crownInstC.setColorAt(idx, foliageColors[(idx + 3) % foliageColors.length]);
         const tr = 0.78 * sc;
         registerOpenWorldCollider(tx - tr, tx + tr, tz - tr, tz + tr, 9.0 * sc);
       });
       trunkInst.instanceMatrix.needsUpdate = true;
       crownInstA.instanceMatrix.needsUpdate = true;
       crownInstB.instanceMatrix.needsUpdate = true;
+      crownInstC.instanceMatrix.needsUpdate = true;
       if (crownInstA.instanceColor) crownInstA.instanceColor.needsUpdate = true;
       if (crownInstB.instanceColor) crownInstB.instanceColor.needsUpdate = true;
-      openWorldGroup.add(trunkInst, crownInstA, crownInstB);
+      if (crownInstC.instanceColor) crownInstC.instanceColor.needsUpdate = true;
+      openWorldGroup.add(trunkInst, crownInstA, crownInstB, crownInstC);
       openWorldLandmarks.push({ id: 'centralpark', name: 'CENTRAL PARK', x: 0, z: -860 });
 
       // 3) Empire State Building (5-tier Art Deco limestone setbacks + spire at (-72, 148))
@@ -7523,6 +7538,8 @@
         gltfLoader
       });
       openWorldGroup.add(openWorldPhase4.group);
+      const nycEnrich = createNycWorldEnrichment(THREE, sp, markDisposable, makeCanvasTex);
+      openWorldGroup.add(nycEnrich.group);
       // Prevent origin-sphere frustum culling pop-out & enable max anisotropic filtering across all Open-World textures
       const maxAniso = Math.min(16, (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? renderer.capabilities.getMaxAnisotropy() : 8);
       const texSlots = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'bumpMap', 'emissiveMap'];
@@ -9650,7 +9667,9 @@
       const scaleFactor = targetSpan / (Math.max(size.x, size.z) || 1);
       const wrapper = new THREE.Group();
       wrapper.add(model);
-      wrapper.scale.set(scaleFactor, scaleFactor, scaleFactor);
+      const yStretch = (modelKey === 'suv-luxury') ? 1.18 : 1.0;
+      const xStretch = (modelKey === 'suv-luxury') ? 1.06 : 1.0;
+      wrapper.scale.set(scaleFactor * xStretch, scaleFactor * yStretch, scaleFactor);
       wrapper.rotation.y = Math.PI;
       const container = new THREE.Group();
       container.add(wrapper);

@@ -181,13 +181,13 @@ export const TIME_OF_DAY_PRESETS = {
     starVisible: false
   },
   day: {
-    bg: 0x7cb8f0, fogColor: 0xc2def7, fogNear: 600, fogFar: 2950,
-    hemiSky: 0xe6f4ff, hemiGround: 0x7a8490, hemiInt: 1.48,
-    sunColor: 0xfff8e7, sunInt: 2.15, sunOffset: [320, 380, 260],
+    bg: 0x6ca9e8, fogColor: 0xb9d5ee, fogNear: 240, fogFar: 1680,
+    hemiSky: 0xdbeeff, hemiGround: 0x4b4642, hemiInt: 0.58,
+    sunColor: 0xfff3d6, sunInt: 2.65, sunOffset: [210, 185, 145],
     celestialCol: 0xfffde7, haloCol: 0xfff59d, haloScale: 1.8,
-    waterColor: 0x165e8c, headSpotInt: 0.2, envRoadInt: 0.90,
-    skyStops: [[0.0, '#1d64b5'], [0.35, '#4b98e2'], [0.58, '#8ec5f5'], [0.68, '#d4ebfc'], [0.75, '#e8f4fd'], [1.0, '#b3d4ec']],
-    cloudCol: 'rgba(255,255,255,0.28)',
+    waterColor: 0x124e78, headSpotInt: 0.12, envRoadInt: 1.15,
+    skyStops: [[0.0, '#16529c'], [0.34, '#3e89d6'], [0.58, '#84bcf0'], [0.69, '#cde6fa'], [0.76, '#e4f1fb'], [1.0, '#a8cae6']],
+    cloudCol: 'rgba(255,255,255,0.26)',
     accents: [0xffffff, 0xbae6fd, 0xfef3c7, 0x93c5fd],
     starVisible: false
   }

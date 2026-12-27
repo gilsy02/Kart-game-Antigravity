@@ -2173,7 +2173,7 @@
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 4200);
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.65, 3200);
 
     // Zero-dependency subtle HDR Bloom post-processing (WebGL2 + HalfFloatType; falls back cleanly to direct render)
     const postFX = {
@@ -2400,12 +2400,14 @@
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 2048;
     dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.bias = -0.00035;
+    dirLight.shadow.normalBias = 0.038;
     dirLight.shadow.camera.left = -260;
     dirLight.shadow.camera.right = 260;
     dirLight.shadow.camera.top = 260;
     dirLight.shadow.camera.bottom = -260;
     dirLight.shadow.camera.near = 10;
-    dirLight.shadow.camera.far = 500;
+    dirLight.shadow.camera.far = 520;
     scene.add(dirLight);
     scene.add(dirLight.target);
 
@@ -7379,36 +7381,33 @@
       const owRoadBaseMat = markDisposable(new THREE.MeshStandardMaterial({
         map: nycStreetTex,
         normalMap: asphaltPhotoNormalTex || nycSurf.roadNormalTex,
-        normalScale: new THREE.Vector2(0.65, 0.65),
+        normalScale: new THREE.Vector2(0.75, 0.75),
         roughnessMap: asphaltPhotoRoughnessTex || null,
-        roughness: 0.88,
-        metalness: 0.14,
-        envMapIntensity: 1.15,
+        roughness: 0.86,
+        metalness: 0.12,
+        envMapIntensity: 1.25,
         polygonOffset: true,
-        polygonOffsetFactor: -1
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1
       }));
       openWorldRoadMat = owRoadBaseMat;
-      // Manhattan Avenues (y = 0.028)
+      // Cleanly spaced road layers (0.050 -> 0.075 -> 0.100 -> 0.125) to eliminate 100% of Z-fighting
       for (const ax of sp.avenues) {
         const zStart = (ax === 0) ? -520 : -1620;
-        addOwRoadStrip(ax, zStart, ax, 1520, sp.roadW, 0.028, owRoadBaseMat);
+        addOwRoadStrip(ax, zStart, ax, 1520, sp.roadW, 0.050, owRoadBaseMat);
       }
-      // Brooklyn DUMBO Avenues (y = 0.028)
       for (const dax of sp.dumboAvenues) {
-        addOwRoadStrip(dax, sp.dumboZMin, dax, sp.dumboZMax, sp.roadW, 0.028, owRoadBaseMat);
+        addOwRoadStrip(dax, sp.dumboZMin, dax, sp.dumboZMax, sp.roadW, 0.050, owRoadBaseMat);
       }
-      // Manhattan Cross-Streets (y = 0.032, flush with bridge startX=822)
       for (const sz of sp.streets) {
-        addOwRoadStrip(-822, sz, 822, sz, sp.roadW, 0.032, owRoadBaseMat);
+        addOwRoadStrip(-822, sz, 822, sz, sp.roadW, 0.075, owRoadBaseMat);
       }
-      // Brooklyn DUMBO Cross-Streets (y = 0.032, flush with bridge endX=1428)
       for (const dsz of sp.dumboStreets) {
-        addOwRoadStrip(1428, dsz, 1732, dsz, sp.roadW, 0.032, owRoadBaseMat);
+        addOwRoadStrip(1428, dsz, 1732, dsz, sp.roadW, 0.075, owRoadBaseMat);
       }
-      // Diagonal Broadway (y = 0.035)
-      addOwRoadStrip(sp.broadwayA.x, sp.broadwayA.z, sp.broadwayB.x, sp.broadwayB.z, sp.broadwayW, 0.035, owRoadBaseMat);
+      addOwRoadStrip(sp.broadwayA.x, sp.broadwayA.z, sp.broadwayB.x, sp.broadwayB.z, sp.broadwayW, 0.100, owRoadBaseMat);
 
-      // White NYC Zebra Crosswalk Intersection Junction Pads (InstancedMesh, y = 0.038)
+      // White NYC Zebra Crosswalk Intersection Junction Pads (InstancedMesh, y = 0.125)
       const junctCoords = [];
       for (const ax of sp.avenues) {
         for (const sz of sp.streets) {
@@ -7427,20 +7426,21 @@
       const junctMat = markDisposable(new THREE.MeshStandardMaterial({
         map: nycIntersectionTex,
         normalMap: asphaltPhotoNormalTex || nycSurf.roadNormalTex,
-        normalScale: new THREE.Vector2(0.55, 0.55),
+        normalScale: new THREE.Vector2(0.65, 0.65),
         roughnessMap: asphaltPhotoRoughnessTex || null,
-        roughness: 0.86,
+        roughness: 0.84,
         metalness: 0.12,
-        envMapIntensity: 1.05,
+        envMapIntensity: 1.15,
         polygonOffset: true,
-        polygonOffsetFactor: -2
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2
       }));
       openWorldJunctMat = junctMat;
       const junctInst = new THREE.InstancedMesh(junctGeo, junctMat, junctCoords.length);
       junctInst.receiveShadow = true;
       const jDummy = new THREE.Object3D();
       junctCoords.forEach(([jx, jz], idx) => {
-        jDummy.position.set(jx, 0.038, jz);
+        jDummy.position.set(jx, 0.125, jz);
         jDummy.rotation.set(0, 0, 0);
         jDummy.scale.set(1, 1, 1);
         jDummy.updateMatrix();
@@ -7523,9 +7523,24 @@
         gltfLoader
       });
       openWorldGroup.add(openWorldPhase4.group);
-      // Prevent Three.js origin-sphere frustum culling pop-out on every Open-World InstancedMesh
+      // Prevent origin-sphere frustum culling pop-out & enable max anisotropic filtering across all Open-World textures
+      const maxAniso = Math.min(16, (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? renderer.capabilities.getMaxAnisotropy() : 8);
+      const texSlots = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'bumpMap', 'emissiveMap'];
       openWorldGroup.traverse((obj) => {
-        if (obj && obj.isInstancedMesh) obj.frustumCulled = false;
+        if (!obj) return;
+        if (obj.isInstancedMesh) obj.frustumCulled = false;
+        const mats = obj.material ? (Array.isArray(obj.material) ? obj.material : [obj.material]) : [];
+        for (let mIdx = 0; mIdx < mats.length; mIdx++) {
+          const mat = mats[mIdx];
+          if (!mat) continue;
+          for (let tIdx = 0; tIdx < texSlots.length; tIdx++) {
+            const tex = mat[texSlots[tIdx]];
+            if (tex && tex.isTexture && tex.anisotropy !== maxAniso) {
+              tex.anisotropy = maxAniso;
+              tex.needsUpdate = true;
+            }
+          }
+        }
       });
       updatePhase4HudButtons();
     }
@@ -9465,6 +9480,7 @@
     const REAL_FERRARI_PAINTS = {
       'sedan-sports': 0xdc143c,
       race: 0x111827,
+      'suv-luxury': 0x1e3a5f,
       taxi: 0xfacc15,
       police: 0xf8fafc
     };

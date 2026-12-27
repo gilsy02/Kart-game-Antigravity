@@ -148,51 +148,78 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
   };
 
   // ============================================================
-  // 1) 240 Sidewalk Pedestrians across Manhattan & Central Park (2 InstancedMeshes)
+  // 1) 600 Articulated Sidewalk Pedestrians with GTA V-style Proximity Streaming
   // ============================================================
   const pedList = [];
   const pedAvenues = [-810, -540, -270, 0, 270, 540, 810];
-  const pedStreets = [-520, -200, 220, 560, 880, 1180];
+  const pedStreets = [-1020, -520, -260, -60, 220, 560, 880, 1220, 1520];
+  const dumboAvenues = [1440, 1720];
+  const dumboStreets = [260, 560, 880, 1220];
   let pSeed = 90421;
   const pRand = () => { pSeed = (pSeed * 1664525 + 1013904223) >>> 0; return pSeed / 4294967296; };
 
-  // 180 pedestrians along all Manhattan avenues (dense Midtown/Times Sq/Central Park sidewalks)
-  for (let i = 0; i < 180; i++) {
-    const ax = pedAvenues[i % pedAvenues.length];
-    const side = (i % 2 === 0) ? 1 : -1;
-    const baseCoord = ax + side * (13.6 + pRand() * 2.8);
-    const zMin = (ax === 0) ? -500 : -1480;
-    const zMax = 1440;
-    const z = zMin + pRand() * (zMax - zMin);
-    const dir = pRand() > 0.5 ? 1 : -1;
-    const speed = 1.35 + pRand() * 1.15;
-    pedList.push({
-      axis: 'z',
-      x: baseCoord, z, baseCoord,
-      minBound: zMin, maxBound: zMax,
-      dir, speed,
+  const recyclePedNearPlayer = (ped, px, pz) => {
+    const onBrooklyn = px > 1120;
+    const avs = onBrooklyn ? dumboAvenues : pedAvenues;
+    const sts = onBrooklyn ? dumboStreets : pedStreets;
+    if (pRand() < 0.62) {
+      let bestA = avs[0], bestD = Infinity;
+      const candidates = [];
+      for (let k = 0; k < avs.length; k++) {
+        const d = Math.abs(avs[k] - px);
+        if (d < 290) candidates.push(avs[k]);
+        if (d < bestD) { bestD = d; bestA = avs[k]; }
+      }
+      const ax = candidates.length ? candidates[Math.floor(pRand() * candidates.length)] : bestA;
+      const side = pRand() > 0.5 ? 1 : -1;
+      const baseCoord = ax + side * (13.4 + pRand() * 3.0);
+      const zMin = onBrooklyn ? 240 : ((ax === 0) ? -500 : -1540);
+      const zMax = onBrooklyn ? 1240 : 1480;
+      const zOff = (pRand() > 0.5 ? 1 : -1) * (28 + pRand() * 185);
+      ped.axis = 'z';
+      ped.baseCoord = baseCoord;
+      ped.x = baseCoord;
+      ped.z = Math.max(zMin, Math.min(zMax, pz + zOff));
+      ped.minBound = zMin;
+      ped.maxBound = zMax;
+      ped.dir = pRand() > 0.5 ? 1 : -1;
+      ped.dodgeOffset = 0;
+    } else {
+      let bestS = sts[0], bestD = Infinity;
+      const candidates = [];
+      for (let k = 0; k < sts.length; k++) {
+        const d = Math.abs(sts[k] - pz);
+        if (d < 290) candidates.push(sts[k]);
+        if (d < bestD) { bestD = d; bestS = sts[k]; }
+      }
+      const sz = candidates.length ? candidates[Math.floor(pRand() * candidates.length)] : bestS;
+      const side = pRand() > 0.5 ? 1 : -1;
+      const baseCoord = sz + side * (13.4 + pRand() * 2.8);
+      const xMin = onBrooklyn ? 1420 : -800;
+      const xMax = onBrooklyn ? 1740 : 800;
+      const xOff = (pRand() > 0.5 ? 1 : -1) * (28 + pRand() * 185);
+      ped.axis = 'x';
+      ped.baseCoord = baseCoord;
+      ped.x = Math.max(xMin, Math.min(xMax, px + xOff));
+      ped.z = baseCoord;
+      ped.minBound = xMin;
+      ped.maxBound = xMax;
+      ped.dir = pRand() > 0.5 ? 1 : -1;
+      ped.dodgeOffset = 0;
+    }
+  };
+
+  // Spawn 600 bustling NYC pedestrians (auto-streamed around player for true Manhattan crowd density)
+  for (let i = 0; i < 600; i++) {
+    const ped = {
+      axis: 'z', x: 0, z: 0, baseCoord: 0,
+      minBound: -1500, maxBound: 1480,
+      dir: 1, speed: 1.35 + pRand() * 1.25,
       phase: pRand() * Math.PI * 2,
       dodgeOffset: 0
-    });
-  }
-  // 60 pedestrians walking east-west along cross-streets & Central Park South
-  for (let i = 0; i < 60; i++) {
-    const sz = pedStreets[i % pedStreets.length];
-    const side = (i % 2 === 0) ? 1 : -1;
-    const baseCoord = sz + side * (13.6 + pRand() * 2.6);
-    const xMin = -780;
-    const xMax = 780;
-    const x = xMin + pRand() * (xMax - xMin);
-    const dir = pRand() > 0.5 ? 1 : -1;
-    const speed = 1.35 + pRand() * 1.10;
-    pedList.push({
-      axis: 'x',
-      x, z: baseCoord, baseCoord,
-      minBound: xMin, maxBound: xMax,
-      dir, speed,
-      phase: pRand() * Math.PI * 2,
-      dodgeOffset: 0
-    });
+    };
+    recyclePedNearPlayer(ped, 0, -60);
+    pedList.push(ped);
   }
 
   // Articulated 3D Walking Human Pedestrians (head, hair, torso, swinging arms, striding legs)
@@ -380,10 +407,15 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
     const py = playerKart.pos.y;
     const pz = playerKart.pos.z;
 
-    // 1) Update 240 Articulated Walking Human Pedestrians (striding legs + swinging arms)
+    // 1) Update 600 Articulated Walking Human Pedestrians with GTA V-style Proximity Streaming
     dummy.rotation.order = 'YXZ';
+    const streamRadiusSq = 250 * 250;
     for (let i = 0; i < pedList.length; i++) {
       const ped = pedList[i];
+      const dpx = ped.x - px, dpz = ped.z - pz;
+      if (dpx * dpx + dpz * dpz > streamRadiusSq) {
+        recyclePedNearPlayer(ped, px, pz);
+      }
       let yaw = 0;
       if (ped.axis === 'z') {
         ped.z += ped.dir * ped.speed * dt;

@@ -6617,12 +6617,18 @@
       ];
       realisticPierRamps.forEach(([x, z, yaw]) => addWorldJumpRamp(x, z, yaw));
 
-      // 2) 96 Dense Real 3D GLB NYC Traffic Vehicles (3x GTA-density across Manhattan, Central Park, FiDi, DUMBO & Bridges)
+      // 2) 180 Dense Real 3D GLB NYC Traffic Vehicles covering EVERY Manhattan Avenue, Cross-Street, SoHo/Chinatown, Midtown, FiDi, DUMBO & Bridges
       const loops = {
         midtown: [[-540, -520], [540, -520], [540, 220], [-540, 220]],
+        timesSq: [[-270, -260], [270, -260], [270, -60], [-270, -60]],
+        fifthAve: [[0, -520], [0, 1520]],
         core: [[-270, -520], [270, -520], [270, 560], [-270, 560]],
-        island: [[-810, -1620], [810, -1620], [810, 1520], [-810, 1520]],
+        sohoEast: [[270, 220], [810, 220], [810, 880], [270, 880]],
+        sohoWest: [[-810, 220], [-270, 220], [-270, 880], [-810, 880]],
+        chinatown: [[0, 560], [810, 560], [810, 1220], [0, 1220]],
         fidi: [[-540, 560], [540, 560], [540, 1520], [-540, 1520]],
+        lowerEast: [[270, 880], [810, 880], [810, 1520], [270, 1520]],
+        island: [[-810, -1620], [810, -1620], [810, 1520], [-810, 1520]],
         uptown: [[-810, -1020], [810, -1020], [810, -520], [-810, -520]],
         centralParkLoop: [[-270, -1620], [270, -1620], [270, -520], [-270, -520]],
         dumbo: [[1440, 260], [1720, 260], [1720, 1220], [1440, 1220]],
@@ -6652,27 +6658,33 @@
           const slotInSeg = Math.floor(i / segCount);
           const perSeg = Math.ceil(count / segCount);
           const t = (slotInSeg + 0.35) / Math.max(1, perSeg);
-          const dir = dirMode === 'mixed' ? (i % 3 === 0 ? -1 : 1) : 1;
+          const dir = dirMode === 'mixed' ? (i % 2 === 0 ? 1 : -1) : 1;
           trafficDefs.push({
             kind: tpl.kind,
             arch: tpl.arch,
             loop,
             seg,
-            t: Math.min(0.92, Math.max(0.08, t)),
+            t: Math.min(0.94, Math.max(0.06, t)),
             dir,
             speed: tpl.speed + baseSpeedBonus
           });
         }
       };
+      populateLoop(loops.midtown, 20, 0, 'mixed');
+      populateLoop(loops.timesSq, 14, 0, 'mixed');
+      populateLoop(loops.fifthAve, 10, 1, 'mixed');
       populateLoop(loops.core, 18, 0, 'mixed');
-      populateLoop(loops.midtown, 18, 0, 'mixed');
+      populateLoop(loops.sohoEast, 16, 0, 'mixed');
+      populateLoop(loops.sohoWest, 12, 0, 'mixed');
+      populateLoop(loops.chinatown, 16, 0, 'mixed');
+      populateLoop(loops.fidi, 14, 0, 'mixed');
+      populateLoop(loops.lowerEast, 10, 0, 'mixed');
       populateLoop(loops.island, 18, 3, 'mixed');
-      populateLoop(loops.fidi, 12, 0, 'mixed');
-      populateLoop(loops.centralParkLoop, 10, 0, 'mixed');
       populateLoop(loops.uptown, 8, 1, 'mixed');
+      populateLoop(loops.centralParkLoop, 8, 0, 'mixed');
       populateLoop(loops.dumbo, 6, -1, 'mixed');
-      populateLoop(loops.brooklynBr, 3, 2, 'mixed');
-      populateLoop(loops.manhattanBr, 3, 2, 'mixed');
+      populateLoop(loops.brooklynBr, 5, 2, 'mixed');
+      populateLoop(loops.manhattanBr, 5, 2, 'mixed');
 
       const ARCH_SPECS = {
         taxi: { model: 'taxi', len: 4.45, halfW: 1.08, halfL: 2.26, roof: 2.05, fbCol: 0xfacc15, wX: 0.92, fZ: 1.24, rZ: -1.24, wR: 0.36 },
@@ -9860,47 +9872,48 @@
             const stepDist = Math.hypot(this.pos.x - this.prevPosX, this.pos.z - this.prevPosZ);
             if (stepDist < 20) openWorldDistanceM += stepDist;
           }
-          this.prevPosX = this.pos.x;
-          this.prevPosZ = this.pos.z;
+          // Note: prevPosX/prevPosZ are updated AFTER all wall & building collisions resolve below!
 
           // Realistic Manhattan / Brooklyn seawall & full-span East River bridge parapet containment
           const sp = MANHATTAN_SPEC;
           const isl = sp.island;
           const bk = sp.brooklyn;
           const ext = getKartObbExtents(this);
+          // Exact rotated OBB half-extents projected onto world X and Z axes (prevents nose clipping when hitting walls perpendicularly!)
+          const projX = Math.abs(fwdX) * ext.halfL + Math.abs(leftX) * ext.halfW + 0.22;
+          const projZ = Math.abs(fwdZ) * ext.halfL + Math.abs(leftZ) * ext.halfW + 0.22;
           let activeBr = null;
           let wallNX = 0, wallNZ = 0, hitWall = false;
-          const padLat = Math.max(1.15, ext.halfW + 0.25);
-          const padLon = Math.max(1.4, ext.halfL * 0.65);
 
-          // 1) Solid 3D Bridge Parapet Wall Collision (BOTH interior & exterior along full startX..endX!)
-          //    Prevents cars from driving through the blue Manhattan Bridge or stone Brooklyn Bridge barriers
-          //    from either the roadway inside OR the sidewalks/streets outside.
+          // 1) Solid 3D Bridge Parapet Wall Collision (BOTH interior & exterior + end-caps along full startX..endX!)
           for (let i = 0; i < sp.bridges.length; i++) {
             const b = sp.bridges[i];
-            if (this.pos.x + padLon < b.startX || this.pos.x - padLon > b.endX) continue;
+            if (this.pos.x + projX < b.startX || this.pos.x - projX > b.endX) continue;
             const clampX = THREE.MathUtils.clamp(this.pos.x, b.startX, b.endX);
             const deckY = getBridgeY(clampX, b) + 0.04;
             const wallBot = deckY - 1.4;
-            const wallTop = deckY + 1.1;
+            const wallTop = deckY + 1.15;
             const carOverlapsWallY = (this.pos.y + 1.85 >= wallBot) && (this.pos.y <= wallTop);
             if (!carOverlapsWallY) continue;
 
-            const wasInsideRoadway = (Math.abs(prevZ - b.z) < b.halfW);
-            const enteredMouth = (prevX < b.startX || prevX > b.endX) && (Math.abs(this.pos.z - b.z) < b.halfW - 0.2);
+            const prevInsideX = (prevX >= b.startX && prevX <= b.endX);
+            const prevInsideZ = (Math.abs(prevZ - b.z) < b.halfW - 0.15);
+            const enteringOpenMouth = !prevInsideX && (Math.abs(prevZ - b.z) < b.halfW - 0.35) && (Math.abs(this.pos.z - b.z) < b.halfW - 0.35);
 
-            if (wasInsideRoadway || enteredMouth) {
+            if ((prevInsideX && prevInsideZ) || enteringOpenMouth) {
               // Car is ON the bridge roadway -> clamp strictly inside the left/right parapet walls
               activeBr = b;
-              if (this.pos.x >= b.startX && this.pos.x <= b.endX) {
-                const maxLat = b.halfW - padLat;
-                if (this.pos.z < b.z - maxLat) { this.pos.z = b.z - maxLat; wallNZ = 1; hitWall = true; }
-                else if (this.pos.z > b.z + maxLat) { this.pos.z = b.z + maxLat; wallNZ = -1; hitWall = true; }
-              }
+              const maxLat = Math.max(2.0, b.halfW - projZ);
+              if (this.pos.z < b.z - maxLat) { this.pos.z = b.z - maxLat; wallNZ = 1; hitWall = true; }
+              else if (this.pos.z > b.z + maxLat) { this.pos.z = b.z + maxLat; wallNZ = -1; hitWall = true; }
             } else {
               // Car is OUTSIDE the bridge -> solid exterior barrier along both parapet faces (halfW + 0.75m thickness)
-              const outerWallDist = b.halfW + 0.75 + padLat;
-              if (prevZ <= b.z - b.halfW) {
+              const outerWallDist = b.halfW + 0.75 + projZ;
+              const hittingEndCap = !prevInsideX && Math.abs(this.pos.z - b.z) >= b.halfW - 0.35 && Math.abs(this.pos.z - b.z) < outerWallDist;
+              if (hittingEndCap) {
+                if (prevX < b.startX) { this.pos.x = b.startX - projX; wallNX = -1; hitWall = true; }
+                else if (prevX > b.endX) { this.pos.x = b.endX + projX; wallNX = 1; hitWall = true; }
+              } else if (prevZ <= b.z) {
                 if (this.pos.z > b.z - outerWallDist) {
                   this.pos.z = b.z - outerWallDist;
                   wallNZ = -1;
@@ -9975,6 +9988,10 @@
 
           // Exact 2D OBB-vs-AABB collision against Manhattan skyscrapers, bridge towers, landmarks & park reservoir
           resolveOpenWorldCollisions(this, mode);
+
+          // Save post-collision valid coordinates for next frame's wall-side detection
+          this.prevPosX = this.pos.x;
+          this.prevPosZ = this.pos.z;
 
           const owAfter = getOpenWorldSurfaceInfo(this.pos.x, this.pos.z, this.pos.y);
           const inWaterZone = !owAfter.onBridge && !onManhattanSlab && !onBrooklynSlab;

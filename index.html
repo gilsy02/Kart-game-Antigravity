@@ -6707,8 +6707,13 @@
         const rightStart = totalRightWheels;
         totalLeftWheels += 2;
         totalRightWheels += 2;
+        // NYC Driver Personalities: ~86% law-abiding, ~8% speeders, ~6% reckless red-light runners
+        const isSpeeder = (idx % 13 === 4) && d.kind !== 'bus';
+        const isReckless = (idx % 17 === 7) && d.kind !== 'bus';
         openWorldTraffic.push({
-          idx, kind: d.kind, arch: d.arch, slot, loop: d.loop, seg: d.seg, t: d.t, dir: d.dir, speed: d.speed,
+          idx, kind: d.kind, arch: d.arch, slot, loop: d.loop, seg: d.seg, t: d.t, dir: d.dir,
+          speed: isSpeeder ? d.speed * 1.62 : d.speed,
+          isSpeeder, isReckless,
           isShuttle: d.loop.length === 2,
           x: 0, y: 0, z: 0, dirX: 0, dirZ: 1, heading: 0, pitch: 0,
           halfW: spec.halfW,
@@ -6717,7 +6722,9 @@
           wheelX: spec.wX, frontZ: spec.fZ, rearZ: spec.rZ, wheelRadius: spec.wR,
           wheelSpin: 0,
           leftWheelStart: leftStart, rightWheelStart: rightStart,
-          hitPauseTimer: 0
+          hitPauseTimer: 0,
+          crashTimer: 0,
+          crashYawOffset: 0
         });
       });
 
@@ -6985,24 +6992,60 @@
         const segLen = Math.hypot(bx - ax, bz - az) || 1;
         let moveSpeed = 0;
 
+        const nowSec = performance.now() * 0.001;
         if (dt > 0) {
-          if (car.hitPauseTimer > 0) {
+          if (car.crashTimer > 0) {
+            car.crashTimer = Math.max(0, car.crashTimer - dt);
+            if (car.crashTimer <= 0) car.crashYawOffset = 0;
+          } else if (car.hitPauseTimer > 0) {
             car.hitPauseTimer = Math.max(0, car.hitPauseTimer - dt);
           } else {
-            // Traffic-to-traffic following spacing so NPC vehicles never clip through each other
+            // Traffic-to-traffic safe following spacing + realistic NPC-vs-NPC intersection crash events!
             let speedFactor = 1.0;
             for (let j = 0; j < openWorldTraffic.length; j++) {
               if (i === j) continue;
               const other = openWorldTraffic[j];
-              const dAhead = (other.x - car.x) * car.dirX + (other.z - car.z) * car.dirZ;
-              if (dAhead > 0 && dAhead < 14.5) {
-                const dLat = Math.abs((other.x - car.x) * (-car.dirZ) + (other.z - car.z) * car.dirX);
-                if (dLat < 2.6) {
-                  speedFactor = Math.min(speedFactor, Math.max(0, (dAhead - 6.5) / 8.0));
+              const ox = other.x - car.x;
+              const oz = other.z - car.z;
+              const distSq = ox * ox + oz * oz;
+              if (distSq > 260) continue;
+              const dotDir = car.dirX * other.dirX + car.dirZ * other.dirZ;
+              // Same-direction following distance
+              if (dotDir > 0.5) {
+                const dAhead = ox * car.dirX + oz * car.dirZ;
+                if (dAhead > 0 && dAhead < 15.0) {
+                  const dLat = Math.abs(ox * (-car.dirZ) + oz * car.dirX);
+                  if (dLat < 2.6) {
+                    speedFactor = Math.min(speedFactor, Math.max(0, (dAhead - 6.8) / 8.2));
+                  }
                 }
+              } else if (Math.abs(dotDir) < 0.35 && distSq < 15.5 && other.crashTimer <= 0 && (car.isReckless || car.isSpeeder || other.isReckless)) {
+                // Crossing-path T-bone / fender-bender caused by red-light runner or speeder!
+                car.crashTimer = 6.2;
+                other.crashTimer = 6.2;
+                car.crashYawOffset = (i % 2 === 0 ? 1 : -1) * 0.32;
+                other.crashYawOffset = (j % 2 === 0 ? -1 : 1) * 0.28;
+                emitCollisionSparks(new THREE.Vector3(car.x, car.y + 0.8, car.z), 12);
+                if (playerKart && Math.hypot(car.x - playerKart.pos.x, car.z - playerKart.pos.z) < 135) {
+                  if (!window._owLastCrashToast || (nowSec - window._owLastCrashToast) > 14) {
+                    window._owLastCrashToast = nowSec;
+                    showOpenWorldToast(currentLang === 'kr' ? '💥 인근 교차로 추돌 사고 발생!' : '💥 Intersection Fender-Bender Nearby!', '#f97316');
+                  }
+                }
+                speedFactor = 0;
+                break;
               }
             }
-            if (shouldNpcStopForRedLight(car, MANHATTAN_SPEC, performance.now() * 0.001)) {
+            // Law-abiding NPCs also yield smoothly if the player stops right in front of them
+            if (!car.isReckless && playerKart && Math.abs(playerKart.pos.y - car.y) < 2.2) {
+              const pdAhead = (playerKart.pos.x - car.x) * car.dirX + (playerKart.pos.z - car.z) * car.dirZ;
+              if (pdAhead > 2.0 && pdAhead < 13.5) {
+                const pdLat = Math.abs((playerKart.pos.x - car.x) * (-car.dirZ) + (playerKart.pos.z - car.z) * car.dirX);
+                if (pdLat < 2.6) speedFactor = Math.min(speedFactor, Math.max(0, (pdAhead - 6.2) / 7.3));
+              }
+            }
+            // Obey red lights (except ~6% reckless red-light runners!)
+            if (!car.isReckless && shouldNpcStopForRedLight(car, MANHATTAN_SPEC, nowSec)) {
               speedFactor = 0;
             }
             moveSpeed = car.speed * speedFactor;
@@ -7034,7 +7077,7 @@
         car.y = surf.surfaceY;
         car.dirX = dx;
         car.dirZ = dz;
-        car.heading = Math.atan2(dx, dz);
+        car.heading = Math.atan2(dx, dz) + (car.crashYawOffset || 0);
         car.pitch = surf.onBridge ? -Math.atan(surf.slopeX * dx) : 0;
 
         // True 2D SAT OBB-vs-OBB Player-vs-Traffic Collision Physics with vehicle mass weighting!

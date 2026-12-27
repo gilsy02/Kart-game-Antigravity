@@ -177,6 +177,7 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
       const zMax = onBrooklyn ? 1240 : 1480;
       const zOff = (pRand() > 0.5 ? 1 : -1) * (28 + pRand() * 185);
       ped.axis = 'z';
+      ped.sideSign = side;
       ped.baseCoord = baseCoord;
       ped.x = baseCoord;
       ped.z = Math.max(zMin, Math.min(zMax, pz + zOff));
@@ -199,6 +200,7 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
       const xMax = onBrooklyn ? 1740 : 800;
       const xOff = (pRand() > 0.5 ? 1 : -1) * (28 + pRand() * 185);
       ped.axis = 'x';
+      ped.sideSign = side;
       ped.baseCoord = baseCoord;
       ped.x = Math.max(xMin, Math.min(xMax, px + xOff));
       ped.z = baseCoord;
@@ -216,7 +218,11 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
       minBound: -1500, maxBound: 1480,
       dir: 1, speed: 1.35 + pRand() * 1.25,
       phase: pRand() * Math.PI * 2,
-      dodgeOffset: 0
+      dodgeOffset: 0,
+      sideSign: (i % 2 === 0) ? 1 : -1,
+      isJaywalker: pRand() < 0.14,
+      shopTimer: 0,
+      shopCooldown: 4 + pRand() * 14
     };
     recyclePedNearPlayer(ped, 0, -60);
     pedList.push(ped);
@@ -274,8 +280,7 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
   });
   pedParts.forEach((m) => { if (m.instanceColor) m.instanceColor.needsUpdate = true; });
 
-  // Hybrid AAA LOD: Nearest 24 pedestrians within 95m automatically upgrade to real animated 3D human GLB (Soldier.glb)
-  const REAL_PED_POOL_SIZE = 24;
+  // Hybrid AAA LOD: Nearest 28 pedestrians within 95m upgrade to real animated 3D humans (Soldier.glb + Michelle.glb)
   const realPedPool = [];
   let realPedReady = false;
   if (gltfLoader) {
@@ -284,33 +289,184 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
         const skelMod = await import('three/addons/utils/SkeletonUtils.js');
         const cloneSkinned = skelMod && skelMod.clone;
         if (!cloneSkinned) return;
-        gltfLoader.load('models/real/Soldier.glb', (gltf) => {
-          const walkClip = (gltf.animations || []).find((a) => /walk/i.test(a.name)) || (gltf.animations || [])[0];
-          for (let k = 0; k < REAL_PED_POOL_SIZE; k++) {
-            const model = cloneSkinned(gltf.scene);
-            model.scale.setScalar(1.0);
-            model.visible = false;
-            model.traverse((c) => {
-              if (c.isMesh) {
-                c.castShadow = true;
-                c.receiveShadow = true;
-                c.frustumCulled = false;
+        const addPoolFromGlb = (url, count, yawFix, scaleVal) => {
+          gltfLoader.load(url, (gltf) => {
+            const anims = gltf.animations || [];
+            const walkClip = anims.find((a) => /walk/i.test(a.name)) || anims[0];
+            for (let k = 0; k < count; k++) {
+              const model = cloneSkinned(gltf.scene);
+              model.scale.setScalar(scaleVal);
+              model.visible = false;
+              model.traverse((c) => {
+                if (c.isMesh) {
+                  c.castShadow = true;
+                  c.receiveShadow = true;
+                  c.frustumCulled = false;
+                }
+              });
+              const mixer = new THREE.AnimationMixer(model);
+              if (walkClip) {
+                const act = mixer.clipAction(walkClip);
+                act.time = (k * 0.31) % Math.max(0.5, walkClip.duration || 1.0);
+                act.play();
               }
-            });
-            const mixer = new THREE.AnimationMixer(model);
-            if (walkClip) {
-              const act = mixer.clipAction(walkClip);
-              act.time = (k * 0.27) % Math.max(0.5, walkClip.duration || 1.0);
-              act.play();
+              group.add(model);
+              realPedPool.push({ model, mixer, yawFix });
             }
-            group.add(model);
-            realPedPool.push({ model, mixer });
-          }
-          realPedReady = true;
-        }, undefined, () => {});
+            realPedReady = realPedPool.length > 0;
+          }, undefined, () => {});
+        };
+        addPoolFromGlb('models/real/Soldier.glb', 16, Math.PI, 1.0);
+        addPoolFromGlb('models/real/Michelle.glb', 12, 0, 1.0);
       } catch (_) {}
     })();
   }
+
+  // ============================================================
+  // 1B) Living NYC Streetscape (7 InstancedMeshes, frustumCulled=false):
+  //     Storefront Awnings, Outdoor Sidewalk Cafes, MTA Subway Entrances, Bus Shelters, Food Carts
+  // ============================================================
+  const nycAvs = [-540, -270, 0, 270, 540];
+  const nycSts = [-520, -260, -60, 220, 560, 880];
+  const awningData = [];
+  const cafeData = [];
+  const subwayData = [];
+  const shelterData = [];
+  const cartData = [];
+
+  for (let ai = 0; ai < nycAvs.length; ai++) {
+    const ax = nycAvs[ai];
+    for (let si = 0; si < nycSts.length - 1; si++) {
+      const zMid = (nycSts[si] + nycSts[si + 1]) * 0.5;
+      const zSpan = nycSts[si + 1] - nycSts[si];
+      if (zSpan < 140) continue;
+      // Storefront awnings along both sides of mid-block avenues
+      for (let side = -1; side <= 1; side += 2) {
+        awningData.push({ x: ax + side * 20.0, z: zMid - 34, side, ci: (ai + si * 2 + (side > 0 ? 1 : 0)) % 5 });
+        awningData.push({ x: ax + side * 20.0, z: zMid + 34, side, ci: (ai * 2 + si + (side > 0 ? 2 : 0)) % 5 });
+        // Outdoor sidewalk cafe tables & umbrellas
+        if ((ai + si) % 2 === 0) {
+          cafeData.push({ x: ax + side * 16.4, z: zMid - 28, ci: (ai + si) % 5 });
+          cafeData.push({ x: ax + side * 16.4, z: zMid + 28, ci: (ai + si + 2) % 5 });
+        }
+      }
+      // Mid-block NYC bus stop shelter (alternating sides)
+      const busSide = (ai + si) % 2 === 0 ? 1 : -1;
+      shelterData.push({ x: ax + busSide * 13.0, z: zMid, side: busSide });
+    }
+    // Intersection corners: Iconic NYC MTA Subway Entrances & Street Food / Hot Dog Carts
+    for (let si = 0; si < nycSts.length; si++) {
+      const sz = nycSts[si];
+      if ((ai + si) % 2 === 0) {
+        subwayData.push({ x: ax + 16.2, z: sz + 18.8 });
+      }
+      if ((ai + si) % 3 === 1) {
+        cartData.push({ x: ax - 14.8, z: sz - 22.0, ci: (ai + si) % 4 });
+      }
+    }
+  }
+
+  const awningColors = [0xb91c1c, 0x15803d, 0x1d4ed8, 0xd97706, 0x7e22ce];
+  const awningGeo = markDisposable(new THREE.BoxGeometry(3.4, 0.24, 14.0));
+  const awningMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0.06 }));
+  const awningInst = new THREE.InstancedMesh(awningGeo, awningMat, awningData.length);
+  awningInst.frustumCulled = false;
+  awningData.forEach((a, idx) => {
+    dummy.position.set(a.x, 3.65, a.z);
+    dummy.rotation.set(0, 0, a.side * 0.24);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    awningInst.setMatrixAt(idx, dummy.matrix);
+    cTmp.setHex(awningColors[a.ci]);
+    awningInst.setColorAt(idx, cTmp);
+  });
+  awningInst.instanceMatrix.needsUpdate = true;
+  if (awningInst.instanceColor) awningInst.instanceColor.needsUpdate = true;
+  group.add(awningInst);
+
+  const tableGeo = markDisposable(new THREE.CylinderGeometry(0.65, 0.55, 0.82, 8));
+  const tableMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.55, metalness: 0.25 }));
+  const tableInst = new THREE.InstancedMesh(tableGeo, tableMat, cafeData.length);
+  tableInst.frustumCulled = false;
+  const umbGeo = markDisposable(new THREE.ConeGeometry(1.55, 0.58, 8));
+  const umbMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0.05 }));
+  const umbInst = new THREE.InstancedMesh(umbGeo, umbMat, cafeData.length);
+  umbInst.frustumCulled = false;
+  cafeData.forEach((c, idx) => {
+    dummy.position.set(c.x, 0.42, c.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    tableInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(c.x, 2.45, c.z);
+    dummy.updateMatrix();
+    umbInst.setMatrixAt(idx, dummy.matrix);
+    cTmp.setHex(awningColors[c.ci]);
+    umbInst.setColorAt(idx, cTmp);
+  });
+  tableInst.instanceMatrix.needsUpdate = true;
+  umbInst.instanceMatrix.needsUpdate = true;
+  if (umbInst.instanceColor) umbInst.instanceColor.needsUpdate = true;
+  group.add(tableInst);
+  group.add(umbInst);
+
+  // Classic NYC MTA Subway Entrances (Forest-Green Railings + Glowing Green Entrance Globes)
+  const subRailGeo = markDisposable(new THREE.BoxGeometry(2.6, 1.25, 5.2));
+  const subRailMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.45, metalness: 0.55 }));
+  const subRailInst = new THREE.InstancedMesh(subRailGeo, subRailMat, subwayData.length);
+  subRailInst.frustumCulled = false;
+  const subGlobeGeo = markDisposable(new THREE.SphereGeometry(0.32, 10, 8));
+  const subGlobeMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 1.4, roughness: 0.25 }));
+  const subGlobeInst = new THREE.InstancedMesh(subGlobeGeo, subGlobeMat, subwayData.length);
+  subGlobeInst.frustumCulled = false;
+  subwayData.forEach((s, idx) => {
+    dummy.position.set(s.x, 0.64, s.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    subRailInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(s.x, 2.75, s.z - 2.2);
+    dummy.updateMatrix();
+    subGlobeInst.setMatrixAt(idx, dummy.matrix);
+  });
+  subRailInst.instanceMatrix.needsUpdate = true;
+  subGlobeInst.instanceMatrix.needsUpdate = true;
+  group.add(subRailInst);
+  group.add(subGlobeInst);
+
+  // NYC Bus Stop Shelters (dark steel & glass)
+  const shGeo = markDisposable(new THREE.BoxGeometry(1.7, 2.55, 5.4));
+  const shMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.32, metalness: 0.72, transparent: true, opacity: 0.78 }));
+  const shInst = new THREE.InstancedMesh(shGeo, shMat, shelterData.length);
+  shInst.frustumCulled = false;
+  shelterData.forEach((sh, idx) => {
+    dummy.position.set(sh.x, 1.30, sh.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    shInst.setMatrixAt(idx, dummy.matrix);
+  });
+  shInst.instanceMatrix.needsUpdate = true;
+  group.add(shInst);
+
+  // NYC Street Food / Hot Dog & Halal Carts
+  const cartGeo = markDisposable(new THREE.BoxGeometry(1.5, 1.85, 2.7));
+  const cartMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.65 }));
+  const cartInst = new THREE.InstancedMesh(cartGeo, cartMat, cartData.length);
+  cartInst.frustumCulled = false;
+  const cartColors = [0xe2e8f0, 0xfef08a, 0xfecaca, 0xbfdbfe];
+  cartData.forEach((ct, idx) => {
+    dummy.position.set(ct.x, 0.95, ct.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    cartInst.setMatrixAt(idx, dummy.matrix);
+    cTmp.setHex(cartColors[ct.ci]);
+    cartInst.setColorAt(idx, cTmp);
+  });
+  cartInst.instanceMatrix.needsUpdate = true;
+  if (cartInst.instanceColor) cartInst.instanceColor.needsUpdate = true;
+  group.add(cartInst);
 
   // ============================================================
   // 2) Destructible NYC Street Props: 24 Traffic Cones + 20 Trash Bins (2 InstancedMeshes)
@@ -445,8 +601,9 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
     const py = playerKart.pos.y;
     const pz = playerKart.pos.z;
 
-    // 1) Update 600 Walking Human Pedestrians (Nearest 24 use Real Animated 3D Human GLB when available!)
+    // 1) Update 600 Living NYC Pedestrians (crosswalk waiting, jaywalking, storefront browsing, real 3D GLB LOD)
     dummy.rotation.order = 'YXZ';
+    const sig = getTrafficSignalState(timeSec);
     const streamRadiusSq = 250 * 250;
     const realRadiusSq = 95 * 95;
     let realUsed = 0;
@@ -457,25 +614,77 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
         recyclePedNearPlayer(ped, px, pz);
         dpx = ped.x - px; dpz = ped.z - pz;
       }
+
+      // Check crosswalk traffic signal compliance vs. occasional NYC jaywalking (~14%)
+      const onBk = ped.x > 1120;
+      let waitAtCurb = false;
+      let jaywalking = false;
+      let nearIntersection = false;
+      if (ped.axis === 'z') {
+        const sts = onBk ? dumboStreets : pedStreets;
+        for (let k = 0; k < sts.length; k++) {
+          const dCross = (sts[k] - ped.z) * ped.dir;
+          if (Math.abs(dCross) < 22) nearIntersection = true;
+          if (dCross > 11.8 && dCross < 16.5 && !sig.nsGreen) {
+            if (ped.isJaywalker) jaywalking = true;
+            else waitAtCurb = true;
+            break;
+          }
+        }
+      } else {
+        const avs = onBk ? dumboAvenues : pedAvenues;
+        for (let k = 0; k < avs.length; k++) {
+          const dCross = (avs[k] - ped.x) * ped.dir;
+          if (Math.abs(dCross) < 22) nearIntersection = true;
+          if (dCross > 11.8 && dCross < 16.5 && !sig.ewGreen) {
+            if (ped.isJaywalker) jaywalking = true;
+            else waitAtCurb = true;
+            break;
+          }
+        }
+      }
+
+      // Periodic mid-block storefront / outdoor café browsing
+      let browsingShop = false;
+      if (!waitAtCurb && !jaywalking) {
+        if (ped.shopTimer > 0) {
+          ped.shopTimer -= dt;
+          browsingShop = true;
+        } else {
+          ped.shopCooldown -= dt;
+          if (ped.shopCooldown <= 0 && !nearIntersection) {
+            ped.shopTimer = 3.2 + (i % 7) * 0.45;
+            ped.shopCooldown = 14 + (i % 11) * 1.4;
+            browsingShop = true;
+          }
+        }
+      }
+
+      const isStopped = waitAtCurb || browsingShop;
+      const stepSpd = jaywalking ? ped.speed * 1.72 : ped.speed;
       let yaw = 0;
       if (ped.axis === 'z') {
-        ped.z += ped.dir * ped.speed * dt;
-        if (ped.z > ped.maxBound) { ped.z = ped.maxBound; ped.dir = -1; }
-        else if (ped.z < ped.minBound) { ped.z = ped.minBound; ped.dir = 1; }
+        if (!isStopped) {
+          ped.z += ped.dir * stepSpd * dt;
+          if (ped.z > ped.maxBound) { ped.z = ped.maxBound; ped.dir = -1; }
+          else if (ped.z < ped.minBound) { ped.z = ped.minBound; ped.dir = 1; }
+        }
         const dx = ped.x - px, dz = ped.z - pz;
         const targetDodge = (dx * dx + dz * dz < 110) ? (Math.sign(dx || 1) * 2.8) : 0;
         ped.dodgeOffset += (targetDodge - ped.dodgeOffset) * Math.min(1, dt * 6);
         ped.x = ped.baseCoord + ped.dodgeOffset;
-        yaw = ped.dir > 0 ? 0 : Math.PI;
+        yaw = browsingShop ? (ped.sideSign > 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (ped.dir > 0 ? 0 : Math.PI);
       } else {
-        ped.x += ped.dir * ped.speed * dt;
-        if (ped.x > ped.maxBound) { ped.x = ped.maxBound; ped.dir = -1; }
-        else if (ped.x < ped.minBound) { ped.x = ped.minBound; ped.dir = 1; }
+        if (!isStopped) {
+          ped.x += ped.dir * stepSpd * dt;
+          if (ped.x > ped.maxBound) { ped.x = ped.maxBound; ped.dir = -1; }
+          else if (ped.x < ped.minBound) { ped.x = ped.minBound; ped.dir = 1; }
+        }
         const dx = ped.x - px, dz = ped.z - pz;
         const targetDodge = (dx * dx + dz * dz < 110) ? (Math.sign(dz || 1) * 2.8) : 0;
         ped.dodgeOffset += (targetDodge - ped.dodgeOffset) * Math.min(1, dt * 6);
         ped.z = ped.baseCoord + ped.dodgeOffset;
-        yaw = ped.dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+        yaw = browsingShop ? (ped.sideSign > 0 ? 0 : Math.PI) : (ped.dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
       }
 
       const distSqNow = (ped.x - px) * (ped.x - px) + (ped.z - pz) * (ped.z - pz);
@@ -483,8 +692,10 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
         const slot = realPedPool[realUsed++];
         slot.model.visible = true;
         slot.model.position.set(ped.x, 0.02, ped.z);
-        slot.model.rotation.set(0, yaw + Math.PI, 0);
-        slot.mixer.update(dt * (ped.speed / 1.55));
+        slot.model.rotation.set(0, yaw + slot.yawFix, 0);
+        if (!isStopped) {
+          slot.mixer.update(dt * (stepSpd / 1.55));
+        }
         dummy.scale.set(0, 0, 0);
         dummy.position.set(ped.x, -50, ped.z);
         dummy.updateMatrix();
@@ -498,7 +709,7 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
         continue;
       }
 
-      const stride = Math.sin(timeSec * (4.6 + ped.speed * 1.4) + ped.phase);
+      const stride = isStopped ? 0 : Math.sin(timeSec * (4.6 + stepSpd * 1.4) + ped.phase);
       const bob = Math.abs(stride) * 0.055;
       const legSwing = stride * 0.48;
       const armSwing = -stride * 0.38;

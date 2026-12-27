@@ -698,22 +698,25 @@
       top: 0; left: 0; width: 100%; height: 100%;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: safe center;
       align-items: center;
       background: rgba(5, 10, 20, 0.82);
       backdrop-filter: blur(12px);
       z-index: 20;
     }
+    .screen > * {
+      flex-shrink: 0;
+    }
     .title {
-      font-size: 48px;
+      font-size: 42px;
       color: #ff3333;
       text-shadow: 3px 3px 0 #ffcc00, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       letter-spacing: 2px;
     }
     .subtitle {
-      font-size: 18px;
-      margin-bottom: 22px;
+      font-size: 16px;
+      margin-bottom: 14px;
       color: #ccc;
       text-shadow: 2px 2px 4px #000;
     }
@@ -930,11 +933,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      width: 92%;
-      max-width: 780px;
-      margin-bottom: 12px;
-      padding: 10px 14px;
+      gap: 5px;
+      width: 94%;
+      max-width: 880px;
+      margin-bottom: 10px;
+      padding: 9px 14px;
       border-radius: 14px;
       background: rgba(12, 20, 40, 0.78);
       border: 1.5px solid rgba(255, 215, 0, 0.38);
@@ -1430,6 +1433,81 @@
         width: 92vw;
         padding: 16px;
         gap: 10px;
+      }
+    }
+
+    /* Laptop / Standard HD Height (prevent start screen clipping on 720p-860p viewports) */
+    @media (max-height: 860px) {
+      .screen {
+        justify-content: safe center;
+        padding-top: max(10px, env(safe-area-inset-top));
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      .start-lang-row {
+        margin-bottom: 4px;
+      }
+      .title {
+        font-size: 34px;
+        margin-bottom: 2px;
+      }
+      .subtitle {
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+      .game-mode-row {
+        margin-bottom: 8px;
+      }
+      .game-mode-btn {
+        padding: 7px 16px;
+        font-size: 13px;
+      }
+      .theme-select-section {
+        margin-bottom: 10px;
+      }
+      .theme-select-title {
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+      .theme-card {
+        padding: 10px 12px;
+      }
+      .theme-icon {
+        font-size: 30px;
+        margin-bottom: 4px;
+      }
+      .theme-name {
+        font-size: 16px;
+        margin-bottom: 2px;
+      }
+      .theme-desc {
+        font-size: 11px;
+        line-height: 1.3;
+      }
+      #openworld-select-section {
+        padding: 10px 14px;
+        gap: 7px;
+        margin-bottom: 10px;
+      }
+      .vehicle-select-section {
+        padding: 8px 12px;
+        margin-bottom: 8px;
+      }
+      .drive-mode-section {
+        gap: 4px;
+        margin-bottom: 10px;
+      }
+      .drive-mode-btn {
+        padding: 6px 15px;
+        font-size: 12.5px;
+      }
+      .btn {
+        padding: 10px 36px;
+        font-size: 19px;
+      }
+      .controls-hint {
+        margin-top: 8px;
+        font-size: 11.5px;
+        line-height: 1.45;
       }
     }
 
@@ -5056,6 +5134,42 @@
         { id: 'brooklyn', startX: 822, endX: 1428, z: 880, halfW: 12.0, maxH: 14.5 }
       ]
     };
+
+    const PLAYER_VEHICLE_ORDER = ['sedan-sports', 'race', 'suv-luxury', 'police', 'taxi', 'kart-oobi'];
+    const PLAYER_VEHICLES = {
+      'sedan-sports': {
+        isRealCar: true, targetLen: 4.30, fallbackColor: 0xdc2626, minimapColor: '#38bdf8',
+        exhaustZ: -2.08, exhaustY: 0.34, tailZ: -2.10, tailY: 0.62,
+        halfW: 1.06, halfL: 2.15, topKmh: 172, boostKmh: 262, accelMult: 1.12, gripMult: 1.08, driftMult: 1.10, mass: 1.05, enginePitch: 1.10, hasSiren: false
+      },
+      race: {
+        isRealCar: true, targetLen: 4.35, fallbackColor: 0xef4444, minimapColor: '#fb7185',
+        exhaustZ: -2.10, exhaustY: 0.30, tailZ: -2.12, tailY: 0.56,
+        halfW: 1.08, halfL: 2.18, topKmh: 185, boostKmh: 275, accelMult: 1.22, gripMult: 1.18, driftMult: 0.95, mass: 0.85, enginePitch: 1.28, hasSiren: false
+      },
+      'suv-luxury': {
+        isRealCar: true, targetLen: 4.45, fallbackColor: 0x1e293b, minimapColor: '#38bdf8',
+        exhaustZ: -2.15, exhaustY: 0.38, tailZ: -2.18, tailY: 0.74,
+        halfW: 1.18, halfL: 2.24, topKmh: 158, boostKmh: 245, accelMult: 0.94, gripMult: 1.14, driftMult: 0.90, mass: 1.45, enginePitch: 0.82, hasSiren: false
+      },
+      police: {
+        isRealCar: true, targetLen: 4.45, fallbackColor: 0x1d4ed8, minimapColor: '#60a5fa',
+        exhaustZ: -2.14, exhaustY: 0.36, tailZ: -2.16, tailY: 0.66,
+        halfW: 1.10, halfL: 2.22, topKmh: 168, boostKmh: 258, accelMult: 1.10, gripMult: 1.06, driftMult: 1.06, mass: 1.25, enginePitch: 0.98, hasSiren: true
+      },
+      taxi: {
+        isRealCar: true, targetLen: 4.38, fallbackColor: 0xfacc15, minimapColor: '#facc15',
+        exhaustZ: -2.10, exhaustY: 0.36, tailZ: -2.12, tailY: 0.64,
+        halfW: 1.08, halfL: 2.19, topKmh: 154, boostKmh: 242, accelMult: 1.00, gripMult: 1.02, driftMult: 1.14, mass: 1.10, enginePitch: 0.94, hasSiren: false
+      },
+      'kart-oobi': {
+        isRealCar: false, targetLen: 4.00, fallbackColor: 0x00c8ff, minimapColor: '#00e5ff',
+        exhaustZ: -1.85, exhaustY: 0.45, tailZ: -1.84, tailY: 0.56,
+        halfW: 1.00, halfL: 1.98, topKmh: 150, boostKmh: 250, accelMult: 1.00, gripMult: 1.00, driftMult: 1.00, mass: 1.00, enginePitch: 1.00, hasSiren: false
+      }
+    };
+    let currentPlayerVehicle = 'kart-oobi';
+    let userPickedVehicle = false;
 
     const OPEN_WORLD_SPAWNS = {
       timessq: { x: -102, z: -28, heading: Math.PI, labelKey: 'timessq' },
@@ -9721,41 +9835,6 @@
       'kart-oopi': { name: 'Oopi (Cyber Violet)', bodyColor: 0xd500f9, emissive: 0x2b003b, minimapColor: '#d500f9' }
     };
 
-    const PLAYER_VEHICLE_ORDER = ['sedan-sports', 'race', 'suv-luxury', 'police', 'taxi', 'kart-oobi'];
-    const PLAYER_VEHICLES = {
-      'sedan-sports': {
-        isRealCar: true, targetLen: 4.30, fallbackColor: 0xdc2626, minimapColor: '#38bdf8',
-        exhaustZ: -2.08, exhaustY: 0.34, tailZ: -2.10, tailY: 0.62,
-        halfW: 1.06, halfL: 2.15, topKmh: 172, boostKmh: 262, accelMult: 1.12, gripMult: 1.08, driftMult: 1.10, mass: 1.05, enginePitch: 1.10, hasSiren: false
-      },
-      race: {
-        isRealCar: true, targetLen: 4.35, fallbackColor: 0xef4444, minimapColor: '#fb7185',
-        exhaustZ: -2.10, exhaustY: 0.30, tailZ: -2.12, tailY: 0.56,
-        halfW: 1.08, halfL: 2.18, topKmh: 185, boostKmh: 275, accelMult: 1.22, gripMult: 1.18, driftMult: 0.95, mass: 0.85, enginePitch: 1.28, hasSiren: false
-      },
-      'suv-luxury': {
-        isRealCar: true, targetLen: 4.45, fallbackColor: 0x1e293b, minimapColor: '#38bdf8',
-        exhaustZ: -2.15, exhaustY: 0.38, tailZ: -2.18, tailY: 0.74,
-        halfW: 1.18, halfL: 2.24, topKmh: 158, boostKmh: 245, accelMult: 0.94, gripMult: 1.14, driftMult: 0.90, mass: 1.45, enginePitch: 0.82, hasSiren: false
-      },
-      police: {
-        isRealCar: true, targetLen: 4.45, fallbackColor: 0x1d4ed8, minimapColor: '#60a5fa',
-        exhaustZ: -2.14, exhaustY: 0.36, tailZ: -2.16, tailY: 0.66,
-        halfW: 1.10, halfL: 2.22, topKmh: 168, boostKmh: 258, accelMult: 1.10, gripMult: 1.06, driftMult: 1.06, mass: 1.25, enginePitch: 0.98, hasSiren: true
-      },
-      taxi: {
-        isRealCar: true, targetLen: 4.38, fallbackColor: 0xfacc15, minimapColor: '#facc15',
-        exhaustZ: -2.10, exhaustY: 0.36, tailZ: -2.12, tailY: 0.64,
-        halfW: 1.08, halfL: 2.19, topKmh: 154, boostKmh: 242, accelMult: 1.00, gripMult: 1.02, driftMult: 1.14, mass: 1.10, enginePitch: 0.94, hasSiren: false
-      },
-      'kart-oobi': {
-        isRealCar: false, targetLen: 4.00, fallbackColor: 0x00c8ff, minimapColor: '#00e5ff',
-        exhaustZ: -1.85, exhaustY: 0.45, tailZ: -1.84, tailY: 0.56,
-        halfW: 1.00, halfL: 1.98, topKmh: 150, boostKmh: 250, accelMult: 1.00, gripMult: 1.00, driftMult: 1.00, mass: 1.00, enginePitch: 1.00, hasSiren: false
-      }
-    };
-    let currentPlayerVehicle = 'kart-oobi';
-    let userPickedVehicle = false;
 
     function setupModelContainer(model, modelKey, callback, countTowardBoot = true) {
       const wheels = { frontLeft: null, frontRight: null, backLeft: null, backRight: null };

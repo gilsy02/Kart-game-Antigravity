@@ -1949,6 +1949,7 @@
     } from './src/physics/bridgeMath.js';
     import { getKartObbExtents, satObbVsObb2D } from './src/physics/collision2d.js';
     import { EngineAudio } from './src/audio/engineAudio.js';
+    import { createFacadeMetalnessTextures, getPostFxPreset, configureShadowFrustum, createManhattanSteamSystem } from './src/render/phase3Graphics.js';
 
     // --- YouTube Background Music Player (KartRider Awards Ceremony BGM: 2477y1EBpqU) ---
     let ytPlayer = null;
@@ -2149,18 +2150,24 @@
           uniforms: {
             tScene: { value: null },
             tBloom: { value: null },
-            uBloomStrength: { value: 0.26 }
+            uBloomStrength: { value: 0.26 },
+            uVignetteStrength: { value: 0.14 }
           },
           vertexShader: vert,
           fragmentShader: `
             uniform sampler2D tScene;
             uniform sampler2D tBloom;
             uniform float uBloomStrength;
+            uniform float uVignetteStrength;
             varying vec2 vUv;
             void main() {
               vec3 sceneCol = texture2D(tScene, vUv).rgb;
               vec3 bloomCol = texture2D(tBloom, vUv).rgb;
-              gl_FragColor = vec4(sceneCol + bloomCol * uBloomStrength, 1.0);
+              vec3 col = sceneCol + bloomCol * uBloomStrength;
+              vec2 centered = vUv - 0.5;
+              float vig = 1.0 - dot(centered, centered) * uVignetteStrength;
+              col *= clamp(vig, 0.65, 1.0);
+              gl_FragColor = vec4(col, 1.0);
               #include <tonemapping_fragment>
               #include <colorspace_fragment>
             }
@@ -5027,6 +5034,9 @@
       }, 1.25, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2)
     ];
 
+    // Selective window-only metalness maps aligned to all 4 architectural facade grids (Phase 3 PBR)
+    const gtaFacadeMetalnessTextures = createFacadeMetalnessTextures(THREE, makeCanvasTex);
+
     const vehicleContactShadowTex = makeCanvasTex(128, 128, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
       const rg = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.12, w * 0.5, h * 0.5, w * 0.48);
@@ -5136,7 +5146,16 @@
     let brickPhotoDiffuseTex = null;
     let brickPhotoBumpTex = null;
     let brickPhotoRoughnessTex = null;
+    let asphaltPhotoNormalTex = null;
+    let asphaltPhotoRoughnessTex = null;
+    let sidewalkPhotoDiffuseTex = null;
+    let sidewalkPhotoNormalTex = null;
+    let sidewalkPhotoRoughnessTex = null;
     let openWorldParkGrassMat = null;
+    let openWorldSidewalkMat = null;
+    let openWorldRoadMat = null;
+    let openWorldJunctMat = null;
+    let openWorldSteamSystem = null;
     let openWorldBrickPodiumMats = [];
     let openWorldPhotoAssetsStarted = false;
 
@@ -5227,6 +5246,84 @@
           tex.repeat.set(2, 3);
           brickPhotoRoughnessTex = tex;
           openWorldBrickPodiumMats.forEach((m) => { m.roughnessMap = tex; m.roughness = 1.0; m.needsUpdate = true; });
+        }, undefined, () => {});
+      } catch (e) {}
+
+      // Phase 3: Photorealistic NYC Asphalt & Concrete Sidewalk PBR maps
+      try {
+        textureLoader.load('textures/asphalt_normal.jpg', (tex) => {
+          if (!tex || !tex.image) return;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(3, 18);
+          asphaltPhotoNormalTex = tex;
+          if (openWorldRoadMat) {
+            openWorldRoadMat.normalMap = tex;
+            openWorldRoadMat.normalScale.set(0.65, 0.65);
+            openWorldRoadMat.needsUpdate = true;
+          }
+          if (openWorldJunctMat) {
+            const jn = tex.clone();
+            jn.repeat.set(2, 2);
+            jn.needsUpdate = true;
+            openWorldJunctMat.normalMap = jn;
+            openWorldJunctMat.normalScale.set(0.55, 0.55);
+            openWorldJunctMat.needsUpdate = true;
+          }
+        }, undefined, () => {});
+        textureLoader.load('textures/asphalt_roughness.jpg', (tex) => {
+          if (!tex || !tex.image) return;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(3, 18);
+          asphaltPhotoRoughnessTex = tex;
+          if (openWorldRoadMat) {
+            openWorldRoadMat.roughnessMap = tex;
+            openWorldRoadMat.needsUpdate = true;
+          }
+          if (openWorldJunctMat) {
+            const jr = tex.clone();
+            jr.repeat.set(2, 2);
+            jr.needsUpdate = true;
+            openWorldJunctMat.roughnessMap = jr;
+            openWorldJunctMat.needsUpdate = true;
+          }
+        }, undefined, () => {});
+        textureLoader.load('textures/sidewalk_diffuse.jpg', (tex) => {
+          if (!tex || !tex.image) return;
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(42, 82);
+          sidewalkPhotoDiffuseTex = tex;
+          if (openWorldSidewalkMat) {
+            openWorldSidewalkMat.map = tex;
+            openWorldSidewalkMat.needsUpdate = true;
+          }
+        }, undefined, () => {});
+        textureLoader.load('textures/sidewalk_normal.jpg', (tex) => {
+          if (!tex || !tex.image) return;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(42, 82);
+          sidewalkPhotoNormalTex = tex;
+          if (openWorldSidewalkMat) {
+            openWorldSidewalkMat.normalMap = tex;
+            openWorldSidewalkMat.normalScale.set(0.55, 0.55);
+            openWorldSidewalkMat.needsUpdate = true;
+          }
+        }, undefined, () => {});
+        textureLoader.load('textures/sidewalk_roughness.jpg', (tex) => {
+          if (!tex || !tex.image) return;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(42, 82);
+          sidewalkPhotoRoughnessTex = tex;
+          if (openWorldSidewalkMat) {
+            openWorldSidewalkMat.roughnessMap = tex;
+            openWorldSidewalkMat.roughness = 1.0;
+            openWorldSidewalkMat.needsUpdate = true;
+          }
         }, undefined, () => {});
       } catch (e) {}
     }
@@ -5332,6 +5429,24 @@
       if (playerKart && playerKart.lightRig && playerKart.lightRig.headSpotLight) {
         playerKart.lightRig.headSpotLight.intensity = p.headSpotInt;
       }
+      const fx = getPostFxPreset(currentTimeOfDay, true);
+      renderer.toneMappingExposure = fx.exposure;
+      if (postFX.brightMat) postFX.brightMat.uniforms.uThreshold.value = fx.bloomThreshold;
+      if (postFX.compositeMat) {
+        postFX.compositeMat.uniforms.uBloomStrength.value = fx.bloomStrength;
+        if (postFX.compositeMat.uniforms.uVignetteStrength) {
+          postFX.compositeMat.uniforms.uVignetteStrength.value = fx.vignetteStrength;
+        }
+      }
+      if (openWorldRoadMat) {
+        openWorldRoadMat.roughness = fx.roadRoughness;
+        openWorldRoadMat.envMapIntensity = fx.roadEnvIntensity;
+      }
+      if (openWorldJunctMat) {
+        openWorldJunctMat.roughness = fx.roadRoughness;
+        openWorldJunctMat.envMapIntensity = fx.roadEnvIntensity * 0.9;
+      }
+      configureShadowFrustum(dirLight, true);
       document.querySelectorAll('.tod-btn').forEach((b) => {
         b.classList.toggle('active', b.getAttribute('data-tod') === currentTimeOfDay);
       });
@@ -5363,7 +5478,7 @@
     // Stage 2–4 extension hooks (implemented cleanly in Stages 2, 3, and 4)
     function buildManhattanLandmarks() {
       const sp = MANHATTAN_SPEC;
-      const addLmMesh = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, castShadow = false) => {
+      const addLmMesh = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, castShadow = true) => {
         const m = new THREE.Mesh(markDisposable(geo), mat);
         m.position.set(x, y, z);
         m.rotation.set(rx, ry, rz);
@@ -5734,13 +5849,14 @@
       // 4 Batched Realistic GTA Building Facade InstancedMeshes with Selective Glass Roughness + Normal Maps
       const unitBox = markDisposable(new THREE.BoxGeometry(1, 1, 1));
       const dummy = new THREE.Object3D();
-      const facadeEnvInts = [1.85, 1.35, 1.15, 1.65];
-      const facadeMetalness = [0.62, 0.14, 0.08, 0.48];
+      const facadeEnvInts = [2.15, 1.45, 1.25, 1.85];
+      const facadeMetalness = [0.95, 0.85, 0.78, 0.92];
       const facadeMats = [0, 1, 2, 3].map((idx) => markDisposable(new THREE.MeshStandardMaterial({
         map: gtaFacadeTextures[idx],
         roughnessMap: gtaFacadeRoughnessTextures[idx],
+        metalnessMap: gtaFacadeMetalnessTextures[idx],
         normalMap: gtaFacadeNormalTextures[idx],
-        normalScale: new THREE.Vector2(0.65, 0.65),
+        normalScale: new THREE.Vector2(0.75, 0.75),
         roughness: 1.0,
         metalness: facadeMetalness[idx],
         envMapIntensity: facadeEnvInts[idx]
@@ -5748,6 +5864,7 @@
       bSlots.forEach((arr, idx) => {
         if (!arr.length) return;
         const inst = new THREE.InstancedMesh(unitBox, facadeMats[idx], arr.length);
+        inst.castShadow = true;
         inst.receiveShadow = true;
         arr.forEach(([bx, bz, bw, bh, bd], i) => {
           dummy.position.set(bx, bh * 0.5, bz);
@@ -5775,6 +5892,7 @@
         }));
         if (isBrick) openWorldBrickPodiumMats.push(mat);
         const inst = new THREE.InstancedMesh(unitBox, mat, arr.length);
+        inst.castShadow = true;
         inst.receiveShadow = true;
         arr.forEach(([bx, bz, bw, ph, bd], i) => {
           dummy.position.set(bx, ph * 0.5, bz);
@@ -6312,12 +6430,14 @@
       }));
       const realCarBodyMat = markDisposable(new THREE.MeshPhysicalMaterial({
         map: sharedColormapTexture,
+        roughnessMap: vehiclePbrRoughnessTex,
+        metalnessMap: vehiclePbrMetalnessTex,
         color: 0xffffff,
-        roughness: 0.23,
-        metalness: 0.28,
+        roughness: 1.0,
+        metalness: 1.0,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.09,
-        envMapIntensity: 1.60
+        clearcoatRoughness: 0.06,
+        envMapIntensity: 1.80
       }));
       const fallbackBoxGeo = (spec) => {
         const g = markDisposable(new THREE.BoxGeometry(spec.halfW * 1.9, Math.max(1.2, spec.roof * 0.72), spec.halfL * 1.92));
@@ -6328,10 +6448,12 @@
       fallbackWheelGeo.rotateZ(Math.PI / 2);
       const wheelSharedMat = markDisposable(new THREE.MeshStandardMaterial({
         map: sharedColormapTexture,
+        roughnessMap: vehiclePbrRoughnessTex,
+        metalnessMap: vehiclePbrMetalnessTex,
         color: 0xffffff,
-        roughness: 0.74,
-        metalness: 0.20,
-        envMapIntensity: 0.65
+        roughness: 1.0,
+        metalness: 1.0,
+        envMapIntensity: 0.80
       }));
 
       const bodies = {};
@@ -6344,7 +6466,7 @@
         const geo = tpl ? tpl.bodyGeo : fallbackBoxGeo(spec);
         const mat = tpl ? realCarBodyMat : fallbackBodyMat(spec.fbCol);
         const im = new THREE.InstancedMesh(geo, mat, cnt);
-        im.castShadow = false;
+        im.castShadow = true;
         im.receiveShadow = true;
         bodies[archKey] = im;
         allBatchMeshes.push(im);
@@ -6746,6 +6868,10 @@
       openWorldWaterMesh = null;
       openWorldWaterMat = null;
       openWorldStars = null;
+      openWorldSidewalkMat = null;
+      openWorldRoadMat = null;
+      openWorldJunctMat = null;
+      openWorldSteamSystem = null;
 
       const sp = MANHATTAN_SPEC;
       const isl = sp.island;
@@ -6766,7 +6892,15 @@
       openWorldGroup.add(openWorldWaterMesh);
 
       // 2) Expanded 2.2x Manhattan & Brooklyn DUMBO Land Slabs (top surface y = 0.00m)
-      const landMat = markDisposable(new THREE.MeshStandardMaterial({ map: urbanSidewalkTex, roughness: 0.88, metalness: 0.05 }));
+      const landMat = markDisposable(new THREE.MeshStandardMaterial({
+        map: sidewalkPhotoDiffuseTex || urbanSidewalkTex,
+        normalMap: sidewalkPhotoNormalTex || null,
+        normalScale: new THREE.Vector2(0.55, 0.55),
+        roughnessMap: sidewalkPhotoRoughnessTex || null,
+        roughness: sidewalkPhotoRoughnessTex ? 1.0 : 0.88,
+        metalness: 0.04
+      }));
+      openWorldSidewalkMat = landMat;
       const seawallMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.78, metalness: 0.16 }));
       const railMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.72 }));
 
@@ -6861,14 +6995,16 @@
       const nycSurf = THEME_SURFACES.nyc;
       const owRoadBaseMat = markDisposable(new THREE.MeshStandardMaterial({
         map: nycStreetTex,
-        normalMap: nycSurf.roadNormalTex,
-        normalScale: new THREE.Vector2(0.55, 0.55),
-        roughness: 0.68,
-        metalness: 0.12,
-        envMapIntensity: 0.85,
+        normalMap: asphaltPhotoNormalTex || nycSurf.roadNormalTex,
+        normalScale: new THREE.Vector2(0.65, 0.65),
+        roughnessMap: asphaltPhotoRoughnessTex || null,
+        roughness: 0.88,
+        metalness: 0.14,
+        envMapIntensity: 1.15,
         polygonOffset: true,
         polygonOffsetFactor: -1
       }));
+      openWorldRoadMat = owRoadBaseMat;
       // Manhattan Avenues (y = 0.028)
       for (const ax of sp.avenues) {
         const zStart = (ax === 0) ? -520 : -1620;
@@ -6907,12 +7043,18 @@
       junctGeo.rotateX(-Math.PI / 2);
       const junctMat = markDisposable(new THREE.MeshStandardMaterial({
         map: nycIntersectionTex,
-        roughness: 0.62,
-        metalness: 0.10,
+        normalMap: asphaltPhotoNormalTex || nycSurf.roadNormalTex,
+        normalScale: new THREE.Vector2(0.55, 0.55),
+        roughnessMap: asphaltPhotoRoughnessTex || null,
+        roughness: 0.86,
+        metalness: 0.12,
+        envMapIntensity: 1.05,
         polygonOffset: true,
         polygonOffsetFactor: -2
       }));
+      openWorldJunctMat = junctMat;
       const junctInst = new THREE.InstancedMesh(junctGeo, junctMat, junctCoords.length);
+      junctInst.receiveShadow = true;
       const jDummy = new THREE.Object3D();
       junctCoords.forEach(([jx, jz], idx) => {
         jDummy.position.set(jx, 0.038, jz);
@@ -6954,12 +7096,16 @@
         bDeckGeo.setAttribute('uv', new THREE.Float32BufferAttribute(bUv, 2));
         bDeckGeo.computeVertexNormals();
         const bDeck = new THREE.Mesh(bDeckGeo, owRoadBaseMat);
+        bDeck.castShadow = true;
         bDeck.receiveShadow = true;
         openWorldGroup.add(bDeck);
         const bSideGeo = markDisposable(new THREE.BufferGeometry());
         bSideGeo.setAttribute('position', new THREE.Float32BufferAttribute(bSide, 3));
         bSideGeo.computeVertexNormals();
-        openWorldGroup.add(new THREE.Mesh(bSideGeo, br.id === 'manhattan' ? bSideMatManhattan : bSideMatBrooklyn));
+        const bSideMesh = new THREE.Mesh(bSideGeo, br.id === 'manhattan' ? bSideMatManhattan : bSideMatBrooklyn);
+        bSideMesh.castShadow = true;
+        bSideMesh.receiveShadow = true;
+        openWorldGroup.add(bSideMesh);
       }
 
       // Night starfield specific to Open World (scaled for 2.2x world)
@@ -6981,10 +7127,12 @@
       openWorldStars = new THREE.Points(owStarGeo, owStarMat);
       openWorldGroup.add(openWorldStars);
 
-      // Build Landmarks, GTA Buildings/Streetscapes, and Traffic/Pier Ramps
+      // Build Landmarks, GTA Buildings/Streetscapes, Steam Vents, and Traffic/Pier Ramps
       buildManhattanLandmarks();
       buildManhattanBuildings();
       buildOpenWorldExtras();
+      openWorldSteamSystem = createManhattanSteamSystem(THREE, softParticleSpriteTex, markDisposable);
+      openWorldGroup.add(openWorldSteamSystem.group);
     }
 
     function setRaceSceneVisible(visible) {
@@ -7102,8 +7250,22 @@
       openWorldWaterMat = null;
       openWorldStars = null;
       openWorldParkGrassMat = null;
+      openWorldSidewalkMat = null;
+      openWorldRoadMat = null;
+      openWorldJunctMat = null;
+      openWorldSteamSystem = null;
       openWorldBrickPodiumMats = [];
       if (skyDomeMat && skyDomeMat.color) skyDomeMat.color.setHex(0xffffff);
+      const gpFx = getPostFxPreset('night', false);
+      renderer.toneMappingExposure = gpFx.exposure;
+      if (postFX.brightMat) postFX.brightMat.uniforms.uThreshold.value = gpFx.bloomThreshold;
+      if (postFX.compositeMat) {
+        postFX.compositeMat.uniforms.uBloomStrength.value = gpFx.bloomStrength;
+        if (postFX.compositeMat.uniforms.uVignetteStrength) {
+          postFX.compositeMat.uniforms.uVignetteStrength.value = gpFx.vignetteStrength;
+        }
+      }
+      configureShadowFrustum(dirLight, false);
       setRaceSceneVisible(true);
       dirLight.target.position.set(0, 0, 0);
       dirLight.position.set(100, 150, 80);
@@ -8897,6 +9059,10 @@
     const sharedColormapTexture = textureLoader.load(COLORMAP_DATA_URI);
     sharedColormapTexture.flipY = false;
     sharedColormapTexture.colorSpace = THREE.SRGBColorSpace;
+    const vehiclePbrRoughnessTex = textureLoader.load('textures/vehicle_roughness.png');
+    vehiclePbrRoughnessTex.flipY = false;
+    const vehiclePbrMetalnessTex = textureLoader.load('textures/vehicle_metalness.png');
+    vehiclePbrMetalnessTex.flipY = false;
 
     // KART_BASE64 imported from ./src/assets/embeddedData.js
 
@@ -8938,20 +9104,24 @@
           if (isWheel) {
             child.material = new THREE.MeshStandardMaterial({
               map: sharedColormapTexture,
+              roughnessMap: isRealCar ? vehiclePbrRoughnessTex : null,
+              metalnessMap: isRealCar ? vehiclePbrMetalnessTex : null,
               color: isRealCar ? 0xffffff : 0x2b2b2b,
-              roughness: isRealCar ? 0.76 : 0.78,
-              metalness: isRealCar ? 0.18 : 0.16,
-              envMapIntensity: isRealCar ? 0.65 : 0.60
+              roughness: isRealCar ? 1.0 : 0.78,
+              metalness: isRealCar ? 1.0 : 0.16,
+              envMapIntensity: isRealCar ? 0.85 : 0.60
             });
           } else if (isRealCar) {
             child.material = new THREE.MeshPhysicalMaterial({
               map: sharedColormapTexture,
+              roughnessMap: vehiclePbrRoughnessTex,
+              metalnessMap: vehiclePbrMetalnessTex,
               color: 0xffffff,
-              roughness: 0.22,
-              metalness: 0.28,
+              roughness: 1.0,
+              metalness: 1.0,
               clearcoat: 1.0,
-              clearcoatRoughness: 0.08,
-              envMapIntensity: 1.65
+              clearcoatRoughness: 0.06,
+              envMapIntensity: 1.85
             });
           } else {
             child.material = new THREE.MeshStandardMaterial({
@@ -11703,8 +11873,15 @@
       if (currentGameMode === 'openworld') {
         waterNormalTex.offset.x = (waterNormalTex.offset.x + dt * 0.018) % 1;
         waterNormalTex.offset.y = (waterNormalTex.offset.y + dt * 0.012) % 1;
-        const tx = Math.round(playerKart.pos.x / 4) * 4;
-        const tz = Math.round(playerKart.pos.z / 4) * 4;
+        if (waterPhotoNormalTex) {
+          waterPhotoNormalTex.offset.x = (waterPhotoNormalTex.offset.x + dt * 0.022) % 1;
+          waterPhotoNormalTex.offset.y = (waterPhotoNormalTex.offset.y + dt * 0.014) % 1;
+        }
+        if (openWorldSteamSystem) {
+          openWorldSteamSystem.update(dt, nowTime, currentTimeOfDay);
+        }
+        const tx = Math.round(playerKart.pos.x / 2) * 2;
+        const tz = Math.round(playerKart.pos.z / 2) * 2;
         dirLight.target.position.set(tx, 0, tz);
         dirLight.position.set(
           tx + openWorldTodSunOffset.x,

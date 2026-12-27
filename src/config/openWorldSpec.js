@@ -182,8 +182,8 @@ export const TIME_OF_DAY_PRESETS = {
   },
   day: {
     bg: 0x7cb8f0, fogColor: 0xc2def7, fogNear: 600, fogFar: 2950,
-    hemiSky: 0xdff2ff, hemiGround: 0x5c646d, hemiInt: 1.28,
-    sunColor: 0xfff8e7, sunInt: 2.08, sunOffset: [320, 380, 260],
+    hemiSky: 0xe6f4ff, hemiGround: 0x7a8490, hemiInt: 1.48,
+    sunColor: 0xfff8e7, sunInt: 2.15, sunOffset: [320, 380, 260],
     celestialCol: 0xfffde7, haloCol: 0xfff59d, haloScale: 1.8,
     waterColor: 0x165e8c, headSpotInt: 0.2, envRoadInt: 0.90,
     skyStops: [[0.0, '#1d64b5'], [0.35, '#4b98e2'], [0.58, '#8ec5f5'], [0.68, '#d4ebfc'], [0.75, '#e8f4fd'], [1.0, '#b3d4ec']],

@@ -1701,6 +1701,145 @@
       }
     }
 
+    /* --- GTA V Minimalist Open-World HUD --- */
+    #hud-quick-menu-btn { display: none; }
+    #ow-quick-menu-drawer {
+      display: none;
+      position: fixed;
+      top: 56px;
+      right: 18px;
+      z-index: 32;
+      width: 224px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(11, 15, 25, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    #ow-quick-menu-drawer.open { display: flex; }
+    #ow-quick-menu-drawer .ow-hud-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #f1f5f9;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    #ow-quick-menu-drawer .ow-hud-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+    #ow-vehicle-label { display: none; }
+
+    body.openworld-gta-ui .booster-cards-row,
+    body.openworld-gta-ui #hud-speech-bubble,
+    body.openworld-gta-ui #hud-speed-box,
+    body.openworld-gta-ui .n2o-bar-container,
+    body.openworld-gta-ui .hud-lap-badge,
+    body.openworld-gta-ui .hud-timing-card,
+    body.openworld-gta-ui #hud-rec-badge,
+    body.openworld-gta-ui .speedo-svg {
+      display: none !important;
+    }
+    body.openworld-gta-ui #hud-quick-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: rgba(11, 15, 25, 0.80);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    body.openworld-gta-ui #hud-quick-menu-btn:hover {
+      background: rgba(30, 41, 59, 0.92);
+      border-color: #38bdf8;
+    }
+    body.openworld-gta-ui #hud-top-right {
+      top: 14px;
+      right: 18px;
+    }
+    body.openworld-gta-ui .hud-top-actions {
+      gap: 8px;
+    }
+    body.openworld-gta-ui #hud-minimap-card {
+      top: auto !important;
+      right: auto !important;
+      left: 20px !important;
+      bottom: 20px !important;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+    body.openworld-gta-ui #hud-district-banner {
+      position: fixed;
+      left: 20px;
+      bottom: 182px;
+      margin: 0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(11, 15, 25, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    body.openworld-gta-ui #hud-bottom-center {
+      left: auto !important;
+      right: 22px !important;
+      bottom: 20px !important;
+      transform: none !important;
+      align-items: flex-end;
+      background: rgba(11, 15, 25, 0.74);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 12px;
+      padding: 8px 16px 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    body.openworld-gta-ui #ow-vehicle-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+      text-align: right;
+    }
+    body.openworld-gta-ui .speedo-gauge-wrap {
+      width: auto;
+      height: auto;
+    }
+    body.openworld-gta-ui .speedo-digital-readout {
+      position: static;
+      transform: none;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    body.openworld-gta-ui #hud-speed-val {
+      font-size: 36px;
+      line-height: 1;
+      color: #f8fafc;
+      text-shadow: none;
+    }
+    body.openworld-gta-ui .speedo-unit {
+      font-size: 13px;
+      color: #38bdf8;
+    }
+
     </style>
   <script type="importmap">
     {
@@ -1755,17 +1894,19 @@
         <div class="timing-row"><span class="timing-lbl" id="hud-lbl-3">BEST</span><span class="timing-val" id="hud-best-val">00:20:90</span></div>
       </div>
       <div class="hud-top-actions">
-        <button type="button" class="ow-hud-btn" id="hud-vehicle-btn">🚗 차량 변경 [V]</button>
-        <button type="button" class="ow-hud-btn" id="hud-siren-btn" style="display:none;">🚨 사이렌 [H]</button>
-        <button type="button" class="ow-hud-btn" id="hud-cam-btn" style="display:none;">🎥 3인칭 [C]</button>
-        <button type="button" class="ow-hud-btn" id="hud-tod-btn">🌙 야경 [T]</button>
-        <button type="button" class="ow-hud-btn" id="hud-weather-btn" style="display:none;">☀️ 맑음 [G]</button>
-        <button type="button" class="ow-hud-btn" id="hud-race-btn" style="display:none;">🏁 스트리트 레이스 [F]</button>
-        <button type="button" class="ow-hud-btn" id="hud-teleport-btn">📍 명소 이동 [R]</button>
-        <button type="button" class="ow-hud-btn" id="hud-menu-btn">🏠 메뉴 [ESC]</button>
+        <button type="button" id="hud-quick-menu-btn">☰ 메뉴</button>
         <div class="hud-rec-badge" id="hud-rec-badge"><span class="rec-dot"></span> REC</div>
         <button id="hud-audio-btn">🔊 ON</button>
       </div>
+    </div>
+    <div id="ow-quick-menu-drawer">
+      <button type="button" class="ow-hud-btn" id="hud-vehicle-btn">🚗 차량 변경 [V]</button>
+      <button type="button" class="ow-hud-btn" id="hud-siren-btn" style="display:none;">🚨 사이렌 [H]</button>
+      <button type="button" class="ow-hud-btn" id="hud-cam-btn">🎥 3인칭 [C]</button>
+      <button type="button" class="ow-hud-btn" id="hud-tod-btn">🌙 야경 [T]</button>
+      <button type="button" class="ow-hud-btn" id="hud-weather-btn">☀️ 맑음 [G]</button>
+      <button type="button" class="ow-hud-btn" id="hud-teleport-btn">📍 명소 이동 [R]</button>
+      <button type="button" class="ow-hud-btn" id="hud-menu-btn">🏠 메인으로 [ESC]</button>
     </div>
     <div id="ow-activity-toast" style="display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:26;padding:8px 18px;border-radius:999px;background:rgba(15,23,42,0.88);border:1.5px solid #38bdf8;color:#f8fafc;font-weight:800;font-size:15px;letter-spacing:0.3px;box-shadow:0 8px 24px rgba(0,0,0,0.45);pointer-events:none;white-space:nowrap;"></div>
 
@@ -1777,6 +1918,7 @@
 
     <!-- Bottom-Center: Speedometer & N2O Gauge -->
     <div id="hud-bottom-center">
+      <div id="ow-vehicle-label">스포츠 쿠페 GT</div>
       <div class="n2o-bar-container">
         <span class="n2o-bar-label">N2O</span>
         <div class="n2o-bar-track">
@@ -1955,7 +2097,7 @@
     import { EngineAudio } from './src/audio/engineAudio.js';
     import { createFacadeMetalnessTextures, getPostFxPreset, configureShadowFrustum, createManhattanSteamSystem } from './src/render/phase3Graphics.js';
     import {
-      CAMERA_MODE_ORDER, WEATHER_MODE_ORDER, CAMERA_MODE_LABELS, WEATHER_MODE_LABELS, RACE_BTN_LABELS,
+      CAMERA_MODE_ORDER, WEATHER_MODE_ORDER, CAMERA_MODE_LABELS, WEATHER_MODE_LABELS,
       getTrafficSignalState, shouldNpcStopForRedLight, computeOpenWorldCameraPose, createPhase4OpenWorldSystems
     } from './src/openworld/phase4Gameplay.js';
 
@@ -4844,25 +4986,25 @@
     let openWorldTraffic = [];
     let openWorldTodSunOffset = new THREE.Vector3(260, 290, -280);
 
-    // Realistic GTA-style NYC Asphalt Street Texture (double yellow centerlines, dashed white lanes, weathered grain)
+    // Realistic GTA-style NYC Asphalt Street Texture (sunlit grey-charcoal aggregate, weathered lanes, double yellow centerlines)
     const nycStreetTex = makeCanvasTex(512, 512, (ctx, w, h) => {
-      ctx.fillStyle = '#262b33';
+      ctx.fillStyle = '#3e444e';
       ctx.fillRect(0, 0, w, h);
-      // Tire wear tracks along lanes
-      ctx.fillStyle = 'rgba(15,18,24,0.28)';
+      // Subtle tire wear tracks along lanes
+      ctx.fillStyle = 'rgba(26,30,36,0.22)';
       ctx.fillRect(w * 0.14, 0, w * 0.16, h);
       ctx.fillRect(w * 0.70, 0, w * 0.16, h);
-      // Weathered asphalt aggregate speckle
-      for (let i = 0; i < 4200; i++) {
-        const s = 28 + Math.floor(Math.random() * 44);
-        ctx.fillStyle = `rgba(${s},${s + 2},${s + 5},0.35)`;
+      // Weathered asphalt aggregate speckle (realistic daylight mineral grain)
+      for (let i = 0; i < 6200; i++) {
+        const s = 52 + Math.floor(Math.random() * 48);
+        ctx.fillStyle = `rgba(${s},${s + 2},${s + 4},0.34)`;
         ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
       }
       // Concrete curb shoulders
-      ctx.fillStyle = '#6b7280';
+      ctx.fillStyle = '#78808c';
       ctx.fillRect(0, 0, 14, h);
       ctx.fillRect(w - 14, 0, 14, h);
-      ctx.fillStyle = '#9ca3af';
+      ctx.fillStyle = '#a1a8b3';
       ctx.fillRect(14, 0, 3, h);
       ctx.fillRect(w - 17, 0, 3, h);
       // Double solid yellow NYC centerline
@@ -4870,85 +5012,104 @@
       ctx.fillRect(w * 0.5 - 7, 0, 5, h);
       ctx.fillRect(w * 0.5 + 2, 0, 5, h);
       // Dashed white lane dividers
-      ctx.fillStyle = 'rgba(229,231,235,0.82)';
+      ctx.fillStyle = 'rgba(235,238,242,0.85)';
       for (let y = 16; y < h; y += 96) {
         ctx.fillRect(w * 0.25 - 2, y, 4, 48);
         ctx.fillRect(w * 0.75 - 2, y, 4, 48);
       }
       // Subtle manhole cover
-      ctx.strokeStyle = 'rgba(15,23,42,0.55)';
+      ctx.strokeStyle = 'rgba(25,32,44,0.48)';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(w * 0.36, h * 0.42, 13, 0, Math.PI * 2);
       ctx.stroke();
     }, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 1);
 
-    // 4 Realistic Architectural Building Facade Textures (Glass Curtain-Wall, Limestone Art Deco, Red Brick, Dark Granite)
+    // 4 Crisp 512x1024 Architectural Building Facade Textures (Glass Curtain-Wall, Limestone Art Deco, Red Brick, Dark Granite)
     const gtaFacadeTextures = [
       // 0: Reflective Midtown Glass Curtain-Wall Skyscraper
-      makeCanvasTex(256, 512, (ctx, w, h) => {
-        ctx.fillStyle = '#1e2c3d';
+      makeCanvasTex(512, 1024, (ctx, w, h) => {
+        ctx.fillStyle = '#253547';
         ctx.fillRect(0, 0, w, h);
-        for (let y = 0; y < h; y += 22) {
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(0, y, w, 5); // Floor spandrel slab
-          for (let x = 4; x < w; x += 18) {
+        for (let y = 0; y < h; y += 44) {
+          ctx.fillStyle = '#15202e';
+          ctx.fillRect(0, y, w, 10);
+          ctx.fillStyle = '#334861';
+          ctx.fillRect(0, y + 10, w, 2);
+          for (let x = 8; x < w; x += 36) {
             const lit = Math.random();
-            ctx.fillStyle = lit > 0.62 ? '#fef3c7' : (lit > 0.30 ? '#7dd3fc' : '#243b53');
-            ctx.fillRect(x, y + 6, 13, 14);
-            ctx.fillStyle = 'rgba(255,255,255,0.12)';
-            ctx.fillRect(x, y + 6, 13, 4); // Blinds / sky reflection
+            ctx.fillStyle = lit > 0.74 ? '#e8dec3' : (lit > 0.34 ? '#6da5c9' : '#2a4159');
+            ctx.fillRect(x, y + 12, 26, 28);
+            ctx.fillStyle = 'rgba(255,255,255,0.16)';
+            ctx.fillRect(x, y + 12, 26, 8);
+            ctx.fillStyle = 'rgba(15,23,42,0.28)';
+            ctx.fillRect(x + 12, y + 12, 2, 28);
           }
         }
       }, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2),
       // 1: Classic Manhattan Limestone / Pre-War Art Deco
-      makeCanvasTex(256, 512, (ctx, w, h) => {
-        ctx.fillStyle = '#b7aea0';
+      makeCanvasTex(512, 1024, (ctx, w, h) => {
+        ctx.fillStyle = '#c2b9aa';
         ctx.fillRect(0, 0, w, h);
-        for (let y = 0; y < h; y += 28) {
-          ctx.fillStyle = '#9c9284';
-          ctx.fillRect(0, y, w, 4); // Stone belt course
-          for (let x = 10; x < w - 8; x += 26) {
-            ctx.fillStyle = '#3f3b36';
-            ctx.fillRect(x - 2, y + 7, 16, 17); // Recessed stone reveal
+        for (let i = 0; i < 900; i++) {
+          const g = 175 + Math.floor(Math.random() * 28);
+          ctx.fillStyle = `rgba(${g},${g - 6},${g - 14},0.22)`;
+          ctx.fillRect(Math.random() * w, Math.random() * h, 24, 10);
+        }
+        for (let y = 0; y < h; y += 56) {
+          ctx.fillStyle = '#a3998b';
+          ctx.fillRect(0, y, w, 8);
+          for (let x = 20; x < w - 16; x += 52) {
+            ctx.fillStyle = '#47433e';
+            ctx.fillRect(x - 4, y + 14, 32, 34);
             const lit = Math.random();
-            ctx.fillStyle = lit > 0.55 ? '#fde68a' : '#2b3440';
-            ctx.fillRect(x, y + 9, 12, 13);
+            ctx.fillStyle = lit > 0.68 ? '#e6d8ad' : '#313d4a';
+            ctx.fillRect(x, y + 18, 24, 26);
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            ctx.fillRect(x, y + 18, 24, 6);
+            ctx.fillStyle = '#524e48';
+            ctx.fillRect(x, y + 30, 24, 2);
           }
         }
       }, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2),
       // 2: Authentic SoHo / DUMBO Terracotta Red-Brick & Brownstone
-      makeCanvasTex(256, 512, (ctx, w, h) => {
-        ctx.fillStyle = '#7c3428';
+      makeCanvasTex(512, 1024, (ctx, w, h) => {
+        ctx.fillStyle = '#874033';
         ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < 600; i++) {
-          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(92,32,22,0.45)' : 'rgba(155,74,56,0.35)';
-          ctx.fillRect(Math.random() * w, Math.random() * h, 14, 5);
+        for (let i = 0; i < 1400; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(98,38,28,0.42)' : 'rgba(162,84,66,0.34)';
+          ctx.fillRect(Math.random() * w, Math.random() * h, 22, 8);
         }
-        for (let y = 0; y < h; y += 34) {
-          ctx.fillStyle = '#475569';
-          ctx.fillRect(0, y, w, 3); // Cornice ledge
-          for (let x = 14; x < w - 12; x += 32) {
-            ctx.fillStyle = '#d6d3d1';
-            ctx.fillRect(x - 2, y + 6, 18, 3); // Stone lintel
-            ctx.fillStyle = Math.random() > 0.52 ? '#fef08a' : '#1e293b';
-            ctx.fillRect(x, y + 9, 14, 18);
+        for (let y = 0; y < h; y += 68) {
+          ctx.fillStyle = '#525b68';
+          ctx.fillRect(0, y, w, 6);
+          for (let x = 28; x < w - 24; x += 64) {
+            ctx.fillStyle = '#d6d3ce';
+            ctx.fillRect(x - 4, y + 12, 36, 6);
+            ctx.fillStyle = Math.random() > 0.66 ? '#e6dca8' : '#253142';
+            ctx.fillRect(x, y + 18, 28, 36);
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            ctx.fillRect(x, y + 18, 28, 8);
+            ctx.fillStyle = '#d6d3ce';
+            ctx.fillRect(x - 2, y + 54, 32, 4);
           }
         }
       }, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2),
       // 3: Dark Granite Corporate Tower (Financial District / Wall St)
-      makeCanvasTex(256, 512, (ctx, w, h) => {
-        ctx.fillStyle = '#2b303a';
+      makeCanvasTex(512, 1024, (ctx, w, h) => {
+        ctx.fillStyle = '#333945';
         ctx.fillRect(0, 0, w, h);
-        for (let x = 0; x < w; x += 32) {
-          ctx.fillStyle = '#3b4252';
-          ctx.fillRect(x, 0, 7, h); // Vertical stone pilasters
+        for (let x = 0; x < w; x += 64) {
+          ctx.fillStyle = '#444c5e';
+          ctx.fillRect(x, 0, 14, h);
         }
-        for (let y = 0; y < h; y += 20) {
-          for (let x = 9; x < w - 4; x += 32) {
+        for (let y = 0; y < h; y += 40) {
+          for (let x = 18; x < w - 8; x += 64) {
             const lit = Math.random();
-            ctx.fillStyle = lit > 0.58 ? '#e0f2fe' : (lit > 0.35 ? '#fef3c7' : '#161e2b');
-            ctx.fillRect(x, y + 4, 20, 11);
+            ctx.fillStyle = lit > 0.72 ? '#d6e9f5' : (lit > 0.45 ? '#e8dfbe' : '#1d2738');
+            ctx.fillRect(x, y + 8, 40, 22);
+            ctx.fillStyle = 'rgba(255,255,255,0.14)';
+            ctx.fillRect(x, y + 8, 40, 6);
           }
         }
       }, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2)
@@ -5176,6 +5337,7 @@
     let orbitDragLastY = 0;
     let owToastTimer = null;
     let openWorldBrickPodiumMats = [];
+    let openWorldStorefrontMats = [];
     let openWorldPhotoAssetsStarted = false;
 
     function showOpenWorldToast(msg, borderColor = '#38bdf8') {
@@ -5194,11 +5356,6 @@
       if (camBtn) camBtn.textContent = CAMERA_MODE_LABELS[lang][currentCameraMode] || CAMERA_MODE_LABELS.kr.chase;
       const wBtn = document.getElementById('hud-weather-btn');
       if (wBtn) wBtn.textContent = WEATHER_MODE_LABELS[lang][currentWeatherMode] || WEATHER_MODE_LABELS.kr.clear;
-      const rBtn = document.getElementById('hud-race-btn');
-      if (rBtn) {
-        const active = !!(openWorldPhase4 && openWorldPhase4.getRaceState().active);
-        rBtn.textContent = active ? RACE_BTN_LABELS[lang].active : RACE_BTN_LABELS[lang].idle;
-      }
     }
 
     function applyOpenWorldWeather(wKey) {
@@ -5215,12 +5372,15 @@
         const fx = getPostFxPreset(currentTimeOfDay, true);
         const rainWetBoost = currentWeatherMode === 'rain' ? 0.55 : 0;
         const rainRoughDrop = currentWeatherMode === 'rain' ? 0.24 : 0;
+        const roadMetal = currentWeatherMode === 'rain' ? 0.16 : (currentTimeOfDay === 'day' ? 0.04 : 0.12);
         if (openWorldRoadMat) {
           openWorldRoadMat.roughness = Math.max(0.45, fx.roadRoughness - rainRoughDrop);
+          openWorldRoadMat.metalness = roadMetal;
           openWorldRoadMat.envMapIntensity = fx.roadEnvIntensity + rainWetBoost;
         }
         if (openWorldJunctMat) {
           openWorldJunctMat.roughness = Math.max(0.45, fx.roadRoughness - rainRoughDrop);
+          openWorldJunctMat.metalness = roadMetal;
           openWorldJunctMat.envMapIntensity = fx.roadEnvIntensity * 0.9 + rainWetBoost;
         }
       }
@@ -5522,14 +5682,19 @@
           postFX.compositeMat.uniforms.uVignetteStrength.value = fx.vignetteStrength;
         }
       }
+      const baseRoadMetal = currentTimeOfDay === 'day' ? 0.04 : 0.12;
       if (openWorldRoadMat) {
         openWorldRoadMat.roughness = fx.roadRoughness;
+        openWorldRoadMat.metalness = baseRoadMetal;
         openWorldRoadMat.envMapIntensity = fx.roadEnvIntensity;
       }
       if (openWorldJunctMat) {
         openWorldJunctMat.roughness = fx.roadRoughness;
+        openWorldJunctMat.metalness = baseRoadMetal;
         openWorldJunctMat.envMapIntensity = fx.roadEnvIntensity * 0.9;
       }
+      const storeEmissive = currentTimeOfDay === 'day' ? 0.05 : (currentTimeOfDay === 'sunset' ? 0.45 : 0.82);
+      openWorldStorefrontMats.forEach((m) => { if (m) m.emissiveIntensity = storeEmissive; });
       configureShadowFrustum(dirLight, true);
       document.querySelectorAll('.tod-btn').forEach((b) => {
         b.classList.toggle('active', b.getAttribute('data-tod') === currentTimeOfDay);
@@ -5635,36 +5800,58 @@
         if (Math.abs(tx - (-270)) < 24 || Math.abs(tx - 270) < 24) continue; // Keep CP West/East clear
         treeCoords.push([tx, tz, 0.85 + tRand() * 0.65]);
       }
-      const trunkGeo = markDisposable(new THREE.CylinderGeometry(0.48, 0.78, 6.4, 6));
-      const trunkMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x4e3828, roughness: 0.94 }));
-      const crownGeoA = markDisposable(new THREE.IcosahedronGeometry(3.8, 0));
-      const crownGeoB = markDisposable(new THREE.IcosahedronGeometry(2.8, 0));
-      const crownMatA = markDisposable(new THREE.MeshStandardMaterial({ color: 0x2d6a3e, roughness: 0.88 }));
-      const crownMatB = markDisposable(new THREE.MeshStandardMaterial({ color: 0x3b8447, roughness: 0.86 }));
+      const trunkGeo = markDisposable(new THREE.CylinderGeometry(0.46, 0.78, 6.4, 8));
+      const trunkMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x5c4330, roughness: 0.94, metalness: 0.02 }));
+      // Smooth organic sculpted foliage spheres + dappled leaf texture (replaces jagged low-poly icosahedra)
+      const perturbCanopy = (geo, seed) => {
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+          const n = 1.0 + 0.13 * Math.sin(vx * 1.7 + seed) * Math.cos(vy * 1.5 - seed) + 0.08 * Math.cos(vz * 2.1 + seed * 1.3);
+          pos.setXYZ(i, vx * n, vy * (n * 0.92), vz * n);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      };
+      const foliageLeafTex = markDisposable(makeCanvasTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#5c8c4a';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 1600; i++) {
+          const v = 55 + Math.floor(Math.random() * 68);
+          ctx.fillStyle = `rgba(${Math.floor(v * 0.65)},${v + 28},${Math.floor(v * 0.52)},0.45)`;
+          ctx.beginPath();
+          ctx.ellipse(Math.random() * w, Math.random() * h, 4 + Math.random() * 5, 2.5 + Math.random() * 3, Math.random() * Math.PI, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }, THREE.RepeatWrapping, THREE.RepeatWrapping, 2, 2));
+      const crownGeoA = markDisposable(perturbCanopy(new THREE.SphereGeometry(3.6, 12, 10), 1.1));
+      const crownGeoB = markDisposable(perturbCanopy(new THREE.SphereGeometry(2.7, 10, 8), 2.7));
+      const crownMatA = markDisposable(new THREE.MeshStandardMaterial({ map: foliageLeafTex, color: 0x86c278, roughness: 0.88, metalness: 0.02 }));
+      const crownMatB = markDisposable(new THREE.MeshStandardMaterial({ map: foliageLeafTex, color: 0x9ad486, roughness: 0.86, metalness: 0.02 }));
       const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCoords.length);
       const crownInstA = new THREE.InstancedMesh(crownGeoA, crownMatA, treeCoords.length);
       const crownInstB = new THREE.InstancedMesh(crownGeoB, crownMatB, treeCoords.length);
+      trunkInst.castShadow = true; trunkInst.receiveShadow = true; trunkInst.frustumCulled = false;
+      crownInstA.castShadow = true; crownInstA.receiveShadow = true; crownInstA.frustumCulled = false;
+      crownInstB.castShadow = true; crownInstB.receiveShadow = true; crownInstB.frustumCulled = false;
       const tDummy = new THREE.Object3D();
-      const foliageColors = [new THREE.Color(0x275d36), new THREE.Color(0x367d43), new THREE.Color(0x4a8e43), new THREE.Color(0x214d2e)];
+      const foliageColors = [new THREE.Color(0x5d9452), new THREE.Color(0x6ea85c), new THREE.Color(0x7db35b), new THREE.Color(0x4e8048)];
       treeCoords.forEach(([tx, tz, sc], idx) => {
         tDummy.position.set(tx, 3.2 * sc, tz);
         tDummy.scale.set(sc, sc, sc);
         tDummy.rotation.set(0, idx * 0.7, 0);
         tDummy.updateMatrix();
         trunkInst.setMatrixAt(idx, tDummy.matrix);
-        // Lower fuller canopy
         tDummy.position.set(tx, 7.6 * sc, tz);
-        tDummy.scale.set(sc * 1.15, sc * 0.92, sc * 1.10);
+        tDummy.scale.set(sc * 1.18, sc * 0.90, sc * 1.12);
         tDummy.updateMatrix();
         crownInstA.setMatrixAt(idx, tDummy.matrix);
         crownInstA.setColorAt(idx, foliageColors[idx % foliageColors.length]);
-        // Upper offset crown for organic multi-tier silhouette
-        tDummy.position.set(tx + Math.sin(idx) * 1.1 * sc, 10.2 * sc, tz + Math.cos(idx) * 1.1 * sc);
-        tDummy.scale.set(sc * 0.95, sc * 0.88, sc * 0.95);
+        tDummy.position.set(tx + Math.sin(idx) * 1.1 * sc, 10.1 * sc, tz + Math.cos(idx) * 1.1 * sc);
+        tDummy.scale.set(sc * 0.96, sc * 0.86, sc * 0.96);
         tDummy.updateMatrix();
         crownInstB.setMatrixAt(idx, tDummy.matrix);
         crownInstB.setColorAt(idx, foliageColors[(idx + 1) % foliageColors.length]);
-        // Solid tree trunk collider (prevents ghosting through park trees!)
         const tr = 0.78 * sc;
         registerOpenWorldCollider(tx - tr, tx + tr, tz - tr, tz + tr, 9.0 * sc);
       });
@@ -6016,11 +6203,21 @@
         openWorldGroup.add(aoInst);
       }
 
-      // Ground-floor mullioned NYC storefront InstancedMeshes (2 draw calls)
+      // Ground-floor mullioned NYC storefront InstancedMeshes (PBR glass, dimmed in daytime, warm/cyan glow at night)
       const addStoreBatch = (arr, isWarm) => {
         if (!arr.length) return;
-        const mat = markDisposable(new THREE.MeshBasicMaterial({ map: getNycStorefrontTex(isWarm) }));
+        const stTex = getNycStorefrontTex(isWarm);
+        const mat = markDisposable(new THREE.MeshStandardMaterial({
+          map: stTex,
+          emissiveMap: stTex,
+          emissive: 0xffffff,
+          emissiveIntensity: currentTimeOfDay === 'day' ? 0.05 : (currentTimeOfDay === 'sunset' ? 0.45 : 0.82),
+          roughness: 0.28,
+          metalness: 0.30
+        }));
+        openWorldStorefrontMats.push(mat);
         const inst = new THREE.InstancedMesh(unitBox, mat, arr.length);
+        inst.frustumCulled = false;
         arr.forEach(([bx, bz, bw, bd], i) => {
           dummy.position.set(bx, 3.0, bz);
           dummy.scale.set(bw, 6.0, bd);
@@ -6420,55 +6617,62 @@
       ];
       realisticPierRamps.forEach(([x, z, yaw]) => addWorldJumpRamp(x, z, yaw));
 
-      // 2) 32 Real 3D GLB NYC Traffic Vehicles (12 Yellow Cabs, 8 Sedans/Hatch/SUVs, 6 Trucks/EMS/Fire, 6 NYPD Cruisers)
+      // 2) 96 Dense Real 3D GLB NYC Traffic Vehicles (3x GTA-density across Manhattan, Central Park, FiDi, DUMBO & Bridges)
       const loops = {
         midtown: [[-540, -520], [540, -520], [540, 220], [-540, 220]],
         core: [[-270, -520], [270, -520], [270, 560], [-270, 560]],
         island: [[-810, -1620], [810, -1620], [810, 1520], [-810, 1520]],
         fidi: [[-540, 560], [540, 560], [540, 1520], [-540, 1520]],
         uptown: [[-810, -1020], [810, -1020], [810, -520], [-810, -520]],
+        centralParkLoop: [[-270, -1620], [270, -1620], [270, -520], [-270, -520]],
         dumbo: [[1440, 260], [1720, 260], [1720, 1220], [1440, 1220]],
         brooklynBr: [[-270, 880], [1435, 880]],
         manhattanBr: [[-270, 560], [1435, 560]]
       };
-      const trafficDefs = [
-        // 12 Iconic NYC Yellow Cabs (taxi.glb)
-        { kind: 'taxi', arch: 'taxi', loop: loops.core, seg: 0, t: 0.15, dir: 1, speed: 18 },
-        { kind: 'taxi', arch: 'taxi', loop: loops.core, seg: 1, t: 0.42, dir: 1, speed: 17 },
-        { kind: 'taxi', arch: 'taxi', loop: loops.core, seg: 2, t: 0.25, dir: -1, speed: 19 },
-        { kind: 'taxi', arch: 'taxi', loop: loops.core, seg: 3, t: 0.68, dir: 1, speed: 18 },
-        { kind: 'taxi', arch: 'taxi', loop: loops.midtown, seg: 0, t: 0.62, dir: 1, speed: 19 },
-        { kind: 'taxi', arch: 'taxi', loop: loops.midtown, seg: 2, t: 0.48, dir: 1, speed: 17 },
-        { kind: 'taxi', arch: 'taxi', loop: loops.island, seg: 1, t: 0.22, dir: 1, speed: 23 },
-        { kind: 'taxi', arch: 'taxi', loop: loops.island, seg: 3, t: 0.55, dir: -1, speed: 22 },
-        { kind: 'taxi', arch: 'taxi', loop: loops.fidi, seg: 1, t: 0.35, dir: 1, speed: 18 },
-        { kind: 'taxi', arch: 'taxi', loop: loops.dumbo, seg: 1, t: 0.40, dir: 1, speed: 16 },
-        { kind: 'taxi', arch: 'taxi', loop: loops.brooklynBr, seg: 0, t: 0.72, dir: 1, speed: 20 },
-        { kind: 'taxi', arch: 'taxi', loop: loops.manhattanBr, seg: 0, t: 0.80, dir: -1, speed: 20 },
-        // 8 Civilian Vehicles (3 sedan.glb, 3 hatchback-sports.glb, 2 suv-luxury.glb)
-        { kind: 'sedan', arch: 'sedan', loop: loops.midtown, seg: 1, t: 0.72, dir: 1, speed: 18 },
-        { kind: 'sedan', arch: 'sedan', loop: loops.fidi, seg: 3, t: 0.62, dir: 1, speed: 17 },
-        { kind: 'sedan', arch: 'sedan', loop: loops.uptown, seg: 0, t: 0.35, dir: 1, speed: 19 },
-        { kind: 'sedan', arch: 'hatch', loop: loops.midtown, seg: 3, t: 0.30, dir: -1, speed: 18 },
-        { kind: 'sedan', arch: 'hatch', loop: loops.island, seg: 0, t: 0.45, dir: 1, speed: 22 },
-        { kind: 'sedan', arch: 'hatch', loop: loops.dumbo, seg: 3, t: 0.55, dir: 1, speed: 16 },
-        { kind: 'sedan', arch: 'suv', loop: loops.fidi, seg: 2, t: 0.50, dir: 1, speed: 17 },
-        { kind: 'sedan', arch: 'suv', loop: loops.brooklynBr, seg: 0, t: 0.86, dir: -1, speed: 19 },
-        // 6 Heavy Commercial & Emergency Vehicles (delivery first so kind==='bus' check hits 8.2m truck)
-        { kind: 'bus', arch: 'delivery', loop: loops.island, seg: 1, t: 0.62, dir: 1, speed: 14 },
-        { kind: 'bus', arch: 'delivery', loop: loops.midtown, seg: 2, t: 0.78, dir: 1, speed: 14 },
-        { kind: 'bus', arch: 'ambulance', loop: loops.core, seg: 3, t: 0.25, dir: 1, speed: 16 },
-        { kind: 'bus', arch: 'ambulance', loop: loops.uptown, seg: 2, t: 0.55, dir: 1, speed: 16 },
-        { kind: 'bus', arch: 'firetruck', loop: loops.brooklynBr, seg: 0, t: 0.62, dir: 1, speed: 15 },
-        { kind: 'bus', arch: 'firetruck', loop: loops.manhattanBr, seg: 0, t: 0.70, dir: 1, speed: 15 },
-        // 6 NYPD Cruisers (police.glb)
-        { kind: 'cruiser', arch: 'police', loop: loops.island, seg: 3, t: 0.25, dir: 1, speed: 23 },
-        { kind: 'cruiser', arch: 'police', loop: loops.fidi, seg: 3, t: 0.20, dir: -1, speed: 21 },
-        { kind: 'cruiser', arch: 'police', loop: loops.uptown, seg: 0, t: 0.75, dir: 1, speed: 21 },
-        { kind: 'cruiser', arch: 'police', loop: loops.core, seg: 1, t: 0.82, dir: 1, speed: 20 },
-        { kind: 'cruiser', arch: 'police', loop: loops.dumbo, seg: 2, t: 0.45, dir: 1, speed: 19 },
-        { kind: 'cruiser', arch: 'police', loop: loops.manhattanBr, seg: 0, t: 0.85, dir: -1, speed: 22 }
+      const trafficDefs = [];
+      const archPool = [
+        { kind: 'taxi', arch: 'taxi', speed: 18 },
+        { kind: 'taxi', arch: 'taxi', speed: 19 },
+        { kind: 'sedan', arch: 'sedan', speed: 18 },
+        { kind: 'sedan', arch: 'hatch', speed: 20 },
+        { kind: 'sedan', arch: 'suv', speed: 17 },
+        { kind: 'taxi', arch: 'taxi', speed: 17 },
+        { kind: 'cruiser', arch: 'police', speed: 21 },
+        { kind: 'bus', arch: 'delivery', speed: 14 },
+        { kind: 'sedan', arch: 'sedan', speed: 19 },
+        { kind: 'bus', arch: 'ambulance', speed: 16 },
+        { kind: 'sedan', arch: 'suv', speed: 18 },
+        { kind: 'bus', arch: 'firetruck', speed: 15 }
       ];
+      const populateLoop = (loop, count, baseSpeedBonus = 0, dirMode = 'mixed') => {
+        const segCount = loop.length === 2 ? 1 : loop.length;
+        for (let i = 0; i < count; i++) {
+          const tpl = archPool[(trafficDefs.length + i) % archPool.length];
+          const seg = i % segCount;
+          const slotInSeg = Math.floor(i / segCount);
+          const perSeg = Math.ceil(count / segCount);
+          const t = (slotInSeg + 0.35) / Math.max(1, perSeg);
+          const dir = dirMode === 'mixed' ? (i % 3 === 0 ? -1 : 1) : 1;
+          trafficDefs.push({
+            kind: tpl.kind,
+            arch: tpl.arch,
+            loop,
+            seg,
+            t: Math.min(0.92, Math.max(0.08, t)),
+            dir,
+            speed: tpl.speed + baseSpeedBonus
+          });
+        }
+      };
+      populateLoop(loops.core, 18, 0, 'mixed');
+      populateLoop(loops.midtown, 18, 0, 'mixed');
+      populateLoop(loops.island, 18, 3, 'mixed');
+      populateLoop(loops.fidi, 12, 0, 'mixed');
+      populateLoop(loops.centralParkLoop, 10, 0, 'mixed');
+      populateLoop(loops.uptown, 8, 1, 'mixed');
+      populateLoop(loops.dumbo, 6, -1, 'mixed');
+      populateLoop(loops.brooklynBr, 3, 2, 'mixed');
+      populateLoop(loops.manhattanBr, 3, 2, 'mixed');
 
       const ARCH_SPECS = {
         taxi: { model: 'taxi', len: 4.45, halfW: 1.08, halfL: 2.26, roof: 2.05, fbCol: 0xfacc15, wX: 0.92, fZ: 1.24, rZ: -1.24, wR: 0.36 },
@@ -6576,7 +6780,11 @@
       const taillightMesh = new THREE.InstancedMesh(markDisposable(new THREE.BoxGeometry(0.34, 0.16, 0.08)), markDisposable(new THREE.MeshBasicMaterial({ color: 0xef4444 })), openWorldTraffic.length * 2);
 
       allBatchMeshes.push(wheelLeftMesh, wheelRightMesh, shadowMesh, headlightMesh, taillightMesh);
-      allBatchMeshes.forEach((m) => openWorldGroup.add(m));
+      // CRITICAL: Disable origin-sphere frustum culling on all InstancedMeshes so NPC bodies/wheels never pop out!
+      allBatchMeshes.forEach((m) => {
+        m.frustumCulled = false;
+        openWorldGroup.add(m);
+      });
       owTrafficBatches = { bodies, wheelLeftMesh, wheelRightMesh, shadowMesh, headlightMesh, taillightMesh, realCarBodyMat, allBatchMeshes };
 
       // Ensure GLB traffic templates are loading and hot-swap geometry as each arrives
@@ -6963,6 +7171,7 @@
       openWorldSteamSystem = null;
       openWorldPhase4 = null;
       owTrafficSignalMats = null;
+      openWorldStorefrontMats = [];
 
       const sp = MANHATTAN_SPEC;
       const isl = sp.island;
@@ -7230,6 +7439,10 @@
         getLang: () => currentLang
       });
       openWorldGroup.add(openWorldPhase4.group);
+      // Prevent Three.js origin-sphere frustum culling pop-out on every Open-World InstancedMesh
+      openWorldGroup.traverse((obj) => {
+        if (obj && obj.isInstancedMesh) obj.frustumCulled = false;
+      });
       updatePhase4HudButtons();
     }
 
@@ -7295,31 +7508,20 @@
 
     function updateHudModeVisibility() {
       const isOW = currentGameMode === 'openworld';
+      document.body.classList.toggle('openworld-gta-ui', isOW);
+      const drawer = document.getElementById('ow-quick-menu-drawer');
+      if (drawer && !isOW) drawer.classList.remove('open');
       const rankSec = document.getElementById('hud-rank-section');
       const distBanner = document.getElementById('hud-district-banner');
       const recBadge = document.getElementById('hud-rec-badge');
-      const vehBtn = document.getElementById('hud-vehicle-btn');
       const sirenBtn = document.getElementById('hud-siren-btn');
-      const camBtn = document.getElementById('hud-cam-btn');
-      const todBtn = document.getElementById('hud-tod-btn');
-      const weatherBtn = document.getElementById('hud-weather-btn');
-      const raceBtn = document.getElementById('hud-race-btn');
-      const tpBtn = document.getElementById('hud-teleport-btn');
-      const menuBtn = document.getElementById('hud-menu-btn');
       if (rankSec) rankSec.style.display = isOW ? 'none' : '';
       if (distBanner) distBanner.style.display = isOW ? 'flex' : 'none';
       if (recBadge) recBadge.style.display = isOW ? 'none' : '';
-      if (vehBtn) vehBtn.style.display = isOW ? 'inline-block' : 'none';
       if (sirenBtn) {
         const hasSiren = !!(PLAYER_VEHICLES[currentPlayerVehicle] && PLAYER_VEHICLES[currentPlayerVehicle].hasSiren);
-        sirenBtn.style.display = (isOW && hasSiren) ? 'inline-block' : 'none';
+        sirenBtn.style.display = (isOW && hasSiren) ? 'block' : 'none';
       }
-      if (camBtn) camBtn.style.display = isOW ? 'inline-block' : 'none';
-      if (todBtn) todBtn.style.display = isOW ? 'inline-block' : 'none';
-      if (weatherBtn) weatherBtn.style.display = isOW ? 'inline-block' : 'none';
-      if (raceBtn) raceBtn.style.display = isOW ? 'inline-block' : 'none';
-      if (tpBtn) tpBtn.style.display = isOW ? 'inline-block' : 'none';
-      if (menuBtn) menuBtn.style.display = isOW ? 'inline-block' : 'none';
       updatePhase4HudButtons();
       const lapTotal = document.getElementById('hud-lap-total');
       const lapVal = document.getElementById('hud-lap-val');
@@ -7364,6 +7566,7 @@
       currentCameraMode = 'chase';
       currentWeatherMode = 'clear';
       openWorldBrickPodiumMats = [];
+      openWorldStorefrontMats = [];
       if (skyDomeMat && skyDomeMat.color) skyDomeMat.color.setHex(0xffffff);
       const gpFx = getPostFxPreset('night', false);
       renderer.toneMappingExposure = gpFx.exposure;
@@ -10956,12 +11159,14 @@
       document.querySelectorAll('.vehicle-chip-btn').forEach((b) => {
         b.classList.toggle('active', b.getAttribute('data-vehicle') === validKey);
       });
+      const owDict = OPEN_WORLD_I18N[currentLang] || OPEN_WORLD_I18N.kr;
+      const vehLabel = (owDict.vehicles && owDict.vehicles[validKey]) || owDict.hudVehicle || '🚗 차량 변경';
       const hudVehBtn = document.getElementById('hud-vehicle-btn');
       if (hudVehBtn) {
-        const owDict = OPEN_WORLD_I18N[currentLang] || OPEN_WORLD_I18N.kr;
-        const vehLabel = (owDict.vehicles && owDict.vehicles[validKey]) || owDict.hudVehicle || '🚗 차량 변경';
         hudVehBtn.textContent = owDict.vehicles && owDict.vehicles[validKey] ? `${vehLabel} [V]` : vehLabel;
       }
+      const owVehLbl = document.getElementById('ow-vehicle-label');
+      if (owVehLbl) owVehLbl.textContent = vehLabel;
       if (playerKart && typeof playerKart.setVehicleModel === 'function') {
         playerKart.setVehicleModel(validKey, false);
       }
@@ -11015,22 +11220,23 @@
       if (e.code === 'KeyG' && !e.repeat && currentGameMode === 'openworld') {
         cycleOpenWorldWeather();
       }
-      if (e.code === 'KeyF' && !e.repeat && currentGameMode === 'openworld' && openWorldPhase4) {
-        openWorldPhase4.toggleStreetRace();
-        updatePhase4HudButtons();
-      }
       if (e.code === 'KeyR' && currentGameMode === 'openworld' && gameState === 'RACING' && !e.repeat) {
         cycleOpenWorldTeleport();
       }
       if (e.code === 'Escape' && currentGameMode === 'openworld' && (gameState === 'RACING' || gameState === 'COUNTDOWN')) {
-        resetRace();
+        const drawer = document.getElementById('ow-quick-menu-drawer');
+        if (drawer && drawer.classList.contains('open')) {
+          drawer.classList.remove('open');
+        } else {
+          resetRace();
+        }
       }
       if (e.code === 'KeyM') {
         const isSoundOn = engineAudio.toggleMute();
         hudAudioBtn.textContent = I18N[currentLang].soundBtn(isSoundOn);
       }
       if (e.code === 'Space' || e.code === 'ControlLeft' || e.code === 'ControlRight') {
-        if (gameState === 'RACING') playerKart.triggerN2OBooster();
+        if (gameState === 'RACING' && currentGameMode !== 'openworld') playerKart.triggerN2OBooster();
       }
     });
     window.addEventListener('keyup', (e) => keys[e.code] = false);
@@ -11200,13 +11406,16 @@
         if (currentGameMode === 'openworld') cycleOpenWorldWeather();
       });
     }
-    const hudRaceBtnEl = document.getElementById('hud-race-btn');
-    if (hudRaceBtnEl) {
-      hudRaceBtnEl.addEventListener('click', (e) => {
+    const hudQuickMenuBtnEl = document.getElementById('hud-quick-menu-btn');
+    const owQuickMenuDrawerEl = document.getElementById('ow-quick-menu-drawer');
+    if (hudQuickMenuBtnEl && owQuickMenuDrawerEl) {
+      hudQuickMenuBtnEl.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (currentGameMode === 'openworld' && openWorldPhase4) {
-          openWorldPhase4.toggleStreetRace();
-          updatePhase4HudButtons();
+        owQuickMenuDrawerEl.classList.toggle('open');
+      });
+      window.addEventListener('click', (e) => {
+        if (owQuickMenuDrawerEl.classList.contains('open') && !owQuickMenuDrawerEl.contains(e.target) && e.target !== hudQuickMenuBtnEl) {
+          owQuickMenuDrawerEl.classList.remove('open');
         }
       });
     }
@@ -11395,21 +11604,6 @@
           }
         }
 
-        // Active Street Race Checkpoint gold beacon on minimap
-        if (openWorldPhase4) {
-          const acp = openWorldPhase4.getActiveCheckpoint();
-          if (acp) {
-            const cx = Math.max(6, Math.min(w - 6, mx(acp.x)));
-            const cy = Math.max(6, Math.min(h - 6, my(acp.z)));
-            mmCtx.fillStyle = '#facc15';
-            mmCtx.beginPath();
-            mmCtx.arc(cx, cy, 4.2, 0, Math.PI * 2);
-            mmCtx.fill();
-            mmCtx.strokeStyle = '#ffffff';
-            mmCtx.lineWidth = 1.4;
-            mmCtx.stroke();
-          }
-        }
 
         // Directional Cyan Player Arrow (rotated to heading)
         const px = mx(playerKart.pos.x);

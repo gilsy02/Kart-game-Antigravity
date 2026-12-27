@@ -91,14 +91,14 @@ export function getPostFxPreset(todKey, isOpenWorld) {
       roadEnvIntensity: 1.25
     };
   }
-  // day
+  // day (crisp dry sunlit asphalt, zero dark navy mirror glare)
   return {
-    bloomThreshold: 0.96,
-    bloomStrength: 0.16,
-    vignetteStrength: 0.14,
-    exposure: 1.06,
-    roadRoughness: 0.94,
-    roadEnvIntensity: 0.95
+    bloomThreshold: 0.98,
+    bloomStrength: 0.12,
+    vignetteStrength: 0.10,
+    exposure: 1.08,
+    roadRoughness: 0.96,
+    roadEnvIntensity: 0.36
   };
 }
 
@@ -154,6 +154,7 @@ export function createManhattanSteamSystem(THREE, softParticleSpriteTex, markDis
     metalness: 0.72
   }));
   const grateInst = new THREE.InstancedMesh(grateGeo, grateMat, ventCoords.length);
+  grateInst.frustumCulled = false;
 
   // 2) Iconic NYC orange ConEd steam chimney stack (1 draw call)
   const stackGeo = markDisposable(new THREE.CylinderGeometry(0.24, 0.28, 1.55, 10));
@@ -163,6 +164,7 @@ export function createManhattanSteamSystem(THREE, softParticleSpriteTex, markDis
     metalness: 0.15
   }));
   const stackInst = new THREE.InstancedMesh(stackGeo, stackMat, ventCoords.length);
+  stackInst.frustumCulled = false;
 
   const dummy = new THREE.Object3D();
   ventCoords.forEach(([vx, vz], i) => {

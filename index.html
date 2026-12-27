@@ -926,6 +926,26 @@
       color: #ffffff;
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
     }
+    .vehicle-select-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 92%;
+      max-width: 780px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(12, 20, 40, 0.78);
+      border: 1.5px solid rgba(255, 215, 0, 0.38);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .vehicle-chip-btn.active {
+      border-color: #ffd700;
+      background: linear-gradient(135deg, rgba(255, 193, 7, 0.30), rgba(255, 111, 0, 0.45));
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 193, 7, 0.45);
+    }
     #hud-district-banner {
       display: none;
       flex-direction: column;
@@ -1443,6 +1463,15 @@
         gap: 3px;
         margin-bottom: 6px;
       }
+      .vehicle-select-section {
+        gap: 3px;
+        margin-bottom: 6px;
+        padding: 5px 8px;
+      }
+      .vehicle-chip-btn {
+        padding: 3px 10px;
+        font-size: 10.5px;
+      }
       .drive-mode-title {
         font-size: 11px;
       }
@@ -1648,6 +1677,7 @@
         <div class="timing-row"><span class="timing-lbl" id="hud-lbl-3">BEST</span><span class="timing-val" id="hud-best-val">00:20:90</span></div>
       </div>
       <div class="hud-top-actions">
+        <button type="button" class="ow-hud-btn" id="hud-vehicle-btn">🚗 차량 변경 [V]</button>
         <button type="button" class="ow-hud-btn" id="hud-tod-btn">🌙 야경 [T]</button>
         <button type="button" class="ow-hud-btn" id="hud-teleport-btn">📍 명소 이동 [R]</button>
         <button type="button" class="ow-hud-btn" id="hud-menu-btn">🏠 메뉴 [ESC]</button>
@@ -1772,6 +1802,18 @@
           <button type="button" class="ow-chip-btn spawn-btn" data-spawn="brooklyn">🌉 브루클린 브리지</button>
           <button type="button" class="ow-chip-btn spawn-btn" data-spawn="wtc">🏛️ 원 월드 트레이드</button>
         </div>
+      </div>
+    </div>
+
+    <div class="vehicle-select-section" id="vehicle-select-section">
+      <div class="drive-mode-title" id="vehicle-select-title">🚗 플레이어 차량 선택 (주행 중 [V] 즉시 교체)</div>
+      <div class="ow-chip-row" id="vehicle-chip-row">
+        <button type="button" class="ow-chip-btn vehicle-chip-btn" data-vehicle="sedan-sports">🏎️ 스포츠 쿠페 GT</button>
+        <button type="button" class="ow-chip-btn vehicle-chip-btn" data-vehicle="race">🏁 슈퍼 레이스카</button>
+        <button type="button" class="ow-chip-btn vehicle-chip-btn" data-vehicle="suv-luxury">🚙 럭셔리 SUV</button>
+        <button type="button" class="ow-chip-btn vehicle-chip-btn" data-vehicle="police">🚓 NYPD 순찰차</button>
+        <button type="button" class="ow-chip-btn vehicle-chip-btn" data-vehicle="taxi">🚕 뉴욕 옐로우캡</button>
+        <button type="button" class="ow-chip-btn vehicle-chip-btn active" data-vehicle="kart-oobi">⚡ 클래식 카트</button>
       </div>
     </div>
 
@@ -4917,7 +4959,17 @@
         },
         hudTeleport: '📍 명소 이동 [R]',
         hudMenu: '🏠 메뉴 [ESC]',
-        controlsHint: '<strong>[↑][↓][←][→]</strong> 자유주행 &nbsp;|&nbsp; <strong>[SHIFT]</strong> 드리프트 & 3단계 스파크 &nbsp;|&nbsp; <strong>[SPACE]</strong> N2O 부스터<br><strong>[T]</strong> 야경·노을·낮 전환 &nbsp;|&nbsp; <strong>[R]</strong> 명소 순간이동 &nbsp;|&nbsp; <strong>[TAB]</strong> 전체 지도 &nbsp;|&nbsp; <strong>[ESC]</strong> 메뉴',
+        hudVehicle: '🚗 차량 변경 [V]',
+        selectVehicleTitle: '🚗 플레이어 차량 선택 (주행 중 [V] 즉시 교체)',
+        vehicles: {
+          'sedan-sports': '🏎️ 스포츠 쿠페 GT',
+          race: '🏁 슈퍼 레이스카',
+          'suv-luxury': '🚙 럭셔리 SUV',
+          police: '🚓 NYPD 순찰차',
+          taxi: '🚕 뉴욕 옐로우캡',
+          'kart-oobi': '⚡ 클래식 카트'
+        },
+        controlsHint: '<strong>[↑][↓][←][→]</strong> 자유주행 &nbsp;|&nbsp; <strong>[SHIFT]</strong> 드리프트 & 3단계 스파크 &nbsp;|&nbsp; <strong>[SPACE]</strong> N2O 부스터<br><strong>[V]</strong> 차량 변경 &nbsp;|&nbsp; <strong>[T]</strong> 야경·노을·낮 전환 &nbsp;|&nbsp; <strong>[R]</strong> 명소 순간이동 &nbsp;|&nbsp; <strong>[TAB]</strong> 전체 지도 &nbsp;|&nbsp; <strong>[ESC]</strong> 메뉴',
         freeRoamTag: 'FREE ROAM'
       },
       us: {
@@ -4936,7 +4988,17 @@
         },
         hudTeleport: '📍 Teleport [R]',
         hudMenu: '🏠 Menu [ESC]',
-        controlsHint: '<strong>[↑][↓][←][→]</strong> Drive &nbsp;|&nbsp; <strong>[SHIFT]</strong> Drift & Sparks &nbsp;|&nbsp; <strong>[SPACE]</strong> N2O Boost<br><strong>[T]</strong> Time of Day &nbsp;|&nbsp; <strong>[R]</strong> Fast Travel &nbsp;|&nbsp; <strong>[TAB]</strong> Full Map &nbsp;|&nbsp; <strong>[ESC]</strong> Menu',
+        hudVehicle: '🚗 Vehicle [V]',
+        selectVehicleTitle: '🚗 Select Vehicle (Press [V] in-game)',
+        vehicles: {
+          'sedan-sports': '🏎️ Sports Coupe GT',
+          race: '🏁 Super Race Car',
+          'suv-luxury': '🚙 Luxury SUV',
+          police: '🚓 NYPD Cruiser',
+          taxi: '🚕 NYC Yellow Cab',
+          'kart-oobi': '⚡ Classic Kart'
+        },
+        controlsHint: '<strong>[↑][↓][←][→]</strong> Drive &nbsp;|&nbsp; <strong>[SHIFT]</strong> Drift & Sparks &nbsp;|&nbsp; <strong>[SPACE]</strong> N2O Boost<br><strong>[V]</strong> Switch Vehicle &nbsp;|&nbsp; <strong>[T]</strong> Time of Day &nbsp;|&nbsp; <strong>[R]</strong> Fast Travel &nbsp;|&nbsp; <strong>[TAB]</strong> Full Map &nbsp;|&nbsp; <strong>[ESC]</strong> Menu',
         freeRoamTag: 'FREE ROAM'
       },
       mx: {
@@ -4955,7 +5017,17 @@
         },
         hudTeleport: '📍 Viajar [R]',
         hudMenu: '🏠 Menú [ESC]',
-        controlsHint: '<strong>[↑][↓][←][→]</strong> Conducir &nbsp;|&nbsp; <strong>[SHIFT]</strong> Derrape y Chispas &nbsp;|&nbsp; <strong>[SPACE]</strong> Nitro N2O<br><strong>[T]</strong> Día/Noche &nbsp;|&nbsp; <strong>[R]</strong> Viajar &nbsp;|&nbsp; <strong>[TAB]</strong> Mapa &nbsp;|&nbsp; <strong>[ESC]</strong> Menú',
+        hudVehicle: '🚗 Vehículo [V]',
+        selectVehicleTitle: '🚗 Elegir Vehículo (Tecla [V] en juego)',
+        vehicles: {
+          'sedan-sports': '🏎️ Coupé Deportivo GT',
+          race: '🏁 Auto de Carreras',
+          'suv-luxury': '🚙 SUV de Lujo',
+          police: '🚓 Patrulla NYPD',
+          taxi: '🚕 Taxi Amarillo NYC',
+          'kart-oobi': '⚡ Kart Clásico'
+        },
+        controlsHint: '<strong>[↑][↓][←][→]</strong> Conducir &nbsp;|&nbsp; <strong>[SHIFT]</strong> Derrape y Chispas &nbsp;|&nbsp; <strong>[SPACE]</strong> Nitro N2O<br><strong>[V]</strong> Cambiar Vehículo &nbsp;|&nbsp; <strong>[T]</strong> Día/Noche &nbsp;|&nbsp; <strong>[R]</strong> Viajar &nbsp;|&nbsp; <strong>[TAB]</strong> Mapa &nbsp;|&nbsp; <strong>[ESC]</strong> Menú',
         freeRoamTag: 'LIBRE'
       }
     };
@@ -5153,6 +5225,114 @@
       }, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2)
     ];
 
+    // Selective glass roughness maps (glass ~0.07 mirror reflection, stone/brick frames ~0.86 matte)
+    const gtaFacadeRoughnessTextures = [
+      makeCanvasTex(256, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#d8d8d8';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 22) {
+          for (let x = 4; x < w; x += 18) {
+            ctx.fillStyle = '#121212';
+            ctx.fillRect(x, y + 6, 13, 14);
+          }
+        }
+      }, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2),
+      makeCanvasTex(256, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#e0e0e0';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 28) {
+          for (let x = 10; x < w - 8; x += 26) {
+            ctx.fillStyle = '#181818';
+            ctx.fillRect(x, y + 9, 12, 13);
+          }
+        }
+      }, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2),
+      makeCanvasTex(256, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#e8e8e8';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 34) {
+          for (let x = 14; x < w - 12; x += 32) {
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(x, y + 9, 14, 18);
+          }
+        }
+      }, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2),
+      makeCanvasTex(256, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#cfcfcf';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 20) {
+          for (let x = 9; x < w - 4; x += 32) {
+            ctx.fillStyle = '#141414';
+            ctx.fillRect(x, y + 4, 20, 11);
+          }
+        }
+      }, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2)
+    ];
+
+    // Recessed window bevel normal maps aligned to all 4 architectural facade grids
+    const gtaFacadeNormalTextures = [
+      makeHeightNormalTex(256, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#d8d8d8';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 22) {
+          for (let x = 4; x < w; x += 18) {
+            ctx.fillStyle = '#484848';
+            ctx.fillRect(x, y + 6, 13, 14);
+          }
+        }
+      }, 1.25, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2),
+      makeHeightNormalTex(256, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#d8d8d8';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 28) {
+          for (let x = 10; x < w - 8; x += 26) {
+            ctx.fillStyle = '#444444';
+            ctx.fillRect(x, y + 9, 12, 13);
+          }
+        }
+      }, 1.35, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2),
+      makeHeightNormalTex(256, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#d8d8d8';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 34) {
+          for (let x = 14; x < w - 12; x += 32) {
+            ctx.fillStyle = '#404040';
+            ctx.fillRect(x, y + 9, 14, 18);
+          }
+        }
+      }, 1.40, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2),
+      makeHeightNormalTex(256, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#d8d8d8';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 20) {
+          for (let x = 9; x < w - 4; x += 32) {
+            ctx.fillStyle = '#484848';
+            ctx.fillRect(x, y + 4, 20, 11);
+          }
+        }
+      }, 1.25, THREE.RepeatWrapping, THREE.RepeatWrapping, 1, 2)
+    ];
+
+    const vehicleContactShadowTex = makeCanvasTex(128, 128, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      const rg = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.12, w * 0.5, h * 0.5, w * 0.48);
+      rg.addColorStop(0.0, 'rgba(0,0,0,0.88)');
+      rg.addColorStop(0.55, 'rgba(0,0,0,0.48)');
+      rg.addColorStop(1.0, 'rgba(0,0,0,0.0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, w, h);
+    }, THREE.ClampToEdgeWrapping, THREE.ClampToEdgeWrapping, 1, 1);
+
+    const buildingAoShadowTex = makeCanvasTex(128, 128, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      const rg = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.24, w * 0.5, h * 0.5, w * 0.50);
+      rg.addColorStop(0.0, 'rgba(0,0,0,0.72)');
+      rg.addColorStop(0.75, 'rgba(0,0,0,0.34)');
+      rg.addColorStop(1.0, 'rgba(0,0,0,0.0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, w, h);
+    }, THREE.ClampToEdgeWrapping, THREE.ClampToEdgeWrapping, 1, 1);
+
     // Realistic Construction / Pier Concrete Ramp Texture (no neon arcade glow)
     const concreteRampTex = makeCanvasTex(256, 256, (ctx, w, h) => {
       ctx.fillStyle = '#646b73';
@@ -5235,6 +5415,107 @@
 
     const todSkyDomeCache = {};
     const todEnvMapCache = {};
+    const todPhotoSkyCache = {};
+    const todPhotoEnvCache = {};
+    let waterPhotoNormalTex = null;
+    let parkPhotoGrassTex = null;
+    let brickPhotoDiffuseTex = null;
+    let brickPhotoBumpTex = null;
+    let brickPhotoRoughnessTex = null;
+    let openWorldParkGrassMat = null;
+    let openWorldBrickPodiumMats = [];
+    let openWorldPhotoAssetsStarted = false;
+
+    function initOpenWorldPhotographicAssets() {
+      if (openWorldPhotoAssetsStarted || typeof textureLoader === 'undefined' || !textureLoader) return;
+      openWorldPhotoAssetsStarted = true;
+      const skyFiles = {
+        night: 'textures/sky_night.jpg',
+        sunset: 'textures/sky_sunset.jpg',
+        day: 'textures/sky_day.jpg'
+      };
+      Object.entries(skyFiles).forEach(([todKey, url]) => {
+        try {
+          textureLoader.load(url, (tex) => {
+            if (!tex || !tex.image) return;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.mapping = THREE.EquirectangularReflectionMapping;
+            todPhotoSkyCache[todKey] = tex;
+            if (typeof renderer.getContext === 'function' && typeof THREE.PMREMGenerator === 'function') {
+              try {
+                if (!pmremGenerator) {
+                  pmremGenerator = new THREE.PMREMGenerator(renderer);
+                  if (typeof pmremGenerator.compileEquirectangularShader === 'function') {
+                    pmremGenerator.compileEquirectangularShader();
+                  }
+                }
+                todPhotoEnvCache[todKey] = pmremGenerator.fromEquirectangular(tex).texture;
+              } catch (e) {}
+            }
+            if (currentGameMode === 'openworld' && currentTimeOfDay === todKey) {
+              applyTimeOfDay(currentTimeOfDay);
+            }
+          }, undefined, () => {});
+        } catch (e) {}
+      });
+
+      try {
+        textureLoader.load('textures/waternormals.jpg', (tex) => {
+          if (!tex || !tex.image) return;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(36, 36);
+          waterPhotoNormalTex = tex;
+          if (openWorldWaterMat) {
+            openWorldWaterMat.normalMap = tex;
+            openWorldWaterMat.needsUpdate = true;
+          }
+        }, undefined, () => {});
+      } catch (e) {}
+
+      try {
+        textureLoader.load('textures/grass.jpg', (tex) => {
+          if (!tex || !tex.image) return;
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(18, 26);
+          parkPhotoGrassTex = tex;
+          if (openWorldParkGrassMat) {
+            openWorldParkGrassMat.map = tex;
+            openWorldParkGrassMat.needsUpdate = true;
+          }
+        }, undefined, () => {});
+      } catch (e) {}
+
+      try {
+        textureLoader.load('textures/brick_diffuse.jpg', (tex) => {
+          if (!tex || !tex.image) return;
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(2, 3);
+          brickPhotoDiffuseTex = tex;
+          openWorldBrickPodiumMats.forEach((m) => { m.map = tex; m.needsUpdate = true; });
+        }, undefined, () => {});
+        textureLoader.load('textures/brick_bump.jpg', (tex) => {
+          if (!tex || !tex.image) return;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(2, 3);
+          brickPhotoBumpTex = tex;
+          openWorldBrickPodiumMats.forEach((m) => { m.bumpMap = tex; m.bumpScale = 0.14; m.needsUpdate = true; });
+        }, undefined, () => {});
+        textureLoader.load('textures/brick_roughness.jpg', (tex) => {
+          if (!tex || !tex.image) return;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(2, 3);
+          brickPhotoRoughnessTex = tex;
+          openWorldBrickPodiumMats.forEach((m) => { m.roughnessMap = tex; m.roughness = 1.0; m.needsUpdate = true; });
+        }, undefined, () => {});
+      } catch (e) {}
+    }
 
     function getOpenWorldSkyDomeTexture(todKey) {
       if (todSkyDomeCache[todKey]) return todSkyDomeCache[todKey];
@@ -5315,9 +5596,10 @@
         p.sunOffset[1],
         dirLight.target.position.z + p.sunOffset[2]
       );
-      skyDomeMat.map = getOpenWorldSkyDomeTexture(currentTimeOfDay);
+      skyDomeMat.map = todPhotoSkyCache[currentTimeOfDay] || getOpenWorldSkyDomeTexture(currentTimeOfDay);
+      skyDomeMat.color.setHex(currentTimeOfDay === 'night' ? 0xdbeafe : (currentTimeOfDay === 'sunset' ? 0xffe8d6 : 0xffffff));
       skyDomeMat.needsUpdate = true;
-      const envTex = getOpenWorldEnvironmentMap(currentTimeOfDay);
+      const envTex = todPhotoEnvCache[currentTimeOfDay] || getOpenWorldEnvironmentMap(currentTimeOfDay);
       if (envTex) scene.environment = envTex;
 
       celestialMesh.material.color.setHex(p.celestialCol);
@@ -5709,9 +5991,14 @@
     function buildManhattanBuildings() {
       const sp = MANHATTAN_SPEC;
       const bSlots = [[], [], [], []];
+      const podiumLimestone = [];
+      const podiumBrick = [];
+      const aoAprons = [];
       const storeWarm = [];
       const storeCyan = [];
       const roofCaps = [];
+      const waterTowers = [];
+      const faaBeacons = [];
       const lampCoords = [];
       const trafficLightCoords = [];
       const hydrantCoords = [];
@@ -5788,25 +6075,49 @@
                 slot = rand() > 0.5 ? 1 : 2;
               }
 
-              bSlots[slot].push([bx, bz, bw, bh, bd]);
+              // 1916 NYC Zoning Setback Architecture: tall towers rise from wider stone/brick podiums
+              const isSetback = bh > 48;
+              if (isSetback) {
+                const podH = 14 + (slot % 2) * 5;
+                if (slot === 2) podiumBrick.push([bx, bz, bw, podH, bd]);
+                else podiumLimestone.push([bx, bz, bw, podH, bd]);
+                bSlots[slot].push([bx, bz, bw * 0.82, bh, bd * 0.82]);
+              } else {
+                bSlots[slot].push([bx, bz, bw, bh, bd]);
+              }
+              aoAprons.push([bx, bz, bw + 3.4, bd + 3.4]);
               if (rand() > 0.48) storeWarm.push([bx, bz, bw + 0.5, bd + 0.5]);
               else storeCyan.push([bx, bz, bw + 0.5, bd + 0.5]);
-              if (rand() > 0.30) roofCaps.push([bx, bh, bz, bw * 0.52, bd * 0.52, 4 + rand() * 10]);
+              if (rand() > 0.30) {
+                const capScale = isSetback ? 0.44 : 0.52;
+                roofCaps.push([bx, bh, bz, bw * capScale, bd * capScale, 4 + rand() * 10]);
+              }
+              if (bh > 32 && bh < 68 && rand() > 0.55) {
+                waterTowers.push([bx + bw * 0.18, bh, bz - bd * 0.18]);
+              }
+              if (bh > 92) {
+                faaBeacons.push([bx, bh + 12.0, bz]);
+              }
               registerOpenWorldCollider(bx - bw * 0.5, bx + bw * 0.5, bz - bd * 0.5, bz + bd * 0.5, bh);
             }
           }
         }
       }
 
-      // 4 Batched Realistic GTA Building Facade InstancedMeshes (4 draw calls total!)
+      // 4 Batched Realistic GTA Building Facade InstancedMeshes with Selective Glass Roughness + Normal Maps
       const unitBox = markDisposable(new THREE.BoxGeometry(1, 1, 1));
       const dummy = new THREE.Object3D();
-      const facadeMats = [
-        markDisposable(new THREE.MeshStandardMaterial({ map: gtaFacadeTextures[0], roughness: 0.24, metalness: 0.58, envMapIntensity: 1.4 })),
-        markDisposable(new THREE.MeshStandardMaterial({ map: gtaFacadeTextures[1], roughness: 0.70, metalness: 0.12, envMapIntensity: 0.8 })),
-        markDisposable(new THREE.MeshStandardMaterial({ map: gtaFacadeTextures[2], roughness: 0.84, metalness: 0.06, envMapIntensity: 0.55 })),
-        markDisposable(new THREE.MeshStandardMaterial({ map: gtaFacadeTextures[3], roughness: 0.38, metalness: 0.42, envMapIntensity: 1.15 }))
-      ];
+      const facadeEnvInts = [1.85, 1.35, 1.15, 1.65];
+      const facadeMetalness = [0.62, 0.14, 0.08, 0.48];
+      const facadeMats = [0, 1, 2, 3].map((idx) => markDisposable(new THREE.MeshStandardMaterial({
+        map: gtaFacadeTextures[idx],
+        roughnessMap: gtaFacadeRoughnessTextures[idx],
+        normalMap: gtaFacadeNormalTextures[idx],
+        normalScale: new THREE.Vector2(0.65, 0.65),
+        roughness: 1.0,
+        metalness: facadeMetalness[idx],
+        envMapIntensity: facadeEnvInts[idx]
+      })));
       bSlots.forEach((arr, idx) => {
         if (!arr.length) return;
         const inst = new THREE.InstancedMesh(unitBox, facadeMats[idx], arr.length);
@@ -5821,6 +6132,59 @@
         inst.instanceMatrix.needsUpdate = true;
         openWorldGroup.add(inst);
       });
+
+      // Architectural setback podiums (limestone + photographic brick)
+      openWorldBrickPodiumMats = [];
+      const addPodiumBatch = (arr, isBrick) => {
+        if (!arr.length) return;
+        const mat = markDisposable(new THREE.MeshStandardMaterial({
+          map: isBrick ? (brickPhotoDiffuseTex || gtaFacadeTextures[2]) : gtaFacadeTextures[1],
+          bumpMap: isBrick ? brickPhotoBumpTex : null,
+          bumpScale: isBrick && brickPhotoBumpTex ? 0.14 : 0,
+          roughnessMap: isBrick ? (brickPhotoRoughnessTex || gtaFacadeRoughnessTextures[2]) : gtaFacadeRoughnessTextures[1],
+          roughness: 1.0,
+          metalness: isBrick ? 0.04 : 0.10,
+          envMapIntensity: isBrick ? 0.85 : 1.05
+        }));
+        if (isBrick) openWorldBrickPodiumMats.push(mat);
+        const inst = new THREE.InstancedMesh(unitBox, mat, arr.length);
+        inst.receiveShadow = true;
+        arr.forEach(([bx, bz, bw, ph, bd], i) => {
+          dummy.position.set(bx, ph * 0.5, bz);
+          dummy.scale.set(bw, ph, bd);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          inst.setMatrixAt(i, dummy.matrix);
+        });
+        inst.instanceMatrix.needsUpdate = true;
+        openWorldGroup.add(inst);
+      };
+      addPodiumBatch(podiumLimestone, false);
+      addPodiumBatch(podiumBrick, true);
+
+      // Ground ambient-occlusion shadow aprons around every building base (1 draw call)
+      if (aoAprons.length) {
+        const aoGeo = markDisposable(new THREE.PlaneGeometry(1, 1));
+        aoGeo.rotateX(-Math.PI / 2);
+        const aoMat = markDisposable(new THREE.MeshBasicMaterial({
+          map: buildingAoShadowTex,
+          transparent: true,
+          opacity: 0.48,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1
+        }));
+        const aoInst = new THREE.InstancedMesh(aoGeo, aoMat, aoAprons.length);
+        aoAprons.forEach(([bx, bz, aw, ad], i) => {
+          dummy.position.set(bx, 0.020, bz);
+          dummy.scale.set(aw, 1, ad);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          aoInst.setMatrixAt(i, dummy.matrix);
+        });
+        aoInst.instanceMatrix.needsUpdate = true;
+        openWorldGroup.add(aoInst);
+      }
 
       // Ground-floor mullioned NYC storefront InstancedMeshes (2 draw calls)
       const addStoreBatch = (arr, isWarm) => {
@@ -5840,7 +6204,7 @@
       addStoreBatch(storeWarm, true);
       addStoreBatch(storeCyan, false);
 
-      // Rooftop mechanical penthouses & classic NYC water towers (1 draw call)
+      // Rooftop mechanical penthouses (1 draw call)
       if (roofCaps.length) {
         const capMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72, metalness: 0.35 }));
         const capInst = new THREE.InstancedMesh(unitBox, capMat, roofCaps.length);
@@ -5853,6 +6217,84 @@
         });
         capInst.instanceMatrix.needsUpdate = true;
         openWorldGroup.add(capInst);
+      }
+
+      // Classic NYC rooftop cedar water towers (1 draw call)
+      if (waterTowers.length) {
+        const wtGeo = markDisposable(new THREE.CylinderGeometry(2.1, 2.2, 4.6, 8));
+        const wtMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x8b6f4e, roughness: 0.88, metalness: 0.05 }));
+        const wtInst = new THREE.InstancedMesh(wtGeo, wtMat, waterTowers.length);
+        waterTowers.forEach(([wx, wh, wz], i) => {
+          dummy.position.set(wx, wh + 3.8, wz);
+          dummy.scale.set(1, 1, 1);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          wtInst.setMatrixAt(i, dummy.matrix);
+        });
+        wtInst.instanceMatrix.needsUpdate = true;
+        openWorldGroup.add(wtInst);
+      }
+
+      // Red FAA aviation beacons atop tall skyscrapers (1 draw call)
+      if (faaBeacons.length) {
+        const bcGeo = markDisposable(new THREE.SphereGeometry(0.95, 6, 5));
+        const bcMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0xff1744 }));
+        const bcInst = new THREE.InstancedMesh(bcGeo, bcMat, faaBeacons.length);
+        faaBeacons.forEach(([fx, fy, fz], i) => {
+          dummy.position.set(fx, fy, fz);
+          dummy.scale.set(1, 1, 1);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          bcInst.setMatrixAt(i, dummy.matrix);
+        });
+        bcInst.instanceMatrix.needsUpdate = true;
+        openWorldGroup.add(bcInst);
+      }
+
+      // Raised 3D granite sidewalk curb borders along avenues and cross-streets (1 draw call)
+      const curbSegs = [];
+      for (const ax of sp.avenues) {
+        for (let si = 0; si < sp.streets.length - 1; si++) {
+          const zA = sp.streets[si] + 15.5;
+          const zB = sp.streets[si + 1] - 15.5;
+          if (ax === 0 && zB < -515) continue;
+          const segLen = zB - zA;
+          if (segLen < 12) continue;
+          const midZ = (zA + zB) * 0.5;
+          for (const side of [-1, 1]) {
+            const cx = ax + side * 12.25;
+            if (distToSegment2D(cx, midZ, sp.broadwayA.x, sp.broadwayA.z, sp.broadwayB.x, sp.broadwayB.z) < 28) continue;
+            curbSegs.push([cx, midZ, 0.48, segLen]);
+          }
+        }
+      }
+      for (const sz of sp.streets) {
+        for (let ai = 0; ai < sp.avenues.length - 1; ai++) {
+          const xA = sp.avenues[ai] + 15.5;
+          const xB = sp.avenues[ai + 1] - 15.5;
+          const segLen = xB - xA;
+          if (segLen < 12) continue;
+          const midX = (xA + xB) * 0.5;
+          for (const side of [-1, 1]) {
+            const cz = sz + side * 12.25;
+            if (distToSegment2D(midX, cz, sp.broadwayA.x, sp.broadwayA.z, sp.broadwayB.x, sp.broadwayB.z) < 28) continue;
+            curbSegs.push([midX, cz, segLen, 0.48]);
+          }
+        }
+      }
+      if (curbSegs.length) {
+        const curbMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x8b939e, roughness: 0.72, metalness: 0.08 }));
+        const curbInst = new THREE.InstancedMesh(unitBox, curbMat, curbSegs.length);
+        curbInst.receiveShadow = true;
+        curbSegs.forEach(([cx, cz, sx, sz], i) => {
+          dummy.position.set(cx, 0.10, cz);
+          dummy.scale.set(sx, 0.20, sz);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          curbInst.setMatrixAt(i, dummy.matrix);
+        });
+        curbInst.instanceMatrix.needsUpdate = true;
+        openWorldGroup.add(curbInst);
       }
 
       // Realistic Cobra-Head Avenue Streetlamps & Red NYC Fire Hydrants (WITH SOLID POLE COLLIDERS!)
@@ -6155,7 +6597,7 @@
       ];
       realisticPierRamps.forEach(([x, z, yaw]) => addWorldJumpRamp(x, z, yaw));
 
-      // 2) 32 Realistic Multi-Part GTA NYC Traffic Vehicles (14 Taxis, 6 Civilian Sedans, 6 MTA Buses, 6 NYPD Cruisers)
+      // 2) 32 Real 3D GLB NYC Traffic Vehicles (12 Yellow Cabs, 8 Sedans/Hatch/SUVs, 6 Trucks/EMS/Fire, 6 NYPD Cruisers)
       const loops = {
         midtown: [[-540, -520], [540, -520], [540, 220], [-540, 220]],
         core: [[-270, -520], [270, -520], [270, 560], [-270, 560]],
@@ -6167,113 +6609,323 @@
         manhattanBr: [[-270, 560], [1435, 560]]
       };
       const trafficDefs = [
-        // 14 Iconic NYC Yellow Cabs
-        { kind: 'taxi', loop: loops.core, seg: 0, t: 0.15, dir: 1, speed: 18 },
-        { kind: 'taxi', loop: loops.core, seg: 1, t: 0.42, dir: 1, speed: 17 },
-        { kind: 'taxi', loop: loops.core, seg: 2, t: 0.25, dir: -1, speed: 19 },
-        { kind: 'taxi', loop: loops.core, seg: 3, t: 0.68, dir: 1, speed: 18 },
-        { kind: 'taxi', loop: loops.midtown, seg: 0, t: 0.62, dir: 1, speed: 19 },
-        { kind: 'taxi', loop: loops.midtown, seg: 2, t: 0.48, dir: 1, speed: 17 },
-        { kind: 'taxi', loop: loops.island, seg: 1, t: 0.22, dir: 1, speed: 23 },
-        { kind: 'taxi', loop: loops.island, seg: 3, t: 0.55, dir: -1, speed: 22 },
-        { kind: 'taxi', loop: loops.fidi, seg: 1, t: 0.35, dir: 1, speed: 18 },
-        { kind: 'taxi', loop: loops.fidi, seg: 3, t: 0.62, dir: 1, speed: 17 },
-        { kind: 'taxi', loop: loops.uptown, seg: 0, t: 0.35, dir: 1, speed: 19 },
-        { kind: 'taxi', loop: loops.dumbo, seg: 1, t: 0.40, dir: 1, speed: 16 },
-        { kind: 'taxi', loop: loops.brooklynBr, seg: 0, t: 0.72, dir: 1, speed: 20 },
-        { kind: 'taxi', loop: loops.manhattanBr, seg: 0, t: 0.80, dir: -1, speed: 20 },
-        // 6 Civilian Sedans & SUVs
-        { kind: 'sedan', loop: loops.midtown, seg: 1, t: 0.72, dir: 1, speed: 18 },
-        { kind: 'sedan', loop: loops.midtown, seg: 3, t: 0.30, dir: -1, speed: 18 },
-        { kind: 'sedan', loop: loops.island, seg: 0, t: 0.45, dir: 1, speed: 22 },
-        { kind: 'sedan', loop: loops.fidi, seg: 2, t: 0.50, dir: 1, speed: 17 },
-        { kind: 'sedan', loop: loops.dumbo, seg: 3, t: 0.55, dir: 1, speed: 16 },
-        { kind: 'sedan', loop: loops.brooklynBr, seg: 0, t: 0.86, dir: -1, speed: 19 },
-        // 6 MTA NYC City Buses (9.2m real-length coaches)
-        { kind: 'bus', loop: loops.island, seg: 1, t: 0.62, dir: 1, speed: 14 },
-        { kind: 'bus', loop: loops.midtown, seg: 2, t: 0.78, dir: 1, speed: 14 },
-        { kind: 'bus', loop: loops.core, seg: 3, t: 0.25, dir: 1, speed: 14 },
-        { kind: 'bus', loop: loops.uptown, seg: 2, t: 0.55, dir: 1, speed: 15 },
-        { kind: 'bus', loop: loops.brooklynBr, seg: 0, t: 0.62, dir: 1, speed: 15 },
-        { kind: 'bus', loop: loops.manhattanBr, seg: 0, t: 0.70, dir: 1, speed: 15 },
-        // 6 NYPD Cruisers
-        { kind: 'cruiser', loop: loops.island, seg: 3, t: 0.25, dir: 1, speed: 23 },
-        { kind: 'cruiser', loop: loops.fidi, seg: 3, t: 0.20, dir: -1, speed: 21 },
-        { kind: 'cruiser', loop: loops.uptown, seg: 0, t: 0.75, dir: 1, speed: 21 },
-        { kind: 'cruiser', loop: loops.core, seg: 1, t: 0.82, dir: 1, speed: 20 },
-        { kind: 'cruiser', loop: loops.dumbo, seg: 2, t: 0.45, dir: 1, speed: 19 },
-        { kind: 'cruiser', loop: loops.manhattanBr, seg: 0, t: 0.85, dir: -1, speed: 22 }
+        // 12 Iconic NYC Yellow Cabs (taxi.glb)
+        { kind: 'taxi', arch: 'taxi', loop: loops.core, seg: 0, t: 0.15, dir: 1, speed: 18 },
+        { kind: 'taxi', arch: 'taxi', loop: loops.core, seg: 1, t: 0.42, dir: 1, speed: 17 },
+        { kind: 'taxi', arch: 'taxi', loop: loops.core, seg: 2, t: 0.25, dir: -1, speed: 19 },
+        { kind: 'taxi', arch: 'taxi', loop: loops.core, seg: 3, t: 0.68, dir: 1, speed: 18 },
+        { kind: 'taxi', arch: 'taxi', loop: loops.midtown, seg: 0, t: 0.62, dir: 1, speed: 19 },
+        { kind: 'taxi', arch: 'taxi', loop: loops.midtown, seg: 2, t: 0.48, dir: 1, speed: 17 },
+        { kind: 'taxi', arch: 'taxi', loop: loops.island, seg: 1, t: 0.22, dir: 1, speed: 23 },
+        { kind: 'taxi', arch: 'taxi', loop: loops.island, seg: 3, t: 0.55, dir: -1, speed: 22 },
+        { kind: 'taxi', arch: 'taxi', loop: loops.fidi, seg: 1, t: 0.35, dir: 1, speed: 18 },
+        { kind: 'taxi', arch: 'taxi', loop: loops.dumbo, seg: 1, t: 0.40, dir: 1, speed: 16 },
+        { kind: 'taxi', arch: 'taxi', loop: loops.brooklynBr, seg: 0, t: 0.72, dir: 1, speed: 20 },
+        { kind: 'taxi', arch: 'taxi', loop: loops.manhattanBr, seg: 0, t: 0.80, dir: -1, speed: 20 },
+        // 8 Civilian Vehicles (3 sedan.glb, 3 hatchback-sports.glb, 2 suv-luxury.glb)
+        { kind: 'sedan', arch: 'sedan', loop: loops.midtown, seg: 1, t: 0.72, dir: 1, speed: 18 },
+        { kind: 'sedan', arch: 'sedan', loop: loops.fidi, seg: 3, t: 0.62, dir: 1, speed: 17 },
+        { kind: 'sedan', arch: 'sedan', loop: loops.uptown, seg: 0, t: 0.35, dir: 1, speed: 19 },
+        { kind: 'sedan', arch: 'hatch', loop: loops.midtown, seg: 3, t: 0.30, dir: -1, speed: 18 },
+        { kind: 'sedan', arch: 'hatch', loop: loops.island, seg: 0, t: 0.45, dir: 1, speed: 22 },
+        { kind: 'sedan', arch: 'hatch', loop: loops.dumbo, seg: 3, t: 0.55, dir: 1, speed: 16 },
+        { kind: 'sedan', arch: 'suv', loop: loops.fidi, seg: 2, t: 0.50, dir: 1, speed: 17 },
+        { kind: 'sedan', arch: 'suv', loop: loops.brooklynBr, seg: 0, t: 0.86, dir: -1, speed: 19 },
+        // 6 Heavy Commercial & Emergency Vehicles (delivery first so kind==='bus' check hits 8.2m truck)
+        { kind: 'bus', arch: 'delivery', loop: loops.island, seg: 1, t: 0.62, dir: 1, speed: 14 },
+        { kind: 'bus', arch: 'delivery', loop: loops.midtown, seg: 2, t: 0.78, dir: 1, speed: 14 },
+        { kind: 'bus', arch: 'ambulance', loop: loops.core, seg: 3, t: 0.25, dir: 1, speed: 16 },
+        { kind: 'bus', arch: 'ambulance', loop: loops.uptown, seg: 2, t: 0.55, dir: 1, speed: 16 },
+        { kind: 'bus', arch: 'firetruck', loop: loops.brooklynBr, seg: 0, t: 0.62, dir: 1, speed: 15 },
+        { kind: 'bus', arch: 'firetruck', loop: loops.manhattanBr, seg: 0, t: 0.70, dir: 1, speed: 15 },
+        // 6 NYPD Cruisers (police.glb)
+        { kind: 'cruiser', arch: 'police', loop: loops.island, seg: 3, t: 0.25, dir: 1, speed: 23 },
+        { kind: 'cruiser', arch: 'police', loop: loops.fidi, seg: 3, t: 0.20, dir: -1, speed: 21 },
+        { kind: 'cruiser', arch: 'police', loop: loops.uptown, seg: 0, t: 0.75, dir: 1, speed: 21 },
+        { kind: 'cruiser', arch: 'police', loop: loops.core, seg: 1, t: 0.82, dir: 1, speed: 20 },
+        { kind: 'cruiser', arch: 'police', loop: loops.dumbo, seg: 2, t: 0.45, dir: 1, speed: 19 },
+        { kind: 'cruiser', arch: 'police', loop: loops.manhattanBr, seg: 0, t: 0.85, dir: -1, speed: 22 }
       ];
 
-      const counts = { taxi: 0, sedan: 0, bus: 0, cruiser: 0 };
-      let totalWheels = 0;
+      const ARCH_SPECS = {
+        taxi: { model: 'taxi', len: 4.45, halfW: 1.08, halfL: 2.26, roof: 2.05, fbCol: 0xfacc15, wX: 0.92, fZ: 1.24, rZ: -1.24, wR: 0.36 },
+        sedan: { model: 'sedan', len: 4.40, halfW: 1.08, halfL: 2.24, roof: 1.95, fbCol: 0x3b82f6, wX: 0.92, fZ: 1.22, rZ: -1.22, wR: 0.36 },
+        hatch: { model: 'hatchback-sports', len: 4.25, halfW: 1.04, halfL: 2.16, roof: 1.85, fbCol: 0xef4444, wX: 0.88, fZ: 1.18, rZ: -1.18, wR: 0.35 },
+        suv: { model: 'suv-luxury', len: 4.55, halfW: 1.12, halfL: 2.30, roof: 2.25, fbCol: 0x334155, wX: 0.96, fZ: 1.28, rZ: -1.28, wR: 0.38 },
+        delivery: { model: 'delivery', len: 8.20, halfW: 1.28, halfL: 4.15, roof: 3.40, fbCol: 0xe2e8f0, wX: 1.08, fZ: 2.55, rZ: -1.55, wR: 0.44 },
+        ambulance: { model: 'ambulance', len: 6.40, halfW: 1.22, halfL: 3.25, roof: 3.10, fbCol: 0xf8fafc, wX: 1.04, fZ: 1.95, rZ: -1.25, wR: 0.42 },
+        firetruck: { model: 'firetruck', len: 8.40, halfW: 1.28, halfL: 4.25, roof: 3.20, fbCol: 0xdc2626, wX: 1.08, fZ: 2.60, rZ: -1.60, wR: 0.44 },
+        police: { model: 'police', len: 4.55, halfW: 1.08, halfL: 2.30, roof: 2.05, fbCol: 0x1d4ed8, wX: 0.94, fZ: 1.26, rZ: -1.26, wR: 0.36 }
+      };
+
+      const archCounts = { taxi: 0, sedan: 0, hatch: 0, suv: 0, delivery: 0, ambulance: 0, firetruck: 0, police: 0 };
+      let totalLeftWheels = 0;
+      let totalRightWheels = 0;
       trafficDefs.forEach((d, idx) => {
-        const slot = counts[d.kind]++;
-        const isBus = d.kind === 'bus';
-        const wheelStart = totalWheels;
-        const wheelCount = isBus ? 6 : 4;
-        totalWheels += wheelCount;
+        const slot = archCounts[d.arch]++;
+        const spec = ARCH_SPECS[d.arch];
+        const leftStart = totalLeftWheels;
+        const rightStart = totalRightWheels;
+        totalLeftWheels += 2;
+        totalRightWheels += 2;
         openWorldTraffic.push({
-          idx, kind: d.kind, slot, loop: d.loop, seg: d.seg, t: d.t, dir: d.dir, speed: d.speed,
+          idx, kind: d.kind, arch: d.arch, slot, loop: d.loop, seg: d.seg, t: d.t, dir: d.dir, speed: d.speed,
           isShuttle: d.loop.length === 2,
           x: 0, y: 0, z: 0, dirX: 0, dirZ: 1, heading: 0, pitch: 0,
-          halfW: isBus ? 1.35 : 1.08,
-          halfL: isBus ? 4.65 : 2.30,
-          halfRadius: isBus ? 2.6 : 1.8,
-          wheelStart, wheelCount,
+          halfW: spec.halfW,
+          halfL: spec.halfL,
+          roofClear: spec.roof,
+          wheelX: spec.wX, frontZ: spec.fZ, rearZ: spec.rZ, wheelRadius: spec.wR,
+          wheelSpin: 0,
+          leftWheelStart: leftStart, rightWheelStart: rightStart,
           hitPauseTimer: 0
         });
       });
 
-      const unitBox = markDisposable(new THREE.BoxGeometry(1, 1, 1));
-      const wheelGeo = markDisposable(new THREE.CylinderGeometry(0.42, 0.42, 0.30, 8));
-      wheelGeo.rotateZ(Math.PI / 2);
+      const fallbackBodyMat = (fbCol) => markDisposable(new THREE.MeshPhysicalMaterial({
+        map: sharedColormapTexture,
+        color: fbCol,
+        roughness: 0.24,
+        metalness: 0.28,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.09,
+        envMapIntensity: 1.60
+      }));
+      const realCarBodyMat = markDisposable(new THREE.MeshPhysicalMaterial({
+        map: sharedColormapTexture,
+        color: 0xffffff,
+        roughness: 0.23,
+        metalness: 0.28,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.09,
+        envMapIntensity: 1.60
+      }));
+      const fallbackBoxGeo = (spec) => {
+        const g = markDisposable(new THREE.BoxGeometry(spec.halfW * 1.9, Math.max(1.2, spec.roof * 0.72), spec.halfL * 1.92));
+        g.translate(0, Math.max(0.6, spec.roof * 0.36) + 0.35, 0);
+        return g;
+      };
+      const fallbackWheelGeo = markDisposable(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 10));
+      fallbackWheelGeo.rotateZ(Math.PI / 2);
+      const wheelSharedMat = markDisposable(new THREE.MeshStandardMaterial({
+        map: sharedColormapTexture,
+        color: 0xffffff,
+        roughness: 0.74,
+        metalness: 0.20,
+        envMapIntensity: 0.65
+      }));
 
-      const taxiBody = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.26, metalness: 0.30 })), counts.taxi);
-      const taxiCab = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.14, metalness: 0.72 })), counts.taxi);
-      const taxiSign = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshBasicMaterial({ color: 0xfef3c7 })), counts.taxi);
+      const bodies = {};
+      const allBatchMeshes = [];
+      Object.keys(archCounts).forEach((archKey) => {
+        const cnt = archCounts[archKey];
+        if (!cnt) return;
+        const tpl = trafficGlbTemplates[archKey];
+        const spec = ARCH_SPECS[archKey];
+        const geo = tpl ? tpl.bodyGeo : fallbackBoxGeo(spec);
+        const mat = tpl ? realCarBodyMat : fallbackBodyMat(spec.fbCol);
+        const im = new THREE.InstancedMesh(geo, mat, cnt);
+        im.castShadow = false;
+        im.receiveShadow = true;
+        bodies[archKey] = im;
+        allBatchMeshes.push(im);
+      });
 
-      const sedanBody = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.28, metalness: 0.45 })), counts.sedan);
-      const sedanCab = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.14, metalness: 0.72 })), counts.sedan);
-      const sedanPalette = [0x334155, 0x94a3b8, 0x1e3a5f, 0x7f1d1d, 0xe2e8f0, 0x14532d];
-      for (let i = 0; i < counts.sedan; i++) sedanBody.setColorAt(i, new THREE.Color(sedanPalette[i % sedanPalette.length]));
-      if (sedanBody.instanceColor) sedanBody.instanceColor.needsUpdate = true;
+      const baseTpl = trafficGlbTemplates.sedan || trafficGlbTemplates.taxi;
+      const wheelLeftMesh = new THREE.InstancedMesh(baseTpl ? baseTpl.wheelLeftGeo : fallbackWheelGeo, wheelSharedMat, totalLeftWheels);
+      const wheelRightMesh = new THREE.InstancedMesh(baseTpl ? baseTpl.wheelRightGeo : fallbackWheelGeo, wheelSharedMat, totalRightWheels);
+      const shadowGeo = markDisposable(new THREE.PlaneGeometry(1, 1));
+      shadowGeo.rotateX(-Math.PI / 2);
+      const shadowMat = markDisposable(new THREE.MeshBasicMaterial({
+        map: vehicleContactShadowTex,
+        transparent: true,
+        opacity: 0.56,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2
+      }));
+      const shadowMesh = new THREE.InstancedMesh(shadowGeo, shadowMat, openWorldTraffic.length);
+      const headlightMesh = new THREE.InstancedMesh(markDisposable(new THREE.BoxGeometry(0.32, 0.16, 0.08)), markDisposable(new THREE.MeshBasicMaterial({ color: 0xfffbeb })), openWorldTraffic.length * 2);
+      const taillightMesh = new THREE.InstancedMesh(markDisposable(new THREE.BoxGeometry(0.34, 0.16, 0.08)), markDisposable(new THREE.MeshBasicMaterial({ color: 0xef4444 })), openWorldTraffic.length * 2);
 
-      const busBody = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.36, metalness: 0.18 })), counts.bus);
-      const busStripe = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshBasicMaterial({ color: 0x2563eb })), counts.bus);
-      const busWindows = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.12, metalness: 0.78 })), counts.bus);
-
-      const copBody = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.26, metalness: 0.35 })), counts.cruiser);
-      const copCab = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.14, metalness: 0.72 })), counts.cruiser);
-      const copBar = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshBasicMaterial({ color: 0x3b82f6 })), counts.cruiser);
-
-      const wheelMesh = new THREE.InstancedMesh(wheelGeo, markDisposable(new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.85, metalness: 0.10 })), totalWheels);
-      const headlightMesh = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshBasicMaterial({ color: 0xfffbeb })), openWorldTraffic.length * 2);
-      const taillightMesh = new THREE.InstancedMesh(unitBox, markDisposable(new THREE.MeshBasicMaterial({ color: 0xef4444 })), openWorldTraffic.length * 2);
-
-      const allBatchMeshes = [
-        taxiBody, taxiCab, taxiSign,
-        sedanBody, sedanCab,
-        busBody, busStripe, busWindows,
-        copBody, copCab, copBar,
-        wheelMesh, headlightMesh, taillightMesh
-      ];
+      allBatchMeshes.push(wheelLeftMesh, wheelRightMesh, shadowMesh, headlightMesh, taillightMesh);
       allBatchMeshes.forEach((m) => openWorldGroup.add(m));
-      owTrafficBatches = {
-        taxiBody, taxiCab, taxiSign,
-        sedanBody, sedanCab,
-        busBody, busStripe, busWindows,
-        copBody, copCab, copBar,
-        wheelMesh, headlightMesh, taillightMesh
+      owTrafficBatches = { bodies, wheelLeftMesh, wheelRightMesh, shadowMesh, headlightMesh, taillightMesh, realCarBodyMat, allBatchMeshes };
+
+      // Ensure GLB traffic templates are loading and hot-swap geometry as each arrives
+      preloadTrafficGlbTemplates(ARCH_SPECS);
+      updateOpenWorldTraffic(0);
+    }
+
+    const trafficGlbTemplates = {};
+    let trafficGlbPreloadStarted = false;
+
+    function extractTrafficGlbGeometries(gltfScene, targetLengthM) {
+      gltfScene.updateMatrixWorld(true);
+      const rootBox = new THREE.Box3().setFromObject(gltfScene);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      rootBox.getSize(size);
+      rootBox.getCenter(center);
+      const scale = targetLengthM / (Math.max(size.x, size.z) || 1);
+      const minY = rootBox.min.y;
+
+      const bodyPos = [];
+      const bodyNorm = [];
+      const bodyUv = [];
+      const tmpV = new THREE.Vector3();
+      const tmpN = new THREE.Vector3();
+      const normMat = new THREE.Matrix3();
+
+      let flWheelMesh = null;
+      let frWheelMesh = null;
+      let flCenter = new THREE.Vector3(0.3, 0.3, 0.7);
+      let blCenter = new THREE.Vector3(0.3, 0.3, -0.7);
+      let wheelRadius = 0.36;
+
+      gltfScene.traverse((child) => {
+        if (!child.isMesh || !child.geometry || !child.geometry.attributes.position) return;
+        const n = (child.name || '').toLowerCase();
+        const isSpare = n === 'wheel-back' || n === 'spare';
+        const isWheel = !isSpare && (n.includes('wheel') || n.includes('tire'));
+        if (isWheel) {
+          const wb = new THREE.Box3().setFromObject(child);
+          const wc = new THREE.Vector3();
+          const ws = new THREE.Vector3();
+          wb.getCenter(wc);
+          wb.getSize(ws);
+          if (n.includes('front') && n.includes('left')) {
+            flWheelMesh = child;
+            flCenter.copy(wc);
+            wheelRadius = Math.max(0.24, ws.y * scale * 0.5);
+          } else if (n.includes('front') && n.includes('right')) {
+            frWheelMesh = child;
+          } else if ((n.includes('back') || n.includes('rear')) && n.includes('left')) {
+            blCenter.copy(wc);
+          }
+          return;
+        }
+        const g = child.geometry.index ? child.geometry.toNonIndexed() : child.geometry;
+        const pos = g.attributes.position;
+        const norm = g.attributes.normal;
+        const uv = g.attributes.uv;
+        normMat.getNormalMatrix(child.matrixWorld);
+        for (let i = 0; i < pos.count; i++) {
+          tmpV.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(child.matrixWorld);
+          bodyPos.push((tmpV.x - center.x) * scale, (tmpV.y - minY) * scale, (tmpV.z - center.z) * scale);
+          if (norm) {
+            tmpN.set(norm.getX(i), norm.getY(i), norm.getZ(i)).applyMatrix3(normMat).normalize();
+            bodyNorm.push(tmpN.x, tmpN.y, tmpN.z);
+          } else {
+            bodyNorm.push(0, 1, 0);
+          }
+          if (uv) bodyUv.push(uv.getX(i), uv.getY(i));
+          else bodyUv.push(0, 0);
+        }
+      });
+
+      const buildWheelGeo = (mesh) => {
+        if (!mesh || !mesh.geometry) return null;
+        const wb = new THREE.Box3().setFromObject(mesh);
+        const wc = new THREE.Vector3();
+        wb.getCenter(wc);
+        const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+        const pos = g.attributes.position;
+        const norm = g.attributes.normal;
+        const uv = g.attributes.uv;
+        const wp = [], wn = [], wu = [];
+        normMat.getNormalMatrix(mesh.matrixWorld);
+        for (let i = 0; i < pos.count; i++) {
+          tmpV.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(mesh.matrixWorld);
+          wp.push((tmpV.x - wc.x) * scale, (tmpV.y - wc.y) * scale, (tmpV.z - wc.z) * scale);
+          if (norm) {
+            tmpN.set(norm.getX(i), norm.getY(i), norm.getZ(i)).applyMatrix3(normMat).normalize();
+            wn.push(tmpN.x, tmpN.y, tmpN.z);
+          } else wn.push(1, 0, 0);
+          if (uv) wu.push(uv.getX(i), uv.getY(i));
+          else wu.push(0, 0);
+        }
+        const wg = new THREE.BufferGeometry();
+        wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3));
+        wg.setAttribute('normal', new THREE.Float32BufferAttribute(wn, 3));
+        wg.setAttribute('uv', new THREE.Float32BufferAttribute(wu, 2));
+        return wg;
       };
 
-      updateOpenWorldTraffic(0);
+      const bodyGeo = new THREE.BufferGeometry();
+      bodyGeo.setAttribute('position', new THREE.Float32BufferAttribute(bodyPos, 3));
+      bodyGeo.setAttribute('normal', new THREE.Float32BufferAttribute(bodyNorm, 3));
+      bodyGeo.setAttribute('uv', new THREE.Float32BufferAttribute(bodyUv, 2));
+      const wheelLeftGeo = buildWheelGeo(flWheelMesh);
+      const wheelRightGeo = buildWheelGeo(frWheelMesh);
+      return {
+        bodyGeo,
+        wheelLeftGeo,
+        wheelRightGeo,
+        wheelRadius,
+        wheelX: Math.abs(flCenter.x - center.x) * scale,
+        frontZ: (flCenter.z - center.z) * scale,
+        rearZ: (blCenter.z - center.z) * scale
+      };
+    }
+
+    function preloadTrafficGlbTemplates(archSpecs) {
+      if (trafficGlbPreloadStarted || !archSpecs) return;
+      trafficGlbPreloadStarted = true;
+      Object.entries(archSpecs).forEach(([archKey, spec]) => {
+        if (trafficGlbTemplates[archKey]) return;
+        const onReady = (gltf) => {
+          try {
+            const tpl = extractTrafficGlbGeometries(gltf.scene, spec.len);
+            if (!tpl.bodyGeo || !tpl.bodyGeo.attributes.position.count) return;
+            trafficGlbTemplates[archKey] = tpl;
+            if (owTrafficBatches) {
+              const bodyIm = owTrafficBatches.bodies[archKey];
+              if (bodyIm) {
+                bodyIm.geometry = tpl.bodyGeo;
+                bodyIm.material = owTrafficBatches.realCarBodyMat;
+                bodyIm.material.needsUpdate = true;
+              }
+              if ((archKey === 'sedan' || archKey === 'taxi') && tpl.wheelLeftGeo && tpl.wheelRightGeo) {
+                owTrafficBatches.wheelLeftMesh.geometry = tpl.wheelLeftGeo;
+                owTrafficBatches.wheelRightMesh.geometry = tpl.wheelRightGeo;
+              }
+              openWorldTraffic.forEach((c) => {
+                if (c.arch === archKey) {
+                  c.wheelX = tpl.wheelX;
+                  c.frontZ = tpl.frontZ;
+                  c.rearZ = tpl.rearZ;
+                  c.wheelRadius = tpl.wheelRadius;
+                }
+              });
+            }
+          } catch (e) {}
+        };
+
+        const b64 = KART_BASE64[spec.model];
+        if (b64) {
+          try {
+            const bin = window.atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            gltfLoader.parse(bytes.buffer, '', onReady, () => {});
+            return;
+          } catch (e) {}
+        }
+        try {
+          gltfLoader.load('models/' + spec.model + '.glb', onReady, undefined, () => {});
+        } catch (e) {}
+      });
     }
 
     function updateOpenWorldTraffic(dt) {
       if (!openWorldTraffic.length || !owTrafficBatches) return;
       const laneOffset = 5.2;
       const dummy = new THREE.Object3D();
+      const qCar = new THREE.Quaternion();
+      const qSpin = new THREE.Quaternion();
+      const eulerTmp = new THREE.Euler(0, 0, 0, 'YXZ');
+      const xAxis = new THREE.Vector3(1, 0, 0);
 
       for (let i = 0; i < openWorldTraffic.length; i++) {
         const car = openWorldTraffic[i];
@@ -6284,6 +6936,7 @@
         const ax = pts[aIdx][0], az = pts[aIdx][1];
         const bx = pts[bIdx][0], bz = pts[bIdx][1];
         const segLen = Math.hypot(bx - ax, bz - az) || 1;
+        let moveSpeed = 0;
 
         if (dt > 0) {
           if (car.hitPauseTimer > 0) {
@@ -6302,7 +6955,9 @@
                 }
               }
             }
-            car.t += (car.dir * car.speed * speedFactor * dt) / segLen;
+            moveSpeed = car.speed * speedFactor;
+            car.t += (car.dir * moveSpeed * dt) / segLen;
+            car.wheelSpin += (moveSpeed * dt) / (car.wheelRadius || 0.36);
             if (car.isShuttle) {
               if (car.t >= 1) { car.t = 1; car.dir = -1; }
               else if (car.t <= 0) { car.t = 0; car.dir = 1; }
@@ -6334,7 +6989,7 @@
 
         // True Local-Space Oriented Bounding Box (OBB) Player-vs-Traffic Collision Physics!
         // Skipped only when player is clearly airborne above the vehicle roof!
-        const roofClear = car.kind === 'bus' ? 3.1 : 1.9;
+        const roofClear = car.roofClear || (car.kind === 'bus' ? 3.2 : 2.0);
         if (dt > 0 && gameState === 'RACING' && playerKart && (playerKart.pos.y - car.y) <= roofClear) {
           const pdx = playerKart.pos.x - car.x;
           const pdz = playerKart.pos.z - car.z;
@@ -6400,78 +7055,44 @@
           }
         }
 
-        // Write batched InstancedMesh transforms (body, cabin, wheels, headlights & taillights)
-        const s = car.slot;
-        dummy.rotation.set(car.pitch, car.heading, 0, 'YXZ');
-        if (car.kind === 'taxi') {
-          dummy.position.set(car.x, car.y + 0.76, car.z);
-          dummy.scale.set(2.08, 0.88, 4.55);
-          dummy.updateMatrix();
-          owTrafficBatches.taxiBody.setMatrixAt(s, dummy.matrix);
-          dummy.position.set(car.x - dx * 0.15, car.y + 1.48, car.z - dz * 0.15);
-          dummy.scale.set(1.82, 0.68, 2.35);
-          dummy.updateMatrix();
-          owTrafficBatches.taxiCab.setMatrixAt(s, dummy.matrix);
-          dummy.position.set(car.x - dx * 0.15, car.y + 1.96, car.z - dz * 0.15);
-          dummy.scale.set(0.95, 0.26, 0.42);
-          dummy.updateMatrix();
-          owTrafficBatches.taxiSign.setMatrixAt(s, dummy.matrix);
-        } else if (car.kind === 'sedan') {
-          dummy.position.set(car.x, car.y + 0.78, car.z);
-          dummy.scale.set(2.06, 0.90, 4.50);
-          dummy.updateMatrix();
-          owTrafficBatches.sedanBody.setMatrixAt(s, dummy.matrix);
-          dummy.position.set(car.x - dx * 0.18, car.y + 1.50, car.z - dz * 0.18);
-          dummy.scale.set(1.80, 0.68, 2.40);
-          dummy.updateMatrix();
-          owTrafficBatches.sedanCab.setMatrixAt(s, dummy.matrix);
-        } else if (car.kind === 'bus') {
-          dummy.position.set(car.x, car.y + 1.62, car.z);
-          dummy.scale.set(2.65, 2.75, 9.20);
-          dummy.updateMatrix();
-          owTrafficBatches.busBody.setMatrixAt(s, dummy.matrix);
-          dummy.position.set(car.x, car.y + 1.05, car.z);
-          dummy.scale.set(2.72, 0.56, 9.05);
-          dummy.updateMatrix();
-          owTrafficBatches.busStripe.setMatrixAt(s, dummy.matrix);
-          dummy.position.set(car.x, car.y + 2.15, car.z);
-          dummy.scale.set(2.70, 0.92, 8.65);
-          dummy.updateMatrix();
-          owTrafficBatches.busWindows.setMatrixAt(s, dummy.matrix);
-        } else {
-          dummy.position.set(car.x, car.y + 0.78, car.z);
-          dummy.scale.set(2.10, 0.90, 4.60);
-          dummy.updateMatrix();
-          owTrafficBatches.copBody.setMatrixAt(s, dummy.matrix);
-          dummy.position.set(car.x - dx * 0.15, car.y + 1.50, car.z - dz * 0.15);
-          dummy.scale.set(1.82, 0.68, 2.35);
-          dummy.updateMatrix();
-          owTrafficBatches.copCab.setMatrixAt(s, dummy.matrix);
-          dummy.position.set(car.x - dx * 0.15, car.y + 1.96, car.z - dz * 0.15);
-          dummy.scale.set(1.38, 0.22, 0.40);
-          dummy.updateMatrix();
-          owTrafficBatches.copBar.setMatrixAt(s, dummy.matrix);
-        }
-
-        // Wheels (4 for cars, 6 for MTA buses)
-        const wOffX = car.kind === 'bus' ? 1.28 : 1.02;
-        const wOffZs = car.kind === 'bus' ? [-3.1, 0.0, 3.1] : [-1.42, 1.42];
-        let wIdx = car.wheelStart;
+        // Write batched GLB InstancedMesh transforms (body, spinning 3D wheels, contact shadows, lights)
+        eulerTmp.set(car.pitch, car.heading, 0, 'YXZ');
+        qCar.setFromEuler(eulerTmp);
+        dummy.quaternion.copy(qCar);
+        dummy.position.set(car.x, car.y, car.z);
         dummy.scale.set(1, 1, 1);
-        for (let wz = 0; wz < wOffZs.length; wz++) {
-          const fl = wOffZs[wz];
-          for (const ws of [-1, 1]) {
-            dummy.position.set(car.x + rx * (ws * wOffX) + dx * fl, car.y + 0.42, car.z + rz * (ws * wOffX) + dz * fl);
-            dummy.updateMatrix();
-            owTrafficBatches.wheelMesh.setMatrixAt(wIdx++, dummy.matrix);
-          }
+        dummy.updateMatrix();
+        const bodyIm = owTrafficBatches.bodies[car.arch];
+        if (bodyIm) bodyIm.setMatrixAt(car.slot, dummy.matrix);
+
+        // Contact shadow decal underneath each GLB vehicle
+        dummy.position.set(car.x, car.y + 0.045, car.z);
+        dummy.scale.set(car.halfW * 2.45, 1, car.halfL * 2.24);
+        dummy.updateMatrix();
+        owTrafficBatches.shadowMesh.setMatrixAt(i, dummy.matrix);
+
+        // Rolling 3D alloy wheels (2 left, 2 right per vehicle)
+        qSpin.setFromAxisAngle(xAxis, car.wheelSpin);
+        dummy.quaternion.multiplyQuaternions(qCar, qSpin);
+        const wScale = car.kind === 'bus' ? 1.18 : 1.0;
+        dummy.scale.set(wScale, wScale, wScale);
+        const zs = [car.frontZ, car.rearZ];
+        for (let k = 0; k < 2; k++) {
+          const zOff = zs[k];
+          dummy.position.set(car.x + rx * car.wheelX + dx * zOff, car.y + car.wheelRadius, car.z + rz * car.wheelX + dz * zOff);
+          dummy.updateMatrix();
+          owTrafficBatches.wheelRightMesh.setMatrixAt(car.rightWheelStart + k, dummy.matrix);
+          dummy.position.set(car.x - rx * car.wheelX + dx * zOff, car.y + car.wheelRadius, car.z - rz * car.wheelX + dz * zOff);
+          dummy.updateMatrix();
+          owTrafficBatches.wheelLeftMesh.setMatrixAt(car.leftWheelStart + k, dummy.matrix);
         }
 
         // Front Headlights & Rear Taillights
-        const lLat = car.kind === 'bus' ? 0.92 : 0.72;
-        const lF = car.halfL + 0.03;
-        const lY = car.kind === 'bus' ? 0.95 : 0.78;
-        dummy.scale.set(0.36, 0.22, 0.10);
+        dummy.quaternion.copy(qCar);
+        dummy.scale.set(1, 1, 1);
+        const lLat = car.kind === 'bus' ? 0.84 : 0.66;
+        const lF = car.halfL + 0.02;
+        const lY = car.kind === 'bus' ? 0.86 : 0.72;
         for (let k = 0; k < 2; k++) {
           const side = k === 0 ? -lLat : lLat;
           dummy.position.set(car.x + rx * side + dx * lF, car.y + lY, car.z + rz * side + dz * lF);
@@ -6483,7 +7104,7 @@
         }
       }
 
-      Object.values(owTrafficBatches).forEach((m) => { m.instanceMatrix.needsUpdate = true; });
+      owTrafficBatches.allBatchMeshes.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
     }
     function getManhattanDistrict(x, z) {
       if (x >= 860 && x <= 1360 && Math.abs(z - 560) < 48) return { name: '🌉 맨해튼 브리지', sub: 'Manhattan Bridge · East River' };
@@ -6530,8 +7151,8 @@
       // 1) Vast Hudson River, East River & Upper NY Harbor Water Plane
       openWorldWaterMat = markDisposable(new THREE.MeshStandardMaterial({
         color: TIME_OF_DAY_PRESETS[currentTimeOfDay].waterColor,
-        normalMap: waterNormalTex,
-        normalScale: new THREE.Vector2(0.42, 0.42),
+        normalMap: waterPhotoNormalTex || waterNormalTex,
+        normalScale: new THREE.Vector2(0.45, 0.45),
         roughness: 0.14,
         metalness: 0.35,
         envMapIntensity: 1.65
@@ -6560,39 +7181,52 @@
       bkSlab.receiveShadow = true;
       openWorldGroup.add(bkSlab);
 
-      // Waterfront Seawall Guardrails (open portals at BOTH Z=560 Manhattan Bridge & Z=880 Brooklyn Bridge)
-      const addWallSeg = (x1, z1, x2, z2) => {
+      // Waterfront Seawall Guardrails batched into 2 InstancedMeshes (open portals at Z=560 & Z=880 bridges)
+      const wallSegList = [
+        [isl.minX + 4, isl.minZ + 4, isl.minX + 4, isl.maxZ - 4],
+        [isl.minX + 4, isl.minZ + 4, isl.maxX - 4, isl.minZ + 4],
+        [isl.minX + 4, isl.maxZ - 4, isl.maxX - 4, isl.maxZ - 4],
+        [isl.maxX - 4, isl.minZ + 4, isl.maxX - 4, 560 - 15],
+        [isl.maxX - 4, 560 + 15, isl.maxX - 4, 880 - 15],
+        [isl.maxX - 4, 880 + 15, isl.maxX - 4, isl.maxZ - 4],
+        [bk.minX + 4, bk.minZ + 4, bk.minX + 4, 560 - 15],
+        [bk.minX + 4, 560 + 15, bk.minX + 4, 880 - 15],
+        [bk.minX + 4, 880 + 15, bk.minX + 4, bk.maxZ - 4],
+        [bk.maxX - 4, bk.minZ + 4, bk.maxX - 4, bk.maxZ - 4],
+        [bk.minX + 4, bk.minZ + 4, bk.maxX - 4, bk.minZ + 4],
+        [bk.minX + 4, bk.maxZ - 4, bk.maxX - 4, bk.maxZ - 4]
+      ].filter(([x1, z1, x2, z2]) => Math.hypot(x2 - x1, z2 - z1) >= 2);
+      const wallUnitGeo = markDisposable(new THREE.BoxGeometry(1, 1, 1));
+      const seawallRailInst = new THREE.InstancedMesh(wallUnitGeo, railMat, wallSegList.length);
+      const seawallCopingInst = new THREE.InstancedMesh(wallUnitGeo, seawallMat, wallSegList.length);
+      const wDummy = new THREE.Object3D();
+      wallSegList.forEach(([x1, z1, x2, z2], idx) => {
         const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 2) return;
-        const seg = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(0.95, 1.35, len)), railMat);
-        seg.position.set((x1 + x2) * 0.5, 0.65, (z1 + z2) * 0.5);
-        seg.rotation.y = Math.atan2(x2 - x1, z2 - z1);
-        openWorldGroup.add(seg);
-        const coping = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(2.4, 0.45, len)), seawallMat);
-        coping.position.set((x1 + x2) * 0.5, 0.12, (z1 + z2) * 0.5);
-        coping.rotation.y = seg.rotation.y;
-        openWorldGroup.add(coping);
-      };
-      addWallSeg(isl.minX + 4, isl.minZ + 4, isl.minX + 4, isl.maxZ - 4); // Hudson West shore
-      addWallSeg(isl.minX + 4, isl.minZ + 4, isl.maxX - 4, isl.minZ + 4); // North shore
-      addWallSeg(isl.minX + 4, isl.maxZ - 4, isl.maxX - 4, isl.maxZ - 4); // Battery Park South shore
-      // East River Manhattan shore split around Z=560 and Z=880 bridge portals
-      addWallSeg(isl.maxX - 4, isl.minZ + 4, isl.maxX - 4, 560 - 15);
-      addWallSeg(isl.maxX - 4, 560 + 15, isl.maxX - 4, 880 - 15);
-      addWallSeg(isl.maxX - 4, 880 + 15, isl.maxX - 4, isl.maxZ - 4);
-      // East River Brooklyn shore split around Z=560 and Z=880 bridge portals
-      addWallSeg(bk.minX + 4, bk.minZ + 4, bk.minX + 4, 560 - 15);
-      addWallSeg(bk.minX + 4, 560 + 15, bk.minX + 4, 880 - 15);
-      addWallSeg(bk.minX + 4, 880 + 15, bk.minX + 4, bk.maxZ - 4);
-      addWallSeg(bk.maxX - 4, bk.minZ + 4, bk.maxX - 4, bk.maxZ - 4);
-      addWallSeg(bk.minX + 4, bk.minZ + 4, bk.maxX - 4, bk.minZ + 4);
-      addWallSeg(bk.minX + 4, bk.maxZ - 4, bk.maxX - 4, bk.maxZ - 4);
+        const ang = Math.atan2(x2 - x1, z2 - z1);
+        wDummy.position.set((x1 + x2) * 0.5, 0.65, (z1 + z2) * 0.5);
+        wDummy.rotation.set(0, ang, 0);
+        wDummy.scale.set(0.95, 1.35, len);
+        wDummy.updateMatrix();
+        seawallRailInst.setMatrixAt(idx, wDummy.matrix);
+        wDummy.position.set((x1 + x2) * 0.5, 0.12, (z1 + z2) * 0.5);
+        wDummy.scale.set(2.4, 0.45, len);
+        wDummy.updateMatrix();
+        seawallCopingInst.setMatrixAt(idx, wDummy.matrix);
+      });
+      seawallRailInst.instanceMatrix.needsUpdate = true;
+      seawallCopingInst.instanceMatrix.needsUpdate = true;
+      openWorldGroup.add(seawallRailInst, seawallCopingInst);
 
       // 3) Central Park Lawn & Jacqueline Kennedy Onassis Reservoir
       const cp = sp.centralPark;
+      openWorldParkGrassMat = markDisposable(new THREE.MeshStandardMaterial({
+        map: parkPhotoGrassTex || parkGrassTex,
+        roughness: 0.94,
+        metalness: 0.02
+      }));
       const cpMesh = new THREE.Mesh(
         markDisposable(new THREE.PlaneGeometry(cp.maxX - cp.minX, cp.maxZ - cp.minZ)),
-        markDisposable(new THREE.MeshStandardMaterial({ map: parkGrassTex, roughness: 0.94, metalness: 0.02 }))
+        openWorldParkGrassMat
       );
       cpMesh.rotation.x = -Math.PI / 2;
       cpMesh.position.set(0, 0.014, (cp.minZ + cp.maxZ) * 0.5);
@@ -6800,6 +7434,7 @@
       openWorldDistanceM = 0;
       openWorldMaxKmh = 0;
       openWorldGroup.visible = true;
+      initOpenWorldPhotographicAssets();
       buildManhattanWorld();
       applyTimeOfDay(currentTimeOfDay);
       if (aiKarts && aiKarts.length) {
@@ -6817,12 +7452,14 @@
       const rankSec = document.getElementById('hud-rank-section');
       const distBanner = document.getElementById('hud-district-banner');
       const recBadge = document.getElementById('hud-rec-badge');
+      const vehBtn = document.getElementById('hud-vehicle-btn');
       const todBtn = document.getElementById('hud-tod-btn');
       const tpBtn = document.getElementById('hud-teleport-btn');
       const menuBtn = document.getElementById('hud-menu-btn');
       if (rankSec) rankSec.style.display = isOW ? 'none' : '';
       if (distBanner) distBanner.style.display = isOW ? 'flex' : 'none';
       if (recBadge) recBadge.style.display = isOW ? 'none' : '';
+      if (vehBtn) vehBtn.style.display = isOW ? 'inline-block' : 'none';
       if (todBtn) todBtn.style.display = isOW ? 'inline-block' : 'none';
       if (tpBtn) tpBtn.style.display = isOW ? 'inline-block' : 'none';
       if (menuBtn) menuBtn.style.display = isOW ? 'inline-block' : 'none';
@@ -6859,6 +7496,9 @@
       openWorldWaterMesh = null;
       openWorldWaterMat = null;
       openWorldStars = null;
+      openWorldParkGrassMat = null;
+      openWorldBrickPodiumMats = [];
+      if (skyDomeMat && skyDomeMat.color) skyDomeMat.color.setHex(0xffffff);
       setRaceSceneVisible(true);
       dirLight.target.position.set(0, 0, 0);
       dirLight.position.set(100, 150, 80);
@@ -8581,20 +9221,26 @@
       beamGeo.rotateX(-Math.PI / 2);
       const tailGeo = new THREE.BoxGeometry(0.38, 0.14, 0.10);
 
+      const bezelGroup = new THREE.Group();
+      const tailMeshes = [];
       for (const s of [-1, 1]) {
         const bezel = new THREE.Mesh(bezelGeo, bezelMat);
         bezel.position.set(s * 0.62, 0.54, 1.80);
         const lens = new THREE.Mesh(lensGeo, headLensMat);
         lens.position.set(s * 0.62, 0.54, 1.86);
+        bezelGroup.add(bezel, lens);
+
         const beam = new THREE.Mesh(beamGeo, beamMat);
         beam.position.set(s * 0.62, 0.42, 4.05);
         beam.rotation.x = 0.08;
-        group.add(bezel, lens, beam);
+        group.add(beam);
 
         const tail = new THREE.Mesh(tailGeo, tailLightMat);
         tail.position.set(s * 0.64, 0.56, -1.84);
+        tailMeshes.push(tail);
         group.add(tail);
       }
+      group.add(bezelGroup);
 
       let headSpotLight = null;
       let exhaustLight = null;
@@ -8610,7 +9256,7 @@
         group.add(exhaustLight);
       }
 
-      return { group, headLensMat, tailLightMat, headSpotLight, exhaustLight };
+      return { group, bezelGroup, tailMeshes, headLensMat, tailLightMat, headSpotLight, exhaustLight };
     }
 
     // --- WebAudio Synthesizer Engine ---
@@ -8910,9 +9556,23 @@
       'kart-oopi': { name: 'Oopi (Cyber Violet)', bodyColor: 0xd500f9, emissive: 0x2b003b, minimapColor: '#d500f9' }
     };
 
-    function setupModelContainer(model, modelKey, callback) {
+    const PLAYER_VEHICLE_ORDER = ['sedan-sports', 'race', 'suv-luxury', 'police', 'taxi', 'kart-oobi'];
+    const PLAYER_VEHICLES = {
+      'sedan-sports': { isRealCar: true, targetLen: 4.30, fallbackColor: 0xdc2626, minimapColor: '#38bdf8', exhaustZ: -2.08, exhaustY: 0.34, tailZ: -2.10, tailY: 0.62 },
+      race: { isRealCar: true, targetLen: 4.35, fallbackColor: 0xef4444, minimapColor: '#fb7185', exhaustZ: -2.10, exhaustY: 0.30, tailZ: -2.12, tailY: 0.56 },
+      'suv-luxury': { isRealCar: true, targetLen: 4.45, fallbackColor: 0x1e293b, minimapColor: '#38bdf8', exhaustZ: -2.15, exhaustY: 0.38, tailZ: -2.18, tailY: 0.74 },
+      police: { isRealCar: true, targetLen: 4.45, fallbackColor: 0x1d4ed8, minimapColor: '#60a5fa', exhaustZ: -2.14, exhaustY: 0.36, tailZ: -2.16, tailY: 0.66 },
+      taxi: { isRealCar: true, targetLen: 4.38, fallbackColor: 0xfacc15, minimapColor: '#facc15', exhaustZ: -2.10, exhaustY: 0.36, tailZ: -2.12, tailY: 0.64 },
+      'kart-oobi': { isRealCar: false, targetLen: 4.00, fallbackColor: 0x00c8ff, minimapColor: '#00e5ff', exhaustZ: -1.85, exhaustY: 0.45, tailZ: -1.84, tailY: 0.56 }
+    };
+    let currentPlayerVehicle = 'kart-oobi';
+    let userPickedVehicle = false;
+
+    function setupModelContainer(model, modelKey, callback, countTowardBoot = true) {
       const wheels = { frontLeft: null, frontRight: null, backLeft: null, backRight: null };
       const theme = KART_THEMES[modelKey] || { bodyColor: 0xffffff, emissive: 0x000000, minimapColor: '#ffaa00' };
+      const vehSpec = PLAYER_VEHICLES[modelKey];
+      const isRealCar = !!(vehSpec && vehSpec.isRealCar);
 
       model.traverse((child) => {
         if (child.isMesh) {
@@ -8924,10 +9584,20 @@
           if (isWheel) {
             child.material = new THREE.MeshStandardMaterial({
               map: sharedColormapTexture,
-              color: 0x2b2b2b,
-              roughness: 0.78,
-              metalness: 0.16,
-              envMapIntensity: 0.60
+              color: isRealCar ? 0xffffff : 0x2b2b2b,
+              roughness: isRealCar ? 0.76 : 0.78,
+              metalness: isRealCar ? 0.18 : 0.16,
+              envMapIntensity: isRealCar ? 0.65 : 0.60
+            });
+          } else if (isRealCar) {
+            child.material = new THREE.MeshPhysicalMaterial({
+              map: sharedColormapTexture,
+              color: 0xffffff,
+              roughness: 0.22,
+              metalness: 0.28,
+              clearcoat: 1.0,
+              clearcoatRoughness: 0.08,
+              envMapIntensity: 1.65
             });
           } else {
             child.material = new THREE.MeshStandardMaterial({
@@ -8964,7 +9634,8 @@
       model.position.y = -box.min.y;
 
       const maxHoriz = Math.max(size.x, size.z);
-      const scaleFactor = 4.0 / (maxHoriz || 1);
+      const targetSpan = vehSpec ? vehSpec.targetLen : 4.0;
+      const scaleFactor = targetSpan / (maxHoriz || 1);
 
       const wrapper = new THREE.Group();
       wrapper.add(model);
@@ -8975,10 +9646,10 @@
       container.add(wrapper);
 
       callback(container, wheels);
-      checkAllModelsDone();
+      if (countTowardBoot) checkAllModelsDone();
     }
 
-    function loadVehicleModel(modelKey, fallbackColor, callback) {
+    function loadVehicleModel(modelKey, fallbackColor, callback, countTowardBoot = true) {
       const b64 = KART_BASE64[modelKey];
       if (b64) {
         try {
@@ -8989,7 +9660,7 @@
           gltfLoader.parse(
             bytes.buffer,
             '',
-            (gltf) => setupModelContainer(gltf.scene, modelKey, callback),
+            (gltf) => setupModelContainer(gltf.scene, modelKey, callback, countTowardBoot),
             (err) => loadFromFile()
           );
           return;
@@ -9004,12 +9675,12 @@
         const localPath = 'models/' + modelKey + '.glb';
         gltfLoader.load(
           localPath,
-          (gltf) => setupModelContainer(gltf.scene, modelKey, callback),
+          (gltf) => setupModelContainer(gltf.scene, modelKey, callback, countTowardBoot),
           undefined,
           (err) => {
             const procedural = createProceduralKart(fallbackColor);
             callback(procedural, null);
-            checkAllModelsDone();
+            if (countTowardBoot) checkAllModelsDone();
           }
         );
       }
@@ -9023,11 +9694,29 @@
         this.baseMaxKmh = baseMaxKmh;
         this.maxKmh = baseMaxKmh;
         this.kartColor = kartColor;
+        this.vehicleKey = modelKey;
+        this.vehicleContainer = null;
+        this._modelLoadSeq = 0;
         this.wheels = null;
 
         this.mesh = new THREE.Group();
         this.mesh.rotation.order = 'YXZ';
         scene.add(this.mesh);
+
+        // Soft ground contact shadow decal underneath vehicle tires
+        const csGeo = new THREE.PlaneGeometry(2.55, 4.65);
+        csGeo.rotateX(-Math.PI / 2);
+        this.contactShadowMat = new THREE.MeshBasicMaterial({
+          map: vehicleContactShadowTex,
+          transparent: true,
+          opacity: 0.50,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -2
+        });
+        this.contactShadowMesh = new THREE.Mesh(csGeo, this.contactShadowMat);
+        this.contactShadowMesh.position.y = 0.032;
+        this.mesh.add(this.contactShadowMesh);
 
         this.boosterFlame = createBoosterFlameMesh();
         this.mesh.add(this.boosterFlame.group);
@@ -9035,10 +9724,7 @@
         this.lightRig = createKartLightRig(isPlayer);
         this.mesh.add(this.lightRig.group);
 
-        loadVehicleModel(modelKey, fallbackColor, (model, wheels) => {
-          this.mesh.add(model);
-          this.wheels = wheels;
-        });
+        this.setVehicleModel(modelKey, true, fallbackColor);
 
         this.pos = new THREE.Vector3();
         this.heading = 0;
@@ -9127,6 +9813,37 @@
         this.finishTime = 0;
 
         this.aiOffset = (Math.random() - 0.5) * 6;
+      }
+
+      setVehicleModel(modelKey, countTowardBoot = false, fallbackOverride = null) {
+        this._modelLoadSeq = (this._modelLoadSeq || 0) + 1;
+        const seq = this._modelLoadSeq;
+        const spec = PLAYER_VEHICLES[modelKey] || PLAYER_VEHICLES['kart-oobi'];
+        this.vehicleKey = modelKey;
+
+        if (this.boosterFlame) {
+          this.boosterFlame.left.position.set(-0.66, spec.exhaustY, spec.exhaustZ);
+          this.boosterFlame.right.position.set(0.66, spec.exhaustY, spec.exhaustZ);
+        }
+        if (this.lightRig) {
+          if (this.lightRig.bezelGroup) this.lightRig.bezelGroup.visible = !spec.isRealCar;
+          if (this.lightRig.tailMeshes) {
+            this.lightRig.tailMeshes.forEach((m) => {
+              m.position.y = spec.tailY;
+              m.position.z = spec.tailZ;
+            });
+          }
+        }
+        const fbColor = fallbackOverride !== null ? fallbackOverride : spec.fallbackColor;
+        loadVehicleModel(modelKey, fbColor, (container, wheels) => {
+          if (this._modelLoadSeq !== seq) return;
+          if (this.vehicleContainer) {
+            this.mesh.remove(this.vehicleContainer);
+          }
+          this.vehicleContainer = container;
+          this.mesh.add(container);
+          this.wheels = wheels;
+        }, countTowardBoot);
       }
 
       triggerN2OBooster() {
@@ -10133,6 +10850,10 @@
 
         this.updateDistanceToTrack();
         this.mesh.position.set(this.pos.x, this.pos.y + (this.isAirborne ? 0 : this.suspensionY), this.pos.z);
+        if (this.contactShadowMesh && this.contactShadowMat) {
+          this.contactShadowMesh.position.y = 0.032 - (this.isAirborne ? this.airY : 0);
+          this.contactShadowMat.opacity = 0.50 * Math.exp(-Math.max(0, this.airY) * 0.45);
+        }
       }
     }
 
@@ -10290,10 +11011,23 @@
       });
       const hudTodBtn = document.getElementById('hud-tod-btn');
       if (hudTodBtn && owDict.hudTod) hudTodBtn.textContent = owDict.hudTod[currentTimeOfDay] || owDict.hudTod.night;
+      const hudVehBtn = document.getElementById('hud-vehicle-btn');
+      if (hudVehBtn) {
+        const vehLabel = (owDict.vehicles && owDict.vehicles[currentPlayerVehicle]) || owDict.hudVehicle || '🚗 차량 변경';
+        hudVehBtn.textContent = owDict.vehicles && owDict.vehicles[currentPlayerVehicle] ? `${vehLabel} [V]` : vehLabel;
+      }
       const hudTpBtn = document.getElementById('hud-teleport-btn');
       if (hudTpBtn) hudTpBtn.textContent = owDict.hudTeleport;
       const hudMenuBtn = document.getElementById('hud-menu-btn');
       if (hudMenuBtn) hudMenuBtn.textContent = owDict.hudMenu;
+      const vehTitleEl = document.getElementById('vehicle-select-title');
+      if (vehTitleEl && owDict.selectVehicleTitle) vehTitleEl.textContent = owDict.selectVehicleTitle;
+      if (owDict.vehicles) {
+        document.querySelectorAll('.vehicle-chip-btn').forEach((b) => {
+          const vk = b.getAttribute('data-vehicle');
+          if (owDict.vehicles[vk]) b.textContent = owDict.vehicles[vk];
+        });
+      }
 
       // HUD
       const lapLbl = document.getElementById('hud-lap-lbl');
@@ -10440,6 +11174,28 @@
       openWorldTeleportIdx = (openWorldTeleportIdx + 1) % OPEN_WORLD_TELEPORT_ORDER.length;
       spawnPlayerAtOpenWorldSpot(OPEN_WORLD_TELEPORT_ORDER[openWorldTeleportIdx]);
     }
+    function selectPlayerVehicle(vehicleKey, markUser = true) {
+      const validKey = PLAYER_VEHICLES[vehicleKey] ? vehicleKey : 'kart-oobi';
+      currentPlayerVehicle = validKey;
+      if (markUser) userPickedVehicle = true;
+      document.querySelectorAll('.vehicle-chip-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-vehicle') === validKey);
+      });
+      const hudVehBtn = document.getElementById('hud-vehicle-btn');
+      if (hudVehBtn) {
+        const owDict = OPEN_WORLD_I18N[currentLang] || OPEN_WORLD_I18N.kr;
+        const vehLabel = (owDict.vehicles && owDict.vehicles[validKey]) || owDict.hudVehicle || '🚗 차량 변경';
+        hudVehBtn.textContent = owDict.vehicles && owDict.vehicles[validKey] ? `${vehLabel} [V]` : vehLabel;
+      }
+      if (playerKart && typeof playerKart.setVehicleModel === 'function') {
+        playerKart.setVehicleModel(validKey, false);
+      }
+    }
+    function cyclePlayerVehicle() {
+      const idx = PLAYER_VEHICLE_ORDER.indexOf(currentPlayerVehicle);
+      const nextKey = PLAYER_VEHICLE_ORDER[(idx + 1) % PLAYER_VEHICLE_ORDER.length];
+      selectPlayerVehicle(nextKey, true);
+    }
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight'].includes(e.code)) {
@@ -10451,6 +11207,9 @@
       }
       if (e.code === 'KeyT' && currentGameMode === 'openworld' && !e.repeat) {
         cycleOpenWorldTimeOfDay();
+      }
+      if (e.code === 'KeyV' && !e.repeat && (currentGameMode === 'openworld' || gameState === 'RACING')) {
+        cyclePlayerVehicle();
       }
       if (e.code === 'KeyR' && currentGameMode === 'openworld' && gameState === 'RACING' && !e.repeat) {
         cycleOpenWorldTeleport();
@@ -10530,6 +11289,14 @@
       });
     });
 
+    // Player vehicle selector chip click handlers
+    document.querySelectorAll('.vehicle-chip-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectPlayerVehicle(btn.getAttribute('data-vehicle'), true);
+      });
+    });
+
     function setGameMode(mode) {
       const targetMode = mode === 'openworld' ? 'openworld' : 'race';
       currentGameMode = targetMode;
@@ -10541,8 +11308,14 @@
       if (themeSec) themeSec.style.display = targetMode === 'race' ? '' : 'none';
       if (owSec) owSec.style.display = targetMode === 'openworld' ? 'block' : 'none';
       if (targetMode === 'openworld') {
+        if (!userPickedVehicle && currentPlayerVehicle === 'kart-oobi') {
+          selectPlayerVehicle('sedan-sports', false);
+        }
         activateOpenWorld();
       } else {
+        if (!userPickedVehicle && currentPlayerVehicle !== 'kart-oobi') {
+          selectPlayerVehicle('kart-oobi', false);
+        }
         applyTheme(currentTheme);
         allKarts.forEach((k, idx) => k.setGridPosition(idx));
         openWorldMapFullZoom = false;
@@ -10573,6 +11346,13 @@
       });
     });
 
+    const hudVehBtnEl = document.getElementById('hud-vehicle-btn');
+    if (hudVehBtnEl) {
+      hudVehBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cyclePlayerVehicle();
+      });
+    }
     const hudTodBtnEl = document.getElementById('hud-tod-btn');
     if (hudTodBtnEl) {
       hudTodBtnEl.addEventListener('click', (e) => {

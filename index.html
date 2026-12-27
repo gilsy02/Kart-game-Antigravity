@@ -9869,33 +9869,60 @@
           const bk = sp.brooklyn;
           const ext = getKartObbExtents(this);
           let activeBr = null;
+          let wallNX = 0, wallNZ = 0, hitWall = false;
+          const padLat = Math.max(1.15, ext.halfW + 0.25);
+          const padLon = Math.max(1.4, ext.halfL * 0.65);
+
+          // 1) Solid 3D Bridge Parapet Wall Collision (BOTH interior & exterior along full startX..endX!)
+          //    Prevents cars from driving through the blue Manhattan Bridge or stone Brooklyn Bridge barriers
+          //    from either the roadway inside OR the sidewalks/streets outside.
           for (let i = 0; i < sp.bridges.length; i++) {
             const b = sp.bridges[i];
-            if (this.pos.x >= b.startX && this.pos.x <= b.endX && Math.abs(this.pos.z - b.z) <= b.halfW + 1.8) {
-              const deckY = getBridgeY(this.pos.x, b) + 0.04;
-              if (deckY < 2.6 || this.pos.y >= deckY - 2.4) {
-                activeBr = b;
-                break;
+            if (this.pos.x + padLon < b.startX || this.pos.x - padLon > b.endX) continue;
+            const clampX = THREE.MathUtils.clamp(this.pos.x, b.startX, b.endX);
+            const deckY = getBridgeY(clampX, b) + 0.04;
+            const wallBot = deckY - 1.4;
+            const wallTop = deckY + 1.1;
+            const carOverlapsWallY = (this.pos.y + 1.85 >= wallBot) && (this.pos.y <= wallTop);
+            if (!carOverlapsWallY) continue;
+
+            const wasInsideRoadway = (Math.abs(prevZ - b.z) < b.halfW);
+            const enteredMouth = (prevX < b.startX || prevX > b.endX) && (Math.abs(this.pos.z - b.z) < b.halfW - 0.2);
+
+            if (wasInsideRoadway || enteredMouth) {
+              // Car is ON the bridge roadway -> clamp strictly inside the left/right parapet walls
+              activeBr = b;
+              if (this.pos.x >= b.startX && this.pos.x <= b.endX) {
+                const maxLat = b.halfW - padLat;
+                if (this.pos.z < b.z - maxLat) { this.pos.z = b.z - maxLat; wallNZ = 1; hitWall = true; }
+                else if (this.pos.z > b.z + maxLat) { this.pos.z = b.z + maxLat; wallNZ = -1; hitWall = true; }
+              }
+            } else {
+              // Car is OUTSIDE the bridge -> solid exterior barrier along both parapet faces (halfW + 0.75m thickness)
+              const outerWallDist = b.halfW + 0.75 + padLat;
+              if (prevZ <= b.z - b.halfW) {
+                if (this.pos.z > b.z - outerWallDist) {
+                  this.pos.z = b.z - outerWallDist;
+                  wallNZ = -1;
+                  hitWall = true;
+                }
+              } else {
+                if (this.pos.z < b.z + outerWallDist) {
+                  this.pos.z = b.z + outerWallDist;
+                  wallNZ = 1;
+                  hitWall = true;
+                }
               }
             }
+            break;
           }
-          const inBridgePortalZ = sp.bridges.some((b) => Math.abs(this.pos.z - b.z) <= b.halfW + 1.2);
+          const inBridgePortalZ = sp.bridges.some((b) => Math.abs(this.pos.z - b.z) <= b.halfW - 0.2);
           const onManhattanSlab = (this.pos.x >= isl.minX + 4 && this.pos.x <= isl.maxX - 4 && this.pos.z >= isl.minZ + 4 && this.pos.z <= isl.maxZ - 4);
           const onBrooklynSlab = (this.pos.x >= bk.minX + 4 && this.pos.x <= bk.maxX - 4 && this.pos.z >= bk.minZ + 4 && this.pos.z <= bk.maxZ - 4);
           const overEastRiverGap = (this.pos.x > isl.maxX - 7 && this.pos.x < bk.minX + 7);
           const jumpedOverSeawall = this.isAirborne && this.pos.y > 1.65;
 
-          let wallNX = 0, wallNZ = 0, hitWall = false;
-          // 1) Continuous bridge side parapet containment along the ENTIRE bridge span (startX..endX)
-          //    Only the flat at-grade mouths (deckY < 0.35m) stay open for smooth avenue entry/exit!
-          if (activeBr) {
-            const deckY = getBridgeY(this.pos.x, activeBr);
-            if (deckY >= 0.35) {
-              const maxLat = activeBr.halfW - Math.max(1.15, ext.halfW + 0.15);
-              if (this.pos.z < activeBr.z - maxLat) { this.pos.z = activeBr.z - maxLat; wallNZ = 1; hitWall = true; }
-              else if (this.pos.z > activeBr.z + maxLat) { this.pos.z = activeBr.z + maxLat; wallNZ = -1; hitWall = true; }
-            }
-          } else if (overEastRiverGap) {
+          if (!activeBr && overEastRiverGap) {
             // Never teleport to Brooklyn Bridge! Clamp against whichever seawall the car came from unless airborne over it.
             if (!jumpedOverSeawall) {
               const fromBrooklyn = prevX >= (isl.maxX + bk.minX) * 0.5;

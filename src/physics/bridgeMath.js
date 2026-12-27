@@ -80,7 +80,7 @@ export function getOpenWorldSurfaceInfo(x, z, currentY = null) {
   // 1) Elevated East River Bridges (3D height-aware: never snap cars underneath elevated spans!)
   for (let i = 0; i < sp.bridges.length; i++) {
     const br = sp.bridges[i];
-    if (x >= br.startX && x <= br.endX && Math.abs(z - br.z) <= br.halfW + 1.8) {
+    if (x >= br.startX && x <= br.endX && Math.abs(z - br.z) <= br.halfW - 0.1) {
       const y = getBridgeY(x, br);
       const deckY = y + 0.04;
       const underDeck = (currentY !== null && deckY >= 2.6 && currentY < deckY - 2.4);

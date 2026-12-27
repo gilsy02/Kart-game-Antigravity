@@ -195,31 +195,57 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
     });
   }
 
-  const pedTorsoGeo = markDisposable(new THREE.CylinderGeometry(0.24, 0.28, 1.15, 7));
-  const pedTorsoMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78 }));
-  const pedHeadGeo = markDisposable(new THREE.SphereGeometry(0.19, 7, 6));
-  const pedHeadMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.65 }));
-  const pedTorsoInst = new THREE.InstancedMesh(pedTorsoGeo, pedTorsoMat, pedList.length);
-  const pedHeadInst = new THREE.InstancedMesh(pedHeadGeo, pedHeadMat, pedList.length);
-  pedTorsoInst.frustumCulled = false;
-  pedHeadInst.frustumCulled = false;
-  pedTorsoInst.castShadow = true;
+  // Articulated 3D Walking Human Pedestrians (head, hair, torso, swinging arms, striding legs)
+  const pedTorsoGeo = markDisposable(new THREE.BoxGeometry(0.42, 0.56, 0.22));
+  const pedHeadGeo = markDisposable(new THREE.SphereGeometry(0.145, 10, 8));
+  const pedHairGeo = markDisposable(new THREE.SphereGeometry(0.156, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.60));
+  const pedLegGeo = markDisposable(new THREE.BoxGeometry(0.135, 0.72, 0.145));
+  pedLegGeo.translate(0, -0.36, 0); // Hip pivot at y=0
+  const pedArmGeo = markDisposable(new THREE.BoxGeometry(0.105, 0.50, 0.115));
+  pedArmGeo.translate(0, -0.24, 0); // Shoulder pivot at y=0
+
+  const pedClothMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0.04 }));
+  const pedPantsMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, metalness: 0.02 }));
+  const pedSkinMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.68, metalness: 0.02 }));
+  const pedHairMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, metalness: 0.05 }));
+
+  const nPeds = pedList.length;
+  const pedTorsoInst = new THREE.InstancedMesh(pedTorsoGeo, pedClothMat, nPeds);
+  const pedHeadInst = new THREE.InstancedMesh(pedHeadGeo, pedSkinMat, nPeds);
+  const pedHairInst = new THREE.InstancedMesh(pedHairGeo, pedHairMat, nPeds);
+  const pedLegLInst = new THREE.InstancedMesh(pedLegGeo, pedPantsMat, nPeds);
+  const pedLegRInst = new THREE.InstancedMesh(pedLegGeo, pedPantsMat, nPeds);
+  const pedArmLInst = new THREE.InstancedMesh(pedArmGeo, pedClothMat, nPeds);
+  const pedArmRInst = new THREE.InstancedMesh(pedArmGeo, pedClothMat, nPeds);
+  const pedParts = [pedTorsoInst, pedHeadInst, pedHairInst, pedLegLInst, pedLegRInst, pedArmLInst, pedArmRInst];
+  pedParts.forEach((m) => {
+    m.frustumCulled = false;
+    m.castShadow = true;
+    group.add(m);
+  });
 
   const coatColors = [
-    0x1e3a8a, 0x334155, 0x991b1b, 0x065f46, 0x7c2d12, 0x475569,
-    0xca8a04, 0x6b21a8, 0x0f766e, 0xbe185d, 0x1d4ed8, 0x3f6212
+    0x1e3a5f, 0x2d3748, 0x8b2635, 0x2f5233, 0x7c4a2d, 0x4a5568,
+    0xb7791f, 0x553c7b, 0x2c5e5e, 0xd6d3d1, 0x1f2937, 0x4b5563
   ];
+  const pantsColors = [0x1e293b, 0x27364b, 0x334155, 0x3f3f46, 0x4b4237, 0x172554];
   const skinTones = [0xf1c29b, 0xe0ac69, 0xc68642, 0x8d5524, 0xf5d0b5];
+  const hairColors = [0x1a1412, 0x3b2618, 0x5c3a21, 0xa17a46, 0x6b7280];
   const cTmp = new THREE.Color();
   pedList.forEach((_, i) => {
     cTmp.setHex(coatColors[i % coatColors.length]);
     pedTorsoInst.setColorAt(i, cTmp);
+    pedArmLInst.setColorAt(i, cTmp);
+    pedArmRInst.setColorAt(i, cTmp);
+    cTmp.setHex(pantsColors[(i * 3) % pantsColors.length]);
+    pedLegLInst.setColorAt(i, cTmp);
+    pedLegRInst.setColorAt(i, cTmp);
     cTmp.setHex(skinTones[i % skinTones.length]);
     pedHeadInst.setColorAt(i, cTmp);
+    cTmp.setHex(hairColors[(i * 5) % hairColors.length]);
+    pedHairInst.setColorAt(i, cTmp);
   });
-  if (pedTorsoInst.instanceColor) pedTorsoInst.instanceColor.needsUpdate = true;
-  if (pedHeadInst.instanceColor) pedHeadInst.instanceColor.needsUpdate = true;
-  group.add(pedTorsoInst, pedHeadInst);
+  pedParts.forEach((m) => { if (m.instanceColor) m.instanceColor.needsUpdate = true; });
 
   // ============================================================
   // 2) Destructible NYC Street Props: 24 Traffic Cones + 20 Trash Bins (2 InstancedMeshes)
@@ -354,9 +380,11 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
     const py = playerKart.pos.y;
     const pz = playerKart.pos.z;
 
-    // 1) Update 240 Sidewalk Pedestrians
+    // 1) Update 240 Articulated Walking Human Pedestrians (striding legs + swinging arms)
+    dummy.rotation.order = 'YXZ';
     for (let i = 0; i < pedList.length; i++) {
       const ped = pedList[i];
+      let yaw = 0;
       if (ped.axis === 'z') {
         ped.z += ped.dir * ped.speed * dt;
         if (ped.z > ped.maxBound) { ped.z = ped.maxBound; ped.dir = -1; }
@@ -365,7 +393,7 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
         const targetDodge = (dx * dx + dz * dz < 110) ? (Math.sign(dx || 1) * 2.8) : 0;
         ped.dodgeOffset += (targetDodge - ped.dodgeOffset) * Math.min(1, dt * 6);
         ped.x = ped.baseCoord + ped.dodgeOffset;
-        dummy.rotation.set(0, ped.dir > 0 ? 0 : Math.PI, 0);
+        yaw = ped.dir > 0 ? 0 : Math.PI;
       } else {
         ped.x += ped.dir * ped.speed * dt;
         if (ped.x > ped.maxBound) { ped.x = ped.maxBound; ped.dir = -1; }
@@ -374,20 +402,53 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
         const targetDodge = (dx * dx + dz * dz < 110) ? (Math.sign(dz || 1) * 2.8) : 0;
         ped.dodgeOffset += (targetDodge - ped.dodgeOffset) * Math.min(1, dt * 6);
         ped.z = ped.baseCoord + ped.dodgeOffset;
-        dummy.rotation.set(0, ped.dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, 0);
+        yaw = ped.dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
       }
 
-      const bob = Math.abs(Math.sin(timeSec * 6.5 + ped.phase)) * 0.08;
+      const stride = Math.sin(timeSec * (4.6 + ped.speed * 1.4) + ped.phase);
+      const bob = Math.abs(stride) * 0.055;
+      const legSwing = stride * 0.48;
+      const armSwing = -stride * 0.38;
+      const rx = Math.cos(yaw); // local +X right vector in world
+      const rz = -Math.sin(yaw);
       dummy.scale.set(1, 1, 1);
-      dummy.position.set(ped.x, 0.58 + bob, ped.z);
+
+      // Torso (center y=1.00)
+      dummy.position.set(ped.x, 1.00 + bob, ped.z);
+      dummy.rotation.set(0.05, yaw, 0);
       dummy.updateMatrix();
       pedTorsoInst.setMatrixAt(i, dummy.matrix);
-      dummy.position.set(ped.x, 1.32 + bob, ped.z);
+
+      // Head (center y=1.45) & Hair Cap
+      dummy.position.set(ped.x, 1.45 + bob, ped.z);
+      dummy.rotation.set(0, yaw, 0);
       dummy.updateMatrix();
       pedHeadInst.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(ped.x, 1.47 + bob, ped.z);
+      dummy.updateMatrix();
+      pedHairInst.setMatrixAt(i, dummy.matrix);
+
+      // Left & Right Legs (hip pivot at y=0.72)
+      dummy.position.set(ped.x - rx * 0.11, 0.72 + bob, ped.z - rz * 0.11);
+      dummy.rotation.set(legSwing, yaw, 0);
+      dummy.updateMatrix();
+      pedLegLInst.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(ped.x + rx * 0.11, 0.72 + bob, ped.z + rz * 0.11);
+      dummy.rotation.set(-legSwing, yaw, 0);
+      dummy.updateMatrix();
+      pedLegRInst.setMatrixAt(i, dummy.matrix);
+
+      // Left & Right Arms (shoulder pivot at y=1.24)
+      dummy.position.set(ped.x - rx * 0.27, 1.24 + bob, ped.z - rz * 0.27);
+      dummy.rotation.set(armSwing, yaw, 0.06);
+      dummy.updateMatrix();
+      pedArmLInst.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(ped.x + rx * 0.27, 1.24 + bob, ped.z + rz * 0.27);
+      dummy.rotation.set(-armSwing, yaw, -0.06);
+      dummy.updateMatrix();
+      pedArmRInst.setMatrixAt(i, dummy.matrix);
     }
-    pedTorsoInst.instanceMatrix.needsUpdate = true;
-    pedHeadInst.instanceMatrix.needsUpdate = true;
+    pedParts.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
 
     // 2) Update Destructible Cones & Bins
     updatePropList(cones, coneInst, 0.42, playerKart.pos, Math.abs(playerKart.forwardSpeed || 0), dt);

@@ -1757,13 +1757,17 @@
       <div class="hud-top-actions">
         <button type="button" class="ow-hud-btn" id="hud-vehicle-btn">🚗 차량 변경 [V]</button>
         <button type="button" class="ow-hud-btn" id="hud-siren-btn" style="display:none;">🚨 사이렌 [H]</button>
+        <button type="button" class="ow-hud-btn" id="hud-cam-btn" style="display:none;">🎥 3인칭 [C]</button>
         <button type="button" class="ow-hud-btn" id="hud-tod-btn">🌙 야경 [T]</button>
+        <button type="button" class="ow-hud-btn" id="hud-weather-btn" style="display:none;">☀️ 맑음 [G]</button>
+        <button type="button" class="ow-hud-btn" id="hud-race-btn" style="display:none;">🏁 스트리트 레이스 [F]</button>
         <button type="button" class="ow-hud-btn" id="hud-teleport-btn">📍 명소 이동 [R]</button>
         <button type="button" class="ow-hud-btn" id="hud-menu-btn">🏠 메뉴 [ESC]</button>
         <div class="hud-rec-badge" id="hud-rec-badge"><span class="rec-dot"></span> REC</div>
         <button id="hud-audio-btn">🔊 ON</button>
       </div>
     </div>
+    <div id="ow-activity-toast" style="display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:26;padding:8px 18px;border-radius:999px;background:rgba(15,23,42,0.88);border:1.5px solid #38bdf8;color:#f8fafc;font-weight:800;font-size:15px;letter-spacing:0.3px;box-shadow:0 8px 24px rgba(0,0,0,0.45);pointer-events:none;white-space:nowrap;"></div>
 
     <!-- Right-Middle: Transparent Minimap Card -->
     <div id="hud-minimap-card">
@@ -1950,6 +1954,10 @@
     import { getKartObbExtents, satObbVsObb2D } from './src/physics/collision2d.js';
     import { EngineAudio } from './src/audio/engineAudio.js';
     import { createFacadeMetalnessTextures, getPostFxPreset, configureShadowFrustum, createManhattanSteamSystem } from './src/render/phase3Graphics.js';
+    import {
+      CAMERA_MODE_ORDER, WEATHER_MODE_ORDER, CAMERA_MODE_LABELS, WEATHER_MODE_LABELS, RACE_BTN_LABELS,
+      getTrafficSignalState, shouldNpcStopForRedLight, computeOpenWorldCameraPose, createPhase4OpenWorldSystems
+    } from './src/openworld/phase4Gameplay.js';
 
     // --- YouTube Background Music Player (KartRider Awards Ceremony BGM: 2477y1EBpqU) ---
     let ytPlayer = null;
@@ -5156,8 +5164,84 @@
     let openWorldRoadMat = null;
     let openWorldJunctMat = null;
     let openWorldSteamSystem = null;
+    let openWorldPhase4 = null;
+    let owTrafficSignalMats = null;
+    let currentCameraMode = 'chase';
+    let currentWeatherMode = 'clear';
+    let orbitYaw = 0;
+    let orbitPitch = 0.24;
+    let orbitDist = 10.5;
+    let isOrbitDragging = false;
+    let orbitDragLastX = 0;
+    let orbitDragLastY = 0;
+    let owToastTimer = null;
     let openWorldBrickPodiumMats = [];
     let openWorldPhotoAssetsStarted = false;
+
+    function showOpenWorldToast(msg, borderColor = '#38bdf8') {
+      const el = document.getElementById('ow-activity-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.borderColor = borderColor;
+      el.style.display = 'block';
+      if (owToastTimer) clearTimeout(owToastTimer);
+      owToastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function updatePhase4HudButtons() {
+      const lang = CAMERA_MODE_LABELS[currentLang] ? currentLang : 'kr';
+      const camBtn = document.getElementById('hud-cam-btn');
+      if (camBtn) camBtn.textContent = CAMERA_MODE_LABELS[lang][currentCameraMode] || CAMERA_MODE_LABELS.kr.chase;
+      const wBtn = document.getElementById('hud-weather-btn');
+      if (wBtn) wBtn.textContent = WEATHER_MODE_LABELS[lang][currentWeatherMode] || WEATHER_MODE_LABELS.kr.clear;
+      const rBtn = document.getElementById('hud-race-btn');
+      if (rBtn) {
+        const active = !!(openWorldPhase4 && openWorldPhase4.getRaceState().active);
+        rBtn.textContent = active ? RACE_BTN_LABELS[lang].active : RACE_BTN_LABELS[lang].idle;
+      }
+    }
+
+    function applyOpenWorldWeather(wKey) {
+      currentWeatherMode = WEATHER_MODE_ORDER.includes(wKey) ? wKey : 'clear';
+      const p = TIME_OF_DAY_PRESETS[currentTimeOfDay] || TIME_OF_DAY_PRESETS.night;
+      if (currentGameMode === 'openworld') {
+        if (currentWeatherMode === 'fog') {
+          scene.fog = new THREE.Fog(p.fogColor, 65, 420);
+        } else if (currentWeatherMode === 'rain') {
+          scene.fog = new THREE.Fog(p.fogColor, 180, 1150);
+        } else {
+          scene.fog = new THREE.Fog(p.fogColor, p.fogNear, p.fogFar);
+        }
+        const fx = getPostFxPreset(currentTimeOfDay, true);
+        const rainWetBoost = currentWeatherMode === 'rain' ? 0.55 : 0;
+        const rainRoughDrop = currentWeatherMode === 'rain' ? 0.24 : 0;
+        if (openWorldRoadMat) {
+          openWorldRoadMat.roughness = Math.max(0.45, fx.roadRoughness - rainRoughDrop);
+          openWorldRoadMat.envMapIntensity = fx.roadEnvIntensity + rainWetBoost;
+        }
+        if (openWorldJunctMat) {
+          openWorldJunctMat.roughness = Math.max(0.45, fx.roadRoughness - rainRoughDrop);
+          openWorldJunctMat.envMapIntensity = fx.roadEnvIntensity * 0.9 + rainWetBoost;
+        }
+      }
+      updatePhase4HudButtons();
+    }
+
+    function cycleOpenWorldCameraMode() {
+      const idx = CAMERA_MODE_ORDER.indexOf(currentCameraMode);
+      currentCameraMode = CAMERA_MODE_ORDER[(idx + 1) % CAMERA_MODE_ORDER.length];
+      if (currentCameraMode === 'orbit') { orbitYaw = 0; orbitPitch = 0.24; orbitDist = 10.5; }
+      updatePhase4HudButtons();
+      const lang = CAMERA_MODE_LABELS[currentLang] ? currentLang : 'kr';
+      showOpenWorldToast(CAMERA_MODE_LABELS[lang][currentCameraMode] + (currentCameraMode === 'orbit' ? ' (마우스 드래그)' : ''), '#a78bfa');
+    }
+
+    function cycleOpenWorldWeather() {
+      const idx = WEATHER_MODE_ORDER.indexOf(currentWeatherMode);
+      applyOpenWorldWeather(WEATHER_MODE_ORDER[(idx + 1) % WEATHER_MODE_ORDER.length]);
+      const lang = WEATHER_MODE_LABELS[currentLang] ? currentLang : 'kr';
+      showOpenWorldToast(WEATHER_MODE_LABELS[lang][currentWeatherMode], '#38bdf8');
+    }
 
     function initOpenWorldPhotographicAssets() {
       if (openWorldPhotoAssetsStarted || typeof textureLoader === 'undefined' || !textureLoader) return;
@@ -5454,6 +5538,7 @@
       if (todHudBtn && OPEN_WORLD_I18N[currentLang]) {
         todHudBtn.textContent = OPEN_WORLD_I18N[currentLang].hudTod[currentTimeOfDay];
       }
+      applyOpenWorldWeather(currentWeatherMode);
     }
 
     // Bridge & open-world surface math imported from ./src/physics/bridgeMath.js
@@ -6103,6 +6188,7 @@
         const tlBoxMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.42, metalness: 0.3 }));
         const tlGreenMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0x22c55e }));
         const tlRedMat = markDisposable(new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        owTrafficSignalMats = { green: tlGreenMat, red: tlRedMat };
         const tlLensGeo = markDisposable(new THREE.BoxGeometry(0.32, 0.36, 0.62));
         const n = trafficLightCoords.length;
         const tlPoleInst = new THREE.InstancedMesh(tlPoleGeo, tlMat, n);
@@ -6696,6 +6782,9 @@
                 }
               }
             }
+            if (shouldNpcStopForRedLight(car, MANHATTAN_SPEC, performance.now() * 0.001)) {
+              speedFactor = 0;
+            }
             moveSpeed = car.speed * speedFactor;
             car.t += (car.dir * moveSpeed * dt) / segLen;
             car.wheelSpin += (moveSpeed * dt) / (car.wheelRadius || 0.36);
@@ -6872,6 +6961,8 @@
       openWorldRoadMat = null;
       openWorldJunctMat = null;
       openWorldSteamSystem = null;
+      openWorldPhase4 = null;
+      owTrafficSignalMats = null;
 
       const sp = MANHATTAN_SPEC;
       const isl = sp.island;
@@ -7133,6 +7224,13 @@
       buildOpenWorldExtras();
       openWorldSteamSystem = createManhattanSteamSystem(THREE, softParticleSpriteTex, markDisposable);
       openWorldGroup.add(openWorldSteamSystem.group);
+      openWorldPhase4 = createPhase4OpenWorldSystems(THREE, sp, markDisposable, {
+        getSurfaceInfo: getOpenWorldSurfaceInfo,
+        onToast: showOpenWorldToast,
+        getLang: () => currentLang
+      });
+      openWorldGroup.add(openWorldPhase4.group);
+      updatePhase4HudButtons();
     }
 
     function setRaceSceneVisible(visible) {
@@ -7202,7 +7300,10 @@
       const recBadge = document.getElementById('hud-rec-badge');
       const vehBtn = document.getElementById('hud-vehicle-btn');
       const sirenBtn = document.getElementById('hud-siren-btn');
+      const camBtn = document.getElementById('hud-cam-btn');
       const todBtn = document.getElementById('hud-tod-btn');
+      const weatherBtn = document.getElementById('hud-weather-btn');
+      const raceBtn = document.getElementById('hud-race-btn');
       const tpBtn = document.getElementById('hud-teleport-btn');
       const menuBtn = document.getElementById('hud-menu-btn');
       if (rankSec) rankSec.style.display = isOW ? 'none' : '';
@@ -7213,9 +7314,13 @@
         const hasSiren = !!(PLAYER_VEHICLES[currentPlayerVehicle] && PLAYER_VEHICLES[currentPlayerVehicle].hasSiren);
         sirenBtn.style.display = (isOW && hasSiren) ? 'inline-block' : 'none';
       }
+      if (camBtn) camBtn.style.display = isOW ? 'inline-block' : 'none';
       if (todBtn) todBtn.style.display = isOW ? 'inline-block' : 'none';
+      if (weatherBtn) weatherBtn.style.display = isOW ? 'inline-block' : 'none';
+      if (raceBtn) raceBtn.style.display = isOW ? 'inline-block' : 'none';
       if (tpBtn) tpBtn.style.display = isOW ? 'inline-block' : 'none';
       if (menuBtn) menuBtn.style.display = isOW ? 'inline-block' : 'none';
+      updatePhase4HudButtons();
       const lapTotal = document.getElementById('hud-lap-total');
       const lapVal = document.getElementById('hud-lap-val');
       const lbl1 = document.getElementById('hud-lbl-1');
@@ -7254,6 +7359,10 @@
       openWorldRoadMat = null;
       openWorldJunctMat = null;
       openWorldSteamSystem = null;
+      openWorldPhase4 = null;
+      owTrafficSignalMats = null;
+      currentCameraMode = 'chase';
+      currentWeatherMode = 'clear';
       openWorldBrickPodiumMats = [];
       if (skyDomeMat && skyDomeMat.color) skyDomeMat.color.setHex(0xffffff);
       const gpFx = getPostFxPreset('night', false);
@@ -10900,6 +11009,16 @@
       if (e.code === 'KeyH' && !e.repeat && currentGameMode === 'openworld') {
         togglePoliceSiren();
       }
+      if (e.code === 'KeyC' && !e.repeat && currentGameMode === 'openworld') {
+        cycleOpenWorldCameraMode();
+      }
+      if (e.code === 'KeyG' && !e.repeat && currentGameMode === 'openworld') {
+        cycleOpenWorldWeather();
+      }
+      if (e.code === 'KeyF' && !e.repeat && currentGameMode === 'openworld' && openWorldPhase4) {
+        openWorldPhase4.toggleStreetRace();
+        updatePhase4HudButtons();
+      }
       if (e.code === 'KeyR' && currentGameMode === 'openworld' && gameState === 'RACING' && !e.repeat) {
         cycleOpenWorldTeleport();
       }
@@ -11060,6 +11179,13 @@
         cyclePlayerVehicle();
       });
     }
+    const hudCamBtnEl = document.getElementById('hud-cam-btn');
+    if (hudCamBtnEl) {
+      hudCamBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentGameMode === 'openworld') cycleOpenWorldCameraMode();
+      });
+    }
     const hudTodBtnEl = document.getElementById('hud-tod-btn');
     if (hudTodBtnEl) {
       hudTodBtnEl.addEventListener('click', (e) => {
@@ -11067,6 +11193,45 @@
         if (currentGameMode === 'openworld') cycleOpenWorldTimeOfDay();
       });
     }
+    const hudWeatherBtnEl = document.getElementById('hud-weather-btn');
+    if (hudWeatherBtnEl) {
+      hudWeatherBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentGameMode === 'openworld') cycleOpenWorldWeather();
+      });
+    }
+    const hudRaceBtnEl = document.getElementById('hud-race-btn');
+    if (hudRaceBtnEl) {
+      hudRaceBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentGameMode === 'openworld' && openWorldPhase4) {
+          openWorldPhase4.toggleStreetRace();
+          updatePhase4HudButtons();
+        }
+      });
+    }
+    canvas.addEventListener('pointerdown', (e) => {
+      if (currentGameMode === 'openworld' && currentCameraMode === 'orbit') {
+        isOrbitDragging = true;
+        orbitDragLastX = e.clientX;
+        orbitDragLastY = e.clientY;
+      }
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isOrbitDragging) return;
+      const dx = e.clientX - orbitDragLastX;
+      const dy = e.clientY - orbitDragLastY;
+      orbitDragLastX = e.clientX;
+      orbitDragLastY = e.clientY;
+      orbitYaw -= dx * 0.008;
+      orbitPitch = Math.max(0.06, Math.min(1.15, orbitPitch + dy * 0.006));
+    });
+    window.addEventListener('pointerup', () => { isOrbitDragging = false; });
+    canvas.addEventListener('wheel', (e) => {
+      if (currentGameMode === 'openworld' && currentCameraMode === 'orbit') {
+        orbitDist = Math.max(5.5, Math.min(18.0, orbitDist + e.deltaY * 0.01));
+      }
+    }, { passive: true });
     const hudTpBtnEl = document.getElementById('hud-teleport-btn');
     if (hudTpBtnEl) {
       hudTpBtnEl.addEventListener('click', (e) => {
@@ -11227,6 +11392,22 @@
           if (openWorldMapFullZoom) {
             mmCtx.fillStyle = 'rgba(255,255,255,0.88)';
             mmCtx.fillText(lm.name, lx, ly - 3);
+          }
+        }
+
+        // Active Street Race Checkpoint gold beacon on minimap
+        if (openWorldPhase4) {
+          const acp = openWorldPhase4.getActiveCheckpoint();
+          if (acp) {
+            const cx = Math.max(6, Math.min(w - 6, mx(acp.x)));
+            const cy = Math.max(6, Math.min(h - 6, my(acp.z)));
+            mmCtx.fillStyle = '#facc15';
+            mmCtx.beginPath();
+            mmCtx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+            mmCtx.fill();
+            mmCtx.strokeStyle = '#ffffff';
+            mmCtx.lineWidth = 1.4;
+            mmCtx.stroke();
           }
         }
 
@@ -11496,6 +11677,29 @@
       const rawFocusY = (playerKart.groundHeight ?? playerKart.pos.y) + (playerKart.airY || 0) * 0.55;
       const focusAlpha = 1 - Math.exp(-9 * clampedDt);
       smoothCamFocusY = THREE.MathUtils.lerp(smoothCamFocusY, rawFocusY, focusAlpha);
+
+      if (currentGameMode === 'openworld') {
+        const pose = computeOpenWorldCameraPose({
+          mode: currentCameraMode,
+          rearView: !!keys.KeyB,
+          orbitYaw, orbitPitch, orbitDist,
+          kartPos: playerKart.pos,
+          heading: playerKart.heading,
+          smoothY: smoothCamFocusY,
+          slopeSin: playerKart.slopeSin,
+          crashKickY: cameraCrashKick.y,
+          baseDist, baseHeight
+        });
+        const desiredCamPos = new THREE.Vector3(pose.pos[0], pose.pos[1], pose.pos[2]);
+        if (pose.snap) {
+          camera.position.copy(desiredCamPos);
+        } else {
+          const camAlpha = 1 - Math.exp(-(playerKart.isDrifting ? 8.5 : 10.5) * clampedDt);
+          camera.position.lerp(desiredCamPos, camAlpha);
+        }
+        camera.lookAt(pose.look[0], pose.look[1], pose.look[2]);
+        return;
+      }
 
       const slopeCamLift = -playerKart.slopeSin * baseDist * 0.38;
       const desiredCamPos = new THREE.Vector3(
@@ -11879,6 +12083,14 @@
         }
         if (openWorldSteamSystem) {
           openWorldSteamSystem.update(dt, nowTime, currentTimeOfDay);
+        }
+        if (owTrafficSignalMats) {
+          const sig = getTrafficSignalState(nowTime);
+          owTrafficSignalMats.green.color.setHex(sig.nsGreen ? 0x22c55e : (sig.nsYellow ? 0xfacc15 : 0x143322));
+          owTrafficSignalMats.red.color.setHex(sig.nsGreen ? 0x451212 : (sig.nsYellow ? 0x451212 : 0xef4444));
+        }
+        if (openWorldPhase4 && (gameState === 'RACING' || gameState === 'COUNTDOWN')) {
+          openWorldPhase4.update(dt, nowTime, playerKart, Math.max(0, playerKart.forwardSpeed * KMH_PER_UNIT), currentWeatherMode);
         }
         const tx = Math.round(playerKart.pos.x / 2) * 2;
         const tz = Math.round(playerKart.pos.z / 2) * 2;

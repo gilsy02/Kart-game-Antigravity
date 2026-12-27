@@ -136,37 +136,52 @@ export function configureShadowFrustum(dirLight, isOpenWorld) {
  * Placed near Midtown, Times Square, Herald Square, SoHo, and Wall Street avenues.
  */
 export function createManhattanSteamSystem(THREE, softParticleSpriteTex, markDisposable) {
+  // Placed strictly along roadside curbsides (never on crosswalks or center traffic lanes)
   const ventCoords = [
-    [-106, -52], [-96, 16], [10, -48], [10, 212],
-    [-260, -180], [-260, 140], [278, -120], [278, 220],
-    [-530, 80], [548, 80], [10, 550], [10, 870],
-    [-260, 560], [278, 880], [10, 1180], [-260, 1190],
-    [278, 1210], [-530, -390]
+    [-11.8, -112], [11.8, 128], [-258.2, -230], [-258.2, 118],
+    [281.8, -142], [281.8, 286], [-528.2, 138], [551.8, 146],
+    [11.8, 496], [11.8, 818], [-258.2, 622], [281.8, 942],
+    [11.8, 1126], [-258.2, 1248]
   ];
 
   const group = new THREE.Group();
 
-  // 1) Iron street manhole / steam grates (1 draw call)
-  const grateGeo = markDisposable(new THREE.CylinderGeometry(0.85, 0.85, 0.06, 12));
+  // 1) Iron street manhole base (1 draw call)
+  const grateGeo = markDisposable(new THREE.CylinderGeometry(0.62, 0.66, 0.05, 12));
   const grateMat = markDisposable(new THREE.MeshStandardMaterial({
     color: 0x262b33,
     roughness: 0.62,
     metalness: 0.72
   }));
   const grateInst = new THREE.InstancedMesh(grateGeo, grateMat, ventCoords.length);
+
+  // 2) Iconic NYC orange ConEd steam chimney stack (1 draw call)
+  const stackGeo = markDisposable(new THREE.CylinderGeometry(0.24, 0.28, 1.55, 10));
+  const stackMat = markDisposable(new THREE.MeshStandardMaterial({
+    color: 0xf97316,
+    roughness: 0.48,
+    metalness: 0.15
+  }));
+  const stackInst = new THREE.InstancedMesh(stackGeo, stackMat, ventCoords.length);
+
   const dummy = new THREE.Object3D();
   ventCoords.forEach(([vx, vz], i) => {
-    dummy.position.set(vx, 0.04, vz);
+    dummy.position.set(vx, 0.035, vz);
     dummy.rotation.set(0, 0, 0);
     dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
     grateInst.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(vx, 0.80, vz);
+    dummy.updateMatrix();
+    stackInst.setMatrixAt(i, dummy.matrix);
   });
   grateInst.instanceMatrix.needsUpdate = true;
-  group.add(grateInst);
+  stackInst.instanceMatrix.needsUpdate = true;
+  group.add(grateInst, stackInst);
 
-  // 2) Rising animated steam plumes (1 draw call)
-  const perVent = 10;
+  // 3) Soft, wispy rising steam plumes from top of chimney stacks (1 draw call)
+  const perVent = 8;
   const total = ventCoords.length * perVent;
   const positions = new Float32Array(total * 3);
   const phases = new Float32Array(total);
@@ -183,10 +198,10 @@ export function createManhattanSteamSystem(THREE, softParticleSpriteTex, markDis
       originsZ[idx] = vz;
       phases[idx] = (k / perVent) + ((v * 0.173) % 1) * 0.1;
       const ang = (v * 2.3 + k * 1.1);
-      driftX[idx] = Math.cos(ang) * 0.65;
-      driftZ[idx] = Math.sin(ang) * 0.65;
+      driftX[idx] = Math.cos(ang) * 0.42;
+      driftZ[idx] = Math.sin(ang) * 0.42;
       positions[idx * 3] = vx;
-      positions[idx * 3 + 1] = 0.2 + (k / perVent) * 6.5;
+      positions[idx * 3 + 1] = 1.65 + (k / perVent) * 4.2;
       positions[idx * 3 + 2] = vz;
       idx++;
     }
@@ -195,11 +210,11 @@ export function createManhattanSteamSystem(THREE, softParticleSpriteTex, markDis
   const steamGeo = markDisposable(new THREE.BufferGeometry());
   steamGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   const steamMat = markDisposable(new THREE.PointsMaterial({
-    color: 0xdbeafe,
-    size: 4.8,
+    color: 0xe2e8f0,
+    size: 2.65,
     map: softParticleSpriteTex,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.10,
     depthWrite: false,
     blending: THREE.NormalBlending
   }));
@@ -209,30 +224,30 @@ export function createManhattanSteamSystem(THREE, softParticleSpriteTex, markDis
 
   function update(dt, timeSec, todKey) {
     const posArr = steamGeo.attributes.position.array;
-    const speed = 0.24;
+    const speed = 0.22;
     for (let i = 0; i < total; i++) {
       let ph = phases[i] + dt * speed;
       if (ph >= 1.0) ph -= 1.0;
       phases[i] = ph;
-      const h = ph * 7.2;
-      const spread = 0.25 + ph * 1.65;
-      const sway = Math.sin(timeSec * 1.3 + i * 0.7) * 0.35 * ph;
+      const h = ph * 4.5;
+      const spread = 0.14 + ph * 1.10;
+      const sway = Math.sin(timeSec * 1.2 + i * 0.7) * 0.25 * ph;
       const i3 = i * 3;
       posArr[i3] = originsX[i] + driftX[i] * spread + sway;
-      posArr[i3 + 1] = 0.25 + h;
+      posArr[i3 + 1] = 1.62 + h;
       posArr[i3 + 2] = originsZ[i] + driftZ[i] * spread + sway * 0.6;
     }
     steamGeo.attributes.position.needsUpdate = true;
 
     if (todKey === 'night') {
       steamMat.color.setHex(0xcbd5e1);
-      steamMat.opacity = 0.22;
+      steamMat.opacity = 0.10;
     } else if (todKey === 'sunset') {
       steamMat.color.setHex(0xffe4c4);
-      steamMat.opacity = 0.24;
+      steamMat.opacity = 0.12;
     } else {
       steamMat.color.setHex(0xf1f5f9);
-      steamMat.opacity = 0.20;
+      steamMat.opacity = 0.09;
     }
   }
 

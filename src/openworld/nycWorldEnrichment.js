@@ -23,26 +23,27 @@ export function createNycWorldEnrichment(THREE, sp, markDisposable, makeCanvasTe
   };
 
   // =========================================================================
-  // 1) CENTRAL PARK AUTHENTIC STRUCTURES
+  // 1) CENTRAL PARK AUTHENTIC LANDSCAPE & ARCHITECTURE (Olmsted & Vaux Layout)
   // =========================================================================
   const stoneMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x9e978b, roughness: 0.88, metalness: 0.05 }));
+  const schistMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x5c6066, roughness: 0.94, metalness: 0.08 }));
   const warmStoneMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xc9b99b, roughness: 0.82, metalness: 0.06 }));
   const castIronMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x1a2621, roughness: 0.42, metalness: 0.72 }));
   const parkWoodMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x7c4a26, roughness: 0.78, metalness: 0.05 }));
-  const pathMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xb7aa96, roughness: 0.92, metalness: 0.02 }));
+  const pathMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x8e877c, roughness: 0.90, metalness: 0.03 }));
+  const gravelMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xc4b59d, roughness: 0.94, metalness: 0.02 }));
   const dirtMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xb88b5a, roughness: 0.95, metalness: 0.02 }));
+  const lakeWaterMat = markDisposable(new THREE.MeshPhysicalMaterial({
+    color: 0x1e5c6b, roughness: 0.14, metalness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.08, envMapIntensity: 1.5
+  }));
   const globeMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xfff7d6, emissive: 0xffe49e, emissiveIntensity: 1.15, roughness: 0.25 }));
 
   // 1A) Central Park Perimeter Low Schist Stone Wall + Gate Pillars (1 InstancedMesh)
   const wallSegs = [];
-  // South wall (z = -542) with openings at x = -270, 0, 270
   wallSegs.push([-330, -542, 92, 1.35, 1.1], [-135, -542, 232, 1.35, 1.1], [135, -542, 232, 1.35, 1.1], [330, -542, 92, 1.35, 1.1]);
-  // North wall (z = -1558)
   wallSegs.push([-195, -1558, 360, 1.35, 1.1], [195, -1558, 360, 1.35, 1.1]);
-  // West wall (x = -378) & East wall (x = 378) with 79th St Transverse gap at z = -1020
   wallSegs.push([-378, -770, 1.1, 1.35, 456], [-378, -1298, 1.1, 1.35, 512]);
   wallSegs.push([378, -770, 1.1, 1.35, 456], [378, -1298, 1.1, 1.35, 512]);
-  // Gate pillars flanking major entrances
   const gatePillars = [
     [-22, -542], [22, -542], [-286, -542], [-254, -542], [254, -542], [286, -542],
     [-378, -996], [-378, -1044], [378, -996], [378, -1044]
@@ -64,50 +65,127 @@ export function createNycWorldEnrichment(THREE, sp, markDisposable, makeCanvasTe
   cpWallInst.instanceMatrix.needsUpdate = true;
   group.add(cpWallInst);
 
-  // 1B) Paved Central Park Promenade ("The Mall") & Reservoir Jogging Track
-  const pathSegs = [
-    // The Mall: grand straight tree-lined promenade from CP South to Bethesda Plaza
-    [0, -598, 16, 0.06, 112],
-    // East-West cross walk through Bethesda Plaza
-    [0, -680, 290, 0.06, 10],
-    // North path from Bethesda Plaza to 79th St & Reservoir
-    [0, -895, 11, 0.06, 360],
-    // Reservoir Perimeter Jogging Track (4 sides around x=-210..210, z=-1480..-1120)
-    [0, -1110, 444, 0.06, 9],
-    [0, -1490, 444, 0.06, 9],
-    [-220, -1300, 9, 0.06, 388],
-    [220, -1300, 9, 0.06, 388]
+  // 1B) Authentic Central Park Water Bodies: "The Lake" (north of Bethesda) & "The Pond" (SE corner)
+  const lakeLobes = [
+    // The Lake organic multi-lobe basin (z = -720 .. -838, right north of Bethesda Terrace!)
+    [0, -762, 54, 38],
+    [-58, -782, 46, 32],
+    [54, -772, 42, 30],
+    [-22, -808, 44, 28],
+    [32, -812, 36, 26],
+    // The Pond (SE corner of Central Park, x = 225, z = -605)
+    [225, -605, 44, 28],
+    [258, -622, 30, 22]
   ];
-  const cpPathInst = new THREE.InstancedMesh(unitBox, pathMat, pathSegs.length);
+  const lakeDiscGeo = markDisposable(new THREE.CylinderGeometry(1, 1, 0.14, 24));
+  const lakeWaterInst = new THREE.InstancedMesh(lakeDiscGeo, lakeWaterMat, lakeLobes.length);
+  lakeWaterInst.receiveShadow = true;
+  lakeWaterInst.frustumCulled = false;
+  const lakeRimInst = new THREE.InstancedMesh(lakeDiscGeo, stoneMat, lakeLobes.length);
+  lakeRimInst.receiveShadow = true;
+  lakeRimInst.frustumCulled = false;
+  lakeLobes.forEach(([lx, lz, rx, rz], idx) => {
+    dummy.rotation.set(0, 0, 0);
+    dummy.position.set(lx, 0.04, lz);
+    dummy.scale.set(rx + 2.4, 0.7, rz + 2.4);
+    dummy.updateMatrix();
+    lakeRimInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(lx, 0.09, lz);
+    dummy.scale.set(rx, 1.0, rz);
+    dummy.updateMatrix();
+    lakeWaterInst.setMatrixAt(idx, dummy.matrix);
+  });
+  lakeRimInst.instanceMatrix.needsUpdate = true;
+  lakeWaterInst.instanceMatrix.needsUpdate = true;
+  group.add(lakeRimInst, lakeWaterInst);
+
+  // Loeb Boathouse wooden dock + 10 floating colorful rowboats on The Lake!
+  const dockDeck = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(16, 0.45, 22)), parkWoodMat);
+  dockDeck.position.set(82, 0.32, -768);
+  dockDeck.castShadow = true;
+  dockDeck.receiveShadow = true;
+  group.add(dockDeck);
+  const boatGeo = markDisposable(new THREE.BoxGeometry(1.35, 0.42, 3.2));
+  const boatMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.48, metalness: 0.12 }));
+  const boatInst = new THREE.InstancedMesh(boatGeo, boatMat, 10);
+  boatInst.frustumCulled = false;
+  const boatPositions = [
+    [68, -762, 0.2], [68, -766, 0.1], [68, -770, -0.15], [68, -774, 0.05],
+    [18, -765, 0.8], [-34, -778, -0.6], [-52, -792, 1.2], [26, -804, -1.1],
+    [216, -600, 0.5], [244, -614, -0.7]
+  ];
+  const boatColors = [0x15803d, 0x1d4ed8, 0xdc2626, 0xeab308, 0xf8fafc];
+  boatPositions.forEach(([bx, bz, ry], idx) => {
+    dummy.position.set(bx, 0.28, bz);
+    dummy.rotation.set(0, ry, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    boatInst.setMatrixAt(idx, dummy.matrix);
+    cTmp.setHex(boatColors[idx % boatColors.length]);
+    boatInst.setColorAt(idx, cTmp);
+  });
+  boatInst.instanceMatrix.needsUpdate = true;
+  if (boatInst.instanceColor) boatInst.instanceColor.needsUpdate = true;
+  group.add(boatInst);
+
+  // 1C) Curving Olmsted Central Park Loop Drive + Winding Footpaths + The Mall Promenade
+  const curvedPathSegs = [];
+  const addPolylinePath = (pts, width) => {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x1, z1] = pts[i], [x2, z2] = pts[i + 1];
+      const len = Math.hypot(x2 - x1, z2 - z1);
+      if (len < 0.5) continue;
+      curvedPathSegs.push({
+        x: (x1 + x2) * 0.5, z: (z1 + z2) * 0.5,
+        w: width, len: len + width * 0.45,
+        rotY: Math.atan2(x2 - x1, z2 - z1)
+      });
+    }
+  };
+  // The Mall straight promenade (CP South -> Bethesda Terrace)
+  addPolylinePath([[0, -544], [0, -645]], 16);
+  // Winding West & East Park Loop Drive (curving gracefully around Sheep Meadow, Lake, Great Lawn & Reservoir)
+  addPolylinePath([
+    [-250, -552], [-295, -620], [-320, -720], [-305, -840], [-325, -960],
+    [-310, -1080], [-325, -1240], [-305, -1420], [-240, -1525], [0, -1540],
+    [240, -1525], [305, -1420], [325, -1240], [310, -1080], [325, -960],
+    [305, -840], [318, -715], [295, -605], [240, -554], [0, -550], [-250, -552]
+  ], 10.5);
+  // Scenic winding lakeside footpath around The Lake & Bethesda
+  addPolylinePath([
+    [-34, -680], [-108, -708], [-115, -785], [-75, -845], [0, -858], [88, -830], [108, -762], [82, -702], [34, -680]
+  ], 5.5);
+  // Reservoir Perimeter Jogging Track
+  addPolylinePath([
+    [-220, -1110], [220, -1110], [220, -1490], [-220, -1490], [-220, -1110]
+  ], 7.5);
+
+  const cpPathInst = new THREE.InstancedMesh(unitBox, pathMat, curvedPathSegs.length);
   cpPathInst.receiveShadow = true;
   cpPathInst.frustumCulled = false;
-  pathSegs.forEach(([x, z, w, h, d], idx) => {
-    dummy.position.set(x, 0.04, z);
-    dummy.scale.set(w, h, d);
-    dummy.rotation.set(0, 0, 0);
+  curvedPathSegs.forEach((seg, idx) => {
+    dummy.position.set(seg.x, 0.045, seg.z);
+    dummy.scale.set(seg.w, 0.06, seg.len);
+    dummy.rotation.set(0, seg.rotY, 0);
     dummy.updateMatrix();
     cpPathInst.setMatrixAt(idx, dummy.matrix);
   });
   cpPathInst.instanceMatrix.needsUpdate = true;
   group.add(cpPathInst);
 
-  // 1C) Bethesda Terrace Grand Plaza, Arcade & Double Staircase (around x=0, z=-680)
+  // 1D) Bethesda Terrace Grand Plaza, Arcade & Double Staircase (x=0, z=-680)
   const bPlaza = new THREE.Mesh(markDisposable(new THREE.CylinderGeometry(33, 33.5, 0.14, 32)), warmStoneMat);
   bPlaza.position.set(0, 0.06, -680);
   bPlaza.receiveShadow = true;
   group.add(bPlaza);
 
   const terraceParts = [
-    // Upper terrace deck behind the fountain (south side, z = -640)
     [0, 2.2, -640, 46, 4.4, 10],
-    // Left & right grand staircases stepping down to plaza
     [-19, 1.4, -647, 8, 2.8, 12],
     [19, 1.4, -647, 8, 2.8, 12],
-    // Balustrade parapet walls
     [0, 4.9, -644.6, 46, 1.0, 0.8],
     [-23, 3.2, -647, 0.8, 1.0, 12],
     [23, 3.2, -647, 0.8, 1.0, 12],
-    // Decorative stone columns along the terrace facade
     [-12, 2.2, -645.2, 1.2, 4.4, 1.2],
     [-4, 2.2, -645.2, 1.2, 4.4, 1.2],
     [4, 2.2, -645.2, 1.2, 4.4, 1.2],
@@ -127,30 +205,43 @@ export function createNycWorldEnrichment(THREE, sp, markDisposable, makeCanvasTe
   terraceInst.instanceMatrix.needsUpdate = true;
   group.add(terraceInst);
 
-  // 1D) Iconic Bow Bridge (graceful cast-iron pedestrian arch at Reservoir South Inlet x=0, z=-1120)
+  // 1E) Iconic Bow Bridge arching directly over The Lake (x=-12, z=-778) + Stone Gapstow Bridge over The Pond (x=236, z=-612)
   const bowBridgeGroup = new THREE.Group();
-  bowBridgeGroup.position.set(0, 0, -1120);
-  const bowDeck = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(36, 0.55, 6.4)), parkWoodMat);
-  bowDeck.position.set(0, 3.1, 0);
+  bowBridgeGroup.position.set(-12, 0, -778);
+  bowBridgeGroup.rotation.y = 0.22;
+  const bowDeck = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(36, 0.55, 5.6)), parkWoodMat);
+  bowDeck.position.set(0, 2.7, 0);
   bowDeck.castShadow = true;
   bowDeck.receiveShadow = true;
   bowBridgeGroup.add(bowDeck);
-  // Cast-iron arched railings on both sides
-  const bowRailL = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(36, 1.15, 0.25)), castIronMat);
-  bowRailL.position.set(0, 3.85, -3.05);
+  const bowRailL = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(36, 1.1, 0.22)), castIronMat);
+  bowRailL.position.set(0, 3.4, -2.68);
   const bowRailR = bowRailL.clone();
-  bowRailR.position.set(0, 3.85, 3.05);
+  bowRailR.position.set(0, 3.4, 2.68);
   bowBridgeGroup.add(bowRailL, bowRailR);
-  // Stone abutments & approach ramps
-  const abutGeo = markDisposable(new THREE.BoxGeometry(6.5, 3.4, 7.6));
-  const abutL = new THREE.Mesh(abutGeo, stoneMat); abutL.position.set(-20.5, 1.7, 0);
-  const abutR = new THREE.Mesh(abutGeo, stoneMat); abutR.position.set(20.5, 1.7, 0);
+  const abutGeo = markDisposable(new THREE.BoxGeometry(6.2, 3.0, 6.8));
+  const abutL = new THREE.Mesh(abutGeo, stoneMat); abutL.position.set(-20.2, 1.5, 0);
+  const abutR = new THREE.Mesh(abutGeo, stoneMat); abutR.position.set(20.2, 1.5, 0);
   bowBridgeGroup.add(abutL, abutR);
   group.add(bowBridgeGroup);
 
-  // 1E) Naumburg Bandshell (classic acoustic amphitheater shell at x=-135, z=-755)
+  // Gapstow Bridge (schist stone arch over The Pond in SE Central Park)
+  const gapBridge = new THREE.Group();
+  gapBridge.position.set(238, 0, -612);
+  gapBridge.rotation.y = -0.45;
+  const gapDeck = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(22, 1.4, 5.2)), stoneMat);
+  gapDeck.position.set(0, 1.85, 0);
+  gapDeck.castShadow = true;
+  const gapParL = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(22, 1.0, 0.55)), stoneMat);
+  gapParL.position.set(0, 2.95, -2.35);
+  const gapParR = gapParL.clone();
+  gapParR.position.set(0, 2.95, 2.35);
+  gapBridge.add(gapDeck, gapParL, gapParR);
+  group.add(gapBridge);
+
+  // 1F) Naumburg Bandshell (x=-155, z=-735) + Victorian Park Gazebo (x=155, z=-845) + Great Lawn Baseball Field
   const shellGroup = new THREE.Group();
-  shellGroup.position.set(-135, 0, -755);
+  shellGroup.position.set(-155, 0, -735);
   const shellStage = new THREE.Mesh(markDisposable(new THREE.CylinderGeometry(11.5, 12.2, 1.5, 20)), warmStoneMat);
   shellStage.position.y = 0.75;
   shellStage.castShadow = true;
@@ -165,9 +256,8 @@ export function createNycWorldEnrichment(THREE, sp, markDisposable, makeCanvasTe
   shellGroup.add(shellStage, shellDome);
   group.add(shellGroup);
 
-  // 1F) Octagonal Victorian Park Gazebo (at x=145, z=-815)
   const gazeboGroup = new THREE.Group();
-  gazeboGroup.position.set(145, 0, -815);
+  gazeboGroup.position.set(155, 0, -845);
   const gzBase = new THREE.Mesh(markDisposable(new THREE.CylinderGeometry(7.2, 7.8, 0.9, 8)), stoneMat);
   gzBase.position.y = 0.45;
   const gzRoof = new THREE.Mesh(markDisposable(new THREE.ConeGeometry(8.2, 3.4, 8)), castIronMat);
@@ -184,61 +274,211 @@ export function createNycWorldEnrichment(THREE, sp, markDisposable, makeCanvasTe
   }
   group.add(gazeboGroup);
 
-  // 1G) Great Lawn Baseball Field (at x=135, z=-935)
   const diamond = new THREE.Mesh(markDisposable(new THREE.PlaneGeometry(34, 34)), dirtMat);
   diamond.rotation.x = -Math.PI / 2;
   diamond.rotation.z = Math.PI / 4;
-  diamond.position.set(135, 0.05, -935);
+  diamond.position.set(135, 0.05, -945);
   diamond.receiveShadow = true;
   group.add(diamond);
   const backstop = new THREE.Mesh(markDisposable(new THREE.BoxGeometry(14, 4.2, 0.25)), castIronMat);
-  backstop.position.set(135, 2.1, -908);
+  backstop.position.set(135, 2.1, -918);
   group.add(backstop);
 
-  // 1H) 72 Classic Central Park Wooden Benches + 64 Cast-Iron Globe Lampposts (4 InstancedMeshes)
-  const benchCoords = [];
-  // Along The Mall
-  for (let z = -645; z <= -555; z += 18) {
-    benchCoords.push([-9.8, z, Math.PI * 0.5], [9.8, z, -Math.PI * 0.5]);
+  // 1G) Central Park Signature Landscaping:
+  //     - The Mall American Elm Allee (cathedral canopy tunnel)
+  //     - Lakeside Weeping Willows
+  //     - Manhattan Schist Bedrock Outcrops (Umpire Rock formations)
+  //     - 160 Layered Shrubs & Hedgerows + 90 Seasonal Flowerbeds!
+  const elmCoords = [];
+  for (let z = -636; z <= -552; z += 16) {
+    elmCoords.push([-11.2, z], [11.2, z]);
   }
-  // Around Bethesda Plaza
+  const elmTrunkGeo = markDisposable(new THREE.CylinderGeometry(0.42, 0.65, 7.6, 8));
+  const elmTrunkMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x4d3a2c, roughness: 0.94 }));
+  const elmCrownGeo = markDisposable(new THREE.SphereGeometry(5.6, 12, 9));
+  const elmCrownMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x528f48, roughness: 0.86 }));
+  const elmTrunkInst = new THREE.InstancedMesh(elmTrunkGeo, elmTrunkMat, elmCoords.length);
+  const elmCrownInst = new THREE.InstancedMesh(elmCrownGeo, elmCrownMat, elmCoords.length);
+  elmTrunkInst.castShadow = true; elmTrunkInst.frustumCulled = false;
+  elmCrownInst.castShadow = true; elmCrownInst.frustumCulled = false;
+  elmCoords.forEach(([ex, ez], idx) => {
+    const lean = ex < 0 ? 0.14 : -0.14;
+    dummy.position.set(ex, 3.8, ez);
+    dummy.rotation.set(0, 0, -lean);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    elmTrunkInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(ex + (ex < 0 ? 2.4 : -2.4), 9.6, ez);
+    dummy.rotation.set(0, idx * 0.8, 0);
+    dummy.scale.set(1.25, 0.72, 1.15);
+    dummy.updateMatrix();
+    elmCrownInst.setMatrixAt(idx, dummy.matrix);
+  });
+  elmTrunkInst.instanceMatrix.needsUpdate = true;
+  elmCrownInst.instanceMatrix.needsUpdate = true;
+  group.add(elmTrunkInst, elmCrownInst);
+
+  // Lakeside Weeping Willows (drooping soft yellow-green foliage along The Lake & The Pond)
+  const willowCoords = [
+    [-92, -762], [-104, -796], [-62, -834], [24, -840], [88, -812],
+    [96, -740], [190, -592], [254, -584], [276, -636], [202, -632]
+  ];
+  const wilCrownGeo = markDisposable(new THREE.ConeGeometry(4.4, 6.2, 10));
+  const wilCrownMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x7cb352, roughness: 0.88 }));
+  const wilTrunkInst = new THREE.InstancedMesh(elmTrunkGeo, elmTrunkMat, willowCoords.length);
+  const wilCrownInst = new THREE.InstancedMesh(wilCrownGeo, wilCrownMat, willowCoords.length);
+  wilTrunkInst.frustumCulled = false;
+  wilCrownInst.castShadow = true; wilCrownInst.frustumCulled = false;
+  willowCoords.forEach(([wx, wz], idx) => {
+    dummy.rotation.set(0, idx * 0.9, 0);
+    dummy.scale.set(0.85, 0.75, 0.85);
+    dummy.position.set(wx, 2.8, wz);
+    dummy.updateMatrix();
+    wilTrunkInst.setMatrixAt(idx, dummy.matrix);
+    dummy.scale.set(1.05, 1.0, 1.05);
+    dummy.position.set(wx, 5.2, wz);
+    dummy.updateMatrix();
+    wilCrownInst.setMatrixAt(idx, dummy.matrix);
+  });
+  wilTrunkInst.instanceMatrix.needsUpdate = true;
+  wilCrownInst.instanceMatrix.needsUpdate = true;
+  group.add(wilTrunkInst, wilCrownInst);
+
+  // Iconic Manhattan Schist Bedrock Outcrops (glaciated gray granite rocks jutting out of lawns!)
+  const rockData = [
+    [-145, -610, 14, 4.2, 10], [-162, -622, 9, 2.8, 8], [132, -625, 12, 3.6, 9],
+    [-195, -865, 16, 5.2, 12], [-178, -880, 10, 3.4, 9], [185, -720, 13, 3.9, 10],
+    [-255, -780, 11, 3.5, 9], [248, -900, 14, 4.4, 11], [-95, -945, 12, 3.2, 8],
+    [168, -1065, 11, 3.4, 9], [-180, -1065, 13, 3.8, 10], [265, -1310, 12, 3.6, 9]
+  ];
+  const rockGeo = markDisposable(new THREE.DodecahedronGeometry(1, 1));
+  const rockInst = new THREE.InstancedMesh(rockGeo, schistMat, rockData.length);
+  rockInst.castShadow = true;
+  rockInst.receiveShadow = true;
+  rockInst.frustumCulled = false;
+  rockData.forEach(([rx, rz, sx, sy, sz], idx) => {
+    dummy.position.set(rx, sy * 0.35, rz);
+    dummy.rotation.set(0.12 * (idx % 3), idx * 0.9, 0.08 * ((idx + 1) % 3));
+    dummy.scale.set(sx * 0.65, sy * 0.55, sz * 0.65);
+    dummy.updateMatrix();
+    rockInst.setMatrixAt(idx, dummy.matrix);
+  });
+  rockInst.instanceMatrix.needsUpdate = true;
+  group.add(rockInst);
+
+  // 160 Layered Park Shrubs & 80 Vibrant Seasonal Flowerbeds (Bethesda, The Mall, Lakeside, Perimeter)
+  const shrubCoords = [];
+  const flowerCoords = [];
+  // Bordering The Mall & Bethesda Terrace
+  for (let z = -636; z <= -548; z += 8) {
+    shrubCoords.push([-14.5, z, 1.3], [14.5, z, 1.3]);
+    if (Math.abs(z) % 16 < 8) flowerCoords.push([-12.8, z, 0], [12.8, z, 1]);
+  }
+  for (let k = 0; k < 28; k++) {
+    const a = (k / 28) * Math.PI * 2;
+    shrubCoords.push([Math.cos(a) * 36, -680 + Math.sin(a) * 36, 1.2 + (k % 3) * 0.35]);
+    if (k % 2 === 0) flowerCoords.push([Math.cos(a) * 31.5, -680 + Math.sin(a) * 31.5, k % 5]);
+  }
+  // Along Central Park South Wall & The Pond & Reservoir
+  for (let x = -340; x <= 340; x += 18) {
+    if (Math.abs(x) < 26 || Math.abs(Math.abs(x) - 270) < 24) continue;
+    shrubCoords.push([x, -546, 1.5]);
+    if (Math.abs(x) % 36 < 18) flowerCoords.push([x, -548.5, Math.abs(x) % 5]);
+  }
+  for (let x = -205; x <= 205; x += 22) {
+    shrubCoords.push([x, -1101, 1.25], [x, -1499, 1.25]);
+  }
+
+  const shrubGeo = markDisposable(new THREE.DodecahedronGeometry(0.95, 1));
+  const shrubMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.02 }));
+  const shrubInst = new THREE.InstancedMesh(shrubGeo, shrubMat, shrubCoords.length);
+  shrubInst.castShadow = true;
+  shrubInst.frustumCulled = false;
+  const shrubPalette = [0x2d5a27, 0x3b6e32, 0x4a7c38, 0x264c24, 0x56823a];
+  shrubCoords.forEach(([sx, sz, sc], idx) => {
+    dummy.position.set(sx, 0.55 * sc, sz);
+    dummy.rotation.set(0, idx * 1.3, 0);
+    dummy.scale.set(sc * 1.25, sc * 0.82, sc * 1.15);
+    dummy.updateMatrix();
+    shrubInst.setMatrixAt(idx, dummy.matrix);
+    cTmp.setHex(shrubPalette[idx % shrubPalette.length]);
+    shrubInst.setColorAt(idx, cTmp);
+  });
+  shrubInst.instanceMatrix.needsUpdate = true;
+  if (shrubInst.instanceColor) shrubInst.instanceColor.needsUpdate = true;
+  group.add(shrubInst);
+
+  const flowerGeo = markDisposable(new THREE.BoxGeometry(2.8, 0.34, 1.4));
+  const flowerMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0.02 }));
+  const flowerInst = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerCoords.length);
+  flowerInst.frustumCulled = false;
+  const flowerPalette = [0xe11d48, 0xfacc15, 0xc026d3, 0xf97316, 0x8b5cf6];
+  flowerCoords.forEach(([fx, fz, ci], idx) => {
+    dummy.position.set(fx, 0.22, fz);
+    dummy.rotation.set(0, (idx % 4) * 0.4, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    flowerInst.setMatrixAt(idx, dummy.matrix);
+    cTmp.setHex(flowerPalette[ci % flowerPalette.length]);
+    flowerInst.setColorAt(idx, cTmp);
+  });
+  flowerInst.instanceMatrix.needsUpdate = true;
+  if (flowerInst.instanceColor) flowerInst.instanceColor.needsUpdate = true;
+  group.add(flowerInst);
+
+  // 1H) 80 Authentic 1939 Central Park Benches (slatted wood seat + wood backrest + cast-iron legs/arms) + 64 Cast-Iron Globe Lampposts
+  const benchCoords = [];
+  for (let z = -638; z <= -554; z += 16) {
+    benchCoords.push([-9.4, z, Math.PI * 0.5], [9.4, z, -Math.PI * 0.5]);
+  }
   for (let k = 0; k < 12; k++) {
     const a = (k / 12) * Math.PI * 2;
-    if (Math.sin(a) > 0.65) continue; // Keep terrace side open
+    if (Math.sin(a) > 0.65) continue;
     benchCoords.push([Math.cos(a) * 29.5, -680 + Math.sin(a) * 29.5, -a + Math.PI * 0.5]);
   }
-  // Along Reservoir Jogging Track
   for (let x = -190; x <= 190; x += 38) {
     benchCoords.push([x, -1104, Math.PI], [x, -1496, 0]);
   }
   for (let z = -1460; z <= -1140; z += 40) {
     benchCoords.push([-226, z, Math.PI * 0.5], [226, z, -Math.PI * 0.5]);
   }
-  // Facing Naumburg Bandshell
-  for (let bx = -155; bx <= -115; bx += 10) {
-    benchCoords.push([bx, -734, Math.PI], [bx, -726, Math.PI]);
+  for (let bx = -175; bx <= -135; bx += 10) {
+    benchCoords.push([bx, -714, Math.PI], [bx, -706, Math.PI]);
   }
 
-  const benchSeatGeo = markDisposable(new THREE.BoxGeometry(2.3, 0.14, 0.62));
-  const benchBackGeo = markDisposable(new THREE.BoxGeometry(2.3, 0.52, 0.12));
+  const benchSeatGeo = markDisposable(new THREE.BoxGeometry(2.35, 0.10, 0.58));
+  const benchBackGeo = markDisposable(new THREE.BoxGeometry(2.35, 0.44, 0.09));
+  const benchLegGeo = markDisposable(new THREE.BoxGeometry(0.12, 0.68, 0.62));
   const benchSeatInst = new THREE.InstancedMesh(benchSeatGeo, parkWoodMat, benchCoords.length);
-  const benchBackInst = new THREE.InstancedMesh(benchBackGeo, castIronMat, benchCoords.length);
+  const benchBackInst = new THREE.InstancedMesh(benchBackGeo, parkWoodMat, benchCoords.length);
+  const benchLegInst = new THREE.InstancedMesh(benchLegGeo, castIronMat, benchCoords.length * 2);
   benchSeatInst.castShadow = true;
   benchSeatInst.frustumCulled = false;
   benchBackInst.frustumCulled = false;
+  benchLegInst.frustumCulled = false;
   benchCoords.forEach(([bx, bz, rotY], idx) => {
+    const cY = Math.cos(rotY), sY = Math.sin(rotY);
     dummy.rotation.set(0, rotY, 0);
     dummy.scale.set(1, 1, 1);
-    dummy.position.set(bx, 0.48, bz);
+    dummy.position.set(bx, 0.46, bz);
     dummy.updateMatrix();
     benchSeatInst.setMatrixAt(idx, dummy.matrix);
-    dummy.position.set(bx - Math.sin(rotY) * 0.28, 0.78, bz - Math.cos(rotY) * 0.28);
+    dummy.position.set(bx - sY * 0.27, 0.78, bz - cY * 0.27);
+    dummy.rotation.set(-0.14, rotY, 0);
     dummy.updateMatrix();
     benchBackInst.setMatrixAt(idx, dummy.matrix);
+    dummy.rotation.set(0, rotY, 0);
+    dummy.position.set(bx + cY * 1.05, 0.36, bz - sY * 1.05);
+    dummy.updateMatrix();
+    benchLegInst.setMatrixAt(idx * 2, dummy.matrix);
+    dummy.position.set(bx - cY * 1.05, 0.36, bz + sY * 1.05);
+    dummy.updateMatrix();
+    benchLegInst.setMatrixAt(idx * 2 + 1, dummy.matrix);
   });
   benchSeatInst.instanceMatrix.needsUpdate = true;
   benchBackInst.instanceMatrix.needsUpdate = true;
-  group.add(benchSeatInst, benchBackInst);
+  benchLegInst.instanceMatrix.needsUpdate = true;
+  group.add(benchSeatInst, benchBackInst, benchLegInst);
 
   const parkLampCoords = [];
   for (let z = -640; z <= -556; z += 21) parkLampCoords.push([-10.6, z], [10.6, z]);

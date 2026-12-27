@@ -281,55 +281,107 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
   });
   pedParts.forEach((m) => { if (m.instanceColor) m.instanceColor.needsUpdate = true; });
 
-  // Optional Real Civilian 3D GLB Hook (only loads real walking civilians if user adds civilian_1.glb / civilian_2.glb;
-  // Soldier.glb & dancing Michelle.glb intentionally removed so NYC stays authentic!)
+  // Diverse GTA-Style Real 3D Civilian Pool (loads all GLBs from models/real/civilians/manifest.json)
+  // Auto-normalizes height (1.66m-1.84m), plants feet on sidewalk (y=0), and varies outfit tints so no two clones look identical!
   const realPedPool = [];
   let realPedReady = false;
   if (gltfLoader) {
     (async () => {
       try {
-        const skelMod = await import('three/addons/utils/SkeletonUtils.js');
+        const [skelMod, manRes] = await Promise.all([
+          import('three/addons/utils/SkeletonUtils.js'),
+          fetch('models/real/civilians/manifest.json').catch(() => null)
+        ]);
         const cloneSkinned = skelMod && skelMod.clone;
-        if (!cloneSkinned) return;
-        const addCivilianGlb = (url, count, yawFix, scaleVal) => {
-          gltfLoader.load(url, (gltf) => {
-            const anims = gltf.animations || [];
-            const walkClip = anims.find((a) => /walk/i.test(a.name)) || anims[0];
-            for (let k = 0; k < count; k++) {
-              const model = cloneSkinned(gltf.scene);
-              model.scale.setScalar(scaleVal);
-              model.visible = false;
-              model.traverse((c) => {
-                if (c.isMesh) {
-                  c.castShadow = true;
-                  c.receiveShadow = true;
-                  c.frustumCulled = false;
+        if (!cloneSkinned || !manRes || !manRes.ok) return;
+        const files = await manRes.json();
+        if (!Array.isArray(files) || !files.length) return;
+        const selected = files.slice(0, 18);
+        const tintPalette = [
+          0xffffff, 0xe8ecf2, 0xf3e8d8, 0xdbe6f0, 0xf2dede,
+          0xe2eadc, 0xeadff2, 0xd8dee9, 0xf5ecd7, 0xdbe4e8
+        ];
+        const loadedGltfs = [];
+        await Promise.all(selected.map((fname) => new Promise((resolve) => {
+          gltfLoader.load(`models/real/civilians/${fname}`, (gltf) => {
+            loadedGltfs.push(gltf);
+            resolve();
+          }, undefined, () => resolve());
+        })));
+        if (!loadedGltfs.length) return;
+
+        const targetSlots = 36;
+        const boxTmp = new THREE.Box3();
+        const sizeTmp = new THREE.Vector3();
+        for (let k = 0; k < targetSlots; k++) {
+          const gltf = loadedGltfs[k % loadedGltfs.length];
+          const anims = gltf.animations || [];
+          const walkClip = anims.find((a) => /walk/i.test(a.name))
+            || anims.find((a) => /run|jog/i.test(a.name))
+            || anims[0];
+          const model = cloneSkinned(gltf.scene);
+          model.updateMatrixWorld(true);
+          boxTmp.setFromObject(model);
+          boxTmp.getSize(sizeTmp);
+          const rawH = Math.max(0.25, sizeTmp.y || 1.75);
+          const desiredH = 1.66 + ((k * 37) % 19) * 0.01; // 1.66m .. 1.84m varied heights
+          const normScale = desiredH / rawH;
+          const widthJitter = 0.94 + ((k * 17) % 13) * 0.01;
+          model.scale.set(normScale * widthJitter, normScale, normScale * widthJitter);
+          const yOffset = -boxTmp.min.y * normScale;
+          model.visible = false;
+
+          const tintHex = tintPalette[k % tintPalette.length];
+          model.traverse((c) => {
+            if (c.isMesh) {
+              c.castShadow = true;
+              c.receiveShadow = true;
+              c.frustumCulled = false;
+              if (c.material && k >= loadedGltfs.length) {
+                if (Array.isArray(c.material)) {
+                  c.material = c.material.map((m) => {
+                    const cl = m.clone();
+                    if (cl.color) cl.color.multiply(new THREE.Color(tintHex));
+                    return cl;
+                  });
+                } else {
+                  const cl = c.material.clone();
+                  if (cl.color) cl.color.multiply(new THREE.Color(tintHex));
+                  c.material = cl;
                 }
-              });
-              const mixer = new THREE.AnimationMixer(model);
-              if (walkClip) {
-                const act = mixer.clipAction(walkClip);
-                act.time = (k * 0.31) % Math.max(0.5, walkClip.duration || 1.0);
-                act.play();
               }
-              group.add(model);
-              realPedPool.push({ model, mixer, yawFix });
             }
-            realPedReady = realPedPool.length > 0;
-          }, undefined, () => {});
-        };
-        addCivilianGlb('models/real/civilian_1.glb', 14, 0, 1.0);
-        addCivilianGlb('models/real/civilian_2.glb', 14, 0, 1.0);
+          });
+          const mixer = new THREE.AnimationMixer(model);
+          if (walkClip) {
+            const act = mixer.clipAction(walkClip);
+            act.time = (k * 0.29) % Math.max(0.5, walkClip.duration || 1.0);
+            act.play();
+          }
+          group.add(model);
+          realPedPool.push({ model, mixer, yawFix: 0, yOffset });
+        }
+        realPedReady = realPedPool.length > 0;
       } catch (_) {}
     })();
   }
 
   // ============================================================
-  // 1B) Living NYC Streetscape (7 InstancedMeshes, frustumCulled=false):
-  //     Storefront Awnings, Outdoor Sidewalk Cafes, MTA Subway Entrances, Bus Shelters, Food Carts
+  // 1B) Living NYC Streetscape (frustumCulled=false, Broadway & Central Park cleared):
+  //     Storefront Awnings, Outdoor Sidewalk Cafes, Open-Stair MTA Subway Entrances,
+  //     Open-Front NYC Bus Stop Shelters, Detailed NYC Street Food Carts
   // ============================================================
   const nycAvs = [-540, -270, 0, 270, 540];
   const nycSts = [-520, -260, -60, 220, 560, 880];
+  const isClearOfBroadway = (px, pz, pad) => {
+    // Diagonal Broadway from (-270, -520) to (240, 880)
+    const ax = -270, az = -520, bx = 240, bz = 880;
+    const abx = bx - ax, abz = bz - az;
+    const lenSq = abx * abx + abz * abz;
+    const t = Math.max(0, Math.min(1, ((px - ax) * abx + (pz - az) * abz) / lenSq));
+    const dx = px - (ax + t * abx), dz = pz - (az + t * abz);
+    return (dx * dx + dz * dz) > (pad * pad);
+  };
   const awningData = [];
   const cafeData = [];
   const subwayData = [];
@@ -342,28 +394,39 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
       const zMid = (nycSts[si] + nycSts[si + 1]) * 0.5;
       const zSpan = nycSts[si + 1] - nycSts[si];
       if (zSpan < 140) continue;
+      if (ax === 0 && zMid < -500) continue;
       // Storefront awnings along both sides of mid-block avenues
       for (let side = -1; side <= 1; side += 2) {
-        awningData.push({ x: ax + side * 20.0, z: zMid - 34, side, ci: (ai + si * 2 + (side > 0 ? 1 : 0)) % 5 });
-        awningData.push({ x: ax + side * 20.0, z: zMid + 34, side, ci: (ai * 2 + si + (side > 0 ? 2 : 0)) % 5 });
+        const awX = ax + side * 20.0;
+        if (isClearOfBroadway(awX, zMid - 34, 24)) {
+          awningData.push({ x: awX, z: zMid - 34, side, ci: (ai + si * 2 + (side > 0 ? 1 : 0)) % 5 });
+        }
+        if (isClearOfBroadway(awX, zMid + 34, 24)) {
+          awningData.push({ x: awX, z: zMid + 34, side, ci: (ai * 2 + si + (side > 0 ? 2 : 0)) % 5 });
+        }
         // Outdoor sidewalk cafe tables & umbrellas
         if ((ai + si) % 2 === 0) {
-          cafeData.push({ x: ax + side * 16.4, z: zMid - 28, ci: (ai + si) % 5 });
-          cafeData.push({ x: ax + side * 16.4, z: zMid + 28, ci: (ai + si + 2) % 5 });
+          const cfX = ax + side * 16.4;
+          if (isClearOfBroadway(cfX, zMid - 28, 24)) cafeData.push({ x: cfX, z: zMid - 28, ci: (ai + si) % 5 });
+          if (isClearOfBroadway(cfX, zMid + 28, 24)) cafeData.push({ x: cfX, z: zMid + 28, ci: (ai + si + 2) % 5 });
         }
       }
       // Mid-block NYC bus stop shelter (alternating sides)
       const busSide = (ai + si) % 2 === 0 ? 1 : -1;
-      shelterData.push({ x: ax + busSide * 13.0, z: zMid, side: busSide });
+      const shX = ax + busSide * 13.4;
+      if (isClearOfBroadway(shX, zMid, 26)) {
+        shelterData.push({ x: shX, z: zMid, side: busSide });
+      }
     }
     // Intersection corners: Iconic NYC MTA Subway Entrances & Street Food / Hot Dog Carts
     for (let si = 0; si < nycSts.length; si++) {
       const sz = nycSts[si];
-      if ((ai + si) % 2 === 0) {
-        subwayData.push({ x: ax + 16.2, z: sz + 18.8 });
+      if (ax === 0 && sz < -500) continue;
+      if ((ai + si) % 2 === 0 && isClearOfBroadway(ax + 16.4, sz + 19.2, 26)) {
+        subwayData.push({ x: ax + 16.4, z: sz + 19.2 });
       }
-      if ((ai + si) % 3 === 1) {
-        cartData.push({ x: ax - 14.8, z: sz - 22.0, ci: (ai + si) % 4 });
+      if ((ai + si) % 3 === 1 && isClearOfBroadway(ax - 15.0, sz - 22.4, 26)) {
+        cartData.push({ x: ax - 15.0, z: sz - 22.4, ci: (ai + si) % 4 });
       }
     }
   }
@@ -425,10 +488,15 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
   group.add(poleInst);
   group.add(umbInst);
 
-  // Classic NYC MTA Subway Entrances (Forest-Green Railings + Lamp Post + Glowing Green Entrance Globe)
-  const subRailGeo = markDisposable(new THREE.BoxGeometry(2.6, 1.15, 5.2));
+  // Classic NYC MTA Subway Entrances (Open Dark Stairwell + 3-Sided Forest-Green Railing + Lamp Post + Green Globe)
+  const subPitGeo = markDisposable(new THREE.BoxGeometry(2.3, 0.14, 4.9));
+  const subPitMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.95, metalness: 0.05 }));
+  const subPitInst = new THREE.InstancedMesh(subPitGeo, subPitMat, subwayData.length);
+  subPitInst.frustumCulled = false;
+
+  const subRailGeo = markDisposable(new THREE.BoxGeometry(1, 1, 1));
   const subRailMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.45, metalness: 0.55 }));
-  const subRailInst = new THREE.InstancedMesh(subRailGeo, subRailMat, subwayData.length);
+  const subRailInst = new THREE.InstancedMesh(subRailGeo, subRailMat, subwayData.length * 3);
   subRailInst.frustumCulled = false;
 
   const subPoleGeo = markDisposable(new THREE.CylinderGeometry(0.065, 0.085, 2.68, 8));
@@ -443,37 +511,88 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
   subwayData.forEach((s, idx) => {
     dummy.rotation.set(0, 0, 0);
     dummy.scale.set(1, 1, 1);
-    dummy.position.set(s.x, 0.58, s.z);
+    dummy.position.set(s.x, 0.08, s.z);
     dummy.updateMatrix();
-    subRailInst.setMatrixAt(idx, dummy.matrix);
-    dummy.position.set(s.x, 1.34, s.z - 2.2);
+    subPitInst.setMatrixAt(idx, dummy.matrix);
+    // Left, right, and back green iron perimeter railings (front stays open for stairs)
+    dummy.position.set(s.x - 1.22, 0.58, s.z);
+    dummy.scale.set(0.14, 1.12, 5.1);
+    dummy.updateMatrix();
+    subRailInst.setMatrixAt(idx * 3, dummy.matrix);
+    dummy.position.set(s.x + 1.22, 0.58, s.z);
+    dummy.scale.set(0.14, 1.12, 5.1);
+    dummy.updateMatrix();
+    subRailInst.setMatrixAt(idx * 3 + 1, dummy.matrix);
+    dummy.position.set(s.x, 0.58, s.z + 2.50);
+    dummy.scale.set(2.58, 1.12, 0.14);
+    dummy.updateMatrix();
+    subRailInst.setMatrixAt(idx * 3 + 2, dummy.matrix);
+
+    dummy.scale.set(1, 1, 1);
+    dummy.position.set(s.x - 1.22, 1.34, s.z - 2.35);
     dummy.updateMatrix();
     subPoleInst.setMatrixAt(idx, dummy.matrix);
-    dummy.position.set(s.x, 2.76, s.z - 2.2);
+    dummy.position.set(s.x - 1.22, 2.76, s.z - 2.35);
     dummy.updateMatrix();
     subGlobeInst.setMatrixAt(idx, dummy.matrix);
   });
+  subPitInst.instanceMatrix.needsUpdate = true;
   subRailInst.instanceMatrix.needsUpdate = true;
   subPoleInst.instanceMatrix.needsUpdate = true;
   subGlobeInst.instanceMatrix.needsUpdate = true;
+  group.add(subPitInst);
   group.add(subRailInst);
   group.add(subPoleInst);
   group.add(subGlobeInst);
 
-  // NYC Bus Stop Shelters (dark steel & glass)
-  const shGeo = markDisposable(new THREE.BoxGeometry(1.7, 2.55, 5.4));
-  const shMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.32, metalness: 0.72, transparent: true, opacity: 0.78 }));
-  const shInst = new THREE.InstancedMesh(shGeo, shMat, shelterData.length);
-  shInst.frustumCulled = false;
+  // Open-Front NYC Bus Stop Shelters (flat metal roof + back glass wall + 2 front steel posts + wooden bench)
+  const shRoofGeo = markDisposable(new THREE.BoxGeometry(1.75, 0.14, 5.2));
+  const shFrameMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.78 }));
+  const shRoofInst = new THREE.InstancedMesh(shRoofGeo, shFrameMat, shelterData.length);
+  shRoofInst.frustumCulled = false;
+
+  const shGlassGeo = markDisposable(new THREE.BoxGeometry(0.10, 2.42, 4.9));
+  const shGlassMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.18, metalness: 0.25, transparent: true, opacity: 0.42 }));
+  const shGlassInst = new THREE.InstancedMesh(shGlassGeo, shGlassMat, shelterData.length);
+  shGlassInst.frustumCulled = false;
+
+  const shPostGeo = markDisposable(new THREE.CylinderGeometry(0.055, 0.055, 2.48, 8));
+  const shPostInst = new THREE.InstancedMesh(shPostGeo, shFrameMat, shelterData.length * 2);
+  shPostInst.frustumCulled = false;
+
+  const shBenchGeo = markDisposable(new THREE.BoxGeometry(0.52, 0.46, 3.2));
+  const shBenchMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.75, metalness: 0.08 }));
+  const shBenchInst = new THREE.InstancedMesh(shBenchGeo, shBenchMat, shelterData.length);
+  shBenchInst.frustumCulled = false;
+
   shelterData.forEach((sh, idx) => {
-    dummy.position.set(sh.x, 1.30, sh.z);
     dummy.rotation.set(0, 0, 0);
     dummy.scale.set(1, 1, 1);
+    dummy.position.set(sh.x, 2.52, sh.z);
     dummy.updateMatrix();
-    shInst.setMatrixAt(idx, dummy.matrix);
+    shRoofInst.setMatrixAt(idx, dummy.matrix);
+    // Back glass panel sits on the building-facing side; front stays open toward the road
+    dummy.position.set(sh.x + sh.side * 0.78, 1.24, sh.z);
+    dummy.updateMatrix();
+    shGlassInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(sh.x - sh.side * 0.74, 1.24, sh.z - 2.32);
+    dummy.updateMatrix();
+    shPostInst.setMatrixAt(idx * 2, dummy.matrix);
+    dummy.position.set(sh.x - sh.side * 0.74, 1.24, sh.z + 2.32);
+    dummy.updateMatrix();
+    shPostInst.setMatrixAt(idx * 2 + 1, dummy.matrix);
+    dummy.position.set(sh.x + sh.side * 0.36, 0.24, sh.z);
+    dummy.updateMatrix();
+    shBenchInst.setMatrixAt(idx, dummy.matrix);
   });
-  shInst.instanceMatrix.needsUpdate = true;
-  group.add(shInst);
+  shRoofInst.instanceMatrix.needsUpdate = true;
+  shGlassInst.instanceMatrix.needsUpdate = true;
+  shPostInst.instanceMatrix.needsUpdate = true;
+  shBenchInst.instanceMatrix.needsUpdate = true;
+  group.add(shRoofInst);
+  group.add(shGlassInst);
+  group.add(shPostInst);
+  group.add(shBenchInst);
 
   // NYC Street Food / Hot Dog & Halal Carts (stainless body + wheels + central pole + colored canopy)
   const cartBodyGeo = markDisposable(new THREE.BoxGeometry(1.35, 0.92, 2.35));
@@ -749,7 +868,7 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
       if (realPedReady && realUsed < realPedPool.length && distSqNow < realRadiusSq) {
         const slot = realPedPool[realUsed++];
         slot.model.visible = true;
-        slot.model.position.set(ped.x, 0.02, ped.z);
+        slot.model.position.set(ped.x, slot.yOffset || 0.02, ped.z);
         slot.model.rotation.set(0, yaw + slot.yawFix, 0);
         if (!isStopped) {
           slot.mixer.update(dt * (stepSpd / 1.55));

@@ -6246,20 +6246,34 @@
         openWorldGroup.add(capInst);
       }
 
-      // Classic NYC rooftop cedar water towers (1 draw call)
+      // Classic NYC rooftop cedar water towers (support stand + cedar tank + conical roof — grounded on roof!)
       if (waterTowers.length) {
-        const wtGeo = markDisposable(new THREE.CylinderGeometry(2.1, 2.2, 4.6, 8));
+        const wtStandGeo = markDisposable(new THREE.CylinderGeometry(1.75, 2.05, 1.7, 6));
+        const wtStandMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.62, metalness: 0.55 }));
+        const wtGeo = markDisposable(new THREE.CylinderGeometry(2.1, 2.2, 4.4, 8));
         const wtMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x8b6f4e, roughness: 0.88, metalness: 0.05 }));
+        const wtRoofGeo = markDisposable(new THREE.ConeGeometry(2.35, 1.45, 8));
+        const wtRoofMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x5c4631, roughness: 0.9, metalness: 0.04 }));
+        const wtStandInst = new THREE.InstancedMesh(wtStandGeo, wtStandMat, waterTowers.length);
         const wtInst = new THREE.InstancedMesh(wtGeo, wtMat, waterTowers.length);
+        const wtRoofInst = new THREE.InstancedMesh(wtRoofGeo, wtRoofMat, waterTowers.length);
         waterTowers.forEach(([wx, wh, wz], i) => {
-          dummy.position.set(wx, wh + 3.8, wz);
           dummy.scale.set(1, 1, 1);
           dummy.rotation.set(0, 0, 0);
+          dummy.position.set(wx, wh + 0.85, wz);
+          dummy.updateMatrix();
+          wtStandInst.setMatrixAt(i, dummy.matrix);
+          dummy.position.set(wx, wh + 3.8, wz);
           dummy.updateMatrix();
           wtInst.setMatrixAt(i, dummy.matrix);
+          dummy.position.set(wx, wh + 6.72, wz);
+          dummy.updateMatrix();
+          wtRoofInst.setMatrixAt(i, dummy.matrix);
         });
-        wtInst.instanceMatrix.needsUpdate = true;
-        openWorldGroup.add(wtInst);
+        [wtStandInst, wtInst, wtRoofInst].forEach((im) => {
+          im.instanceMatrix.needsUpdate = true;
+          openWorldGroup.add(im);
+        });
       }
 
       // Red FAA aviation beacons atop tall skyscrapers (1 draw call)
@@ -6418,20 +6432,34 @@
         });
       }
 
-      // Red NYC Fire Hydrants along avenue sidewalks (1 draw call)
+      // Red NYC Fire Hydrants along avenue sidewalks (body + domed cap + side nozzles)
       if (hydrantCoords.length) {
-        const hydGeo = markDisposable(new THREE.CylinderGeometry(0.24, 0.28, 1.05, 7));
+        const hydGeo = markDisposable(new THREE.CylinderGeometry(0.22, 0.27, 0.88, 8));
+        const hydCapGeo = markDisposable(new THREE.SphereGeometry(0.24, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55));
+        const hydNozGeo = markDisposable(new THREE.CylinderGeometry(0.08, 0.08, 0.62, 6));
+        hydNozGeo.rotateZ(Math.PI * 0.5);
         const hydMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.42, metalness: 0.35 }));
+        const hydMetalMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.32, metalness: 0.78 }));
         const hydInst = new THREE.InstancedMesh(hydGeo, hydMat, hydrantCoords.length);
+        const hydCapInst = new THREE.InstancedMesh(hydCapGeo, hydMetalMat, hydrantCoords.length);
+        const hydNozInst = new THREE.InstancedMesh(hydNozGeo, hydMetalMat, hydrantCoords.length);
         hydrantCoords.forEach(([hx, hz], i) => {
-          dummy.position.set(hx, 0.52, hz);
           dummy.scale.set(1, 1, 1);
           dummy.rotation.set(0, 0, 0);
+          dummy.position.set(hx, 0.44, hz);
           dummy.updateMatrix();
           hydInst.setMatrixAt(i, dummy.matrix);
+          dummy.position.set(hx, 0.88, hz);
+          dummy.updateMatrix();
+          hydCapInst.setMatrixAt(i, dummy.matrix);
+          dummy.position.set(hx, 0.66, hz);
+          dummy.updateMatrix();
+          hydNozInst.setMatrixAt(i, dummy.matrix);
         });
-        hydInst.instanceMatrix.needsUpdate = true;
-        openWorldGroup.add(hydInst);
+        [hydInst, hydCapInst, hydNozInst].forEach((im) => {
+          im.instanceMatrix.needsUpdate = true;
+          openWorldGroup.add(im);
+        });
       }
 
       // Distant New Jersey (West) & Queens/Brooklyn (East) horizon silhouettes (1 draw call)

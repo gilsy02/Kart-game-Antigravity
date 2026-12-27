@@ -228,13 +228,14 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
     pedList.push(ped);
   }
 
-  // Articulated 3D Walking Human Pedestrians (head, hair, torso, swinging arms, striding legs)
-  const pedTorsoGeo = markDisposable(new THREE.BoxGeometry(0.42, 0.56, 0.22));
-  const pedHeadGeo = markDisposable(new THREE.SphereGeometry(0.145, 10, 8));
-  const pedHairGeo = markDisposable(new THREE.SphereGeometry(0.156, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.60));
-  const pedLegGeo = markDisposable(new THREE.BoxGeometry(0.135, 0.72, 0.145));
-  pedLegGeo.translate(0, -0.36, 0); // Hip pivot at y=0
-  const pedArmGeo = markDisposable(new THREE.BoxGeometry(0.105, 0.50, 0.115));
+  // Articulated 3D NYC Civilian Pedestrians (rounded human proportions: torso, head, hair, swinging arms & legs)
+  const pedTorsoGeo = markDisposable(new THREE.CapsuleGeometry(0.18, 0.30, 6, 10));
+  pedTorsoGeo.scale(1.18, 1.0, 0.68);
+  const pedHeadGeo = markDisposable(new THREE.SphereGeometry(0.145, 12, 10));
+  const pedHairGeo = markDisposable(new THREE.SphereGeometry(0.156, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62));
+  const pedLegGeo = markDisposable(new THREE.CapsuleGeometry(0.072, 0.56, 5, 8));
+  pedLegGeo.translate(0, -0.35, 0); // Hip pivot at y=0
+  const pedArmGeo = markDisposable(new THREE.CapsuleGeometry(0.056, 0.40, 5, 8));
   pedArmGeo.translate(0, -0.24, 0); // Shoulder pivot at y=0
 
   const pedClothMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0.04 }));
@@ -280,7 +281,8 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
   });
   pedParts.forEach((m) => { if (m.instanceColor) m.instanceColor.needsUpdate = true; });
 
-  // Hybrid AAA LOD: Nearest 28 pedestrians within 95m upgrade to real animated 3D humans (Soldier.glb + Michelle.glb)
+  // Optional Real Civilian 3D GLB Hook (only loads real walking civilians if user adds civilian_1.glb / civilian_2.glb;
+  // Soldier.glb & dancing Michelle.glb intentionally removed so NYC stays authentic!)
   const realPedPool = [];
   let realPedReady = false;
   if (gltfLoader) {
@@ -289,7 +291,7 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
         const skelMod = await import('three/addons/utils/SkeletonUtils.js');
         const cloneSkinned = skelMod && skelMod.clone;
         if (!cloneSkinned) return;
-        const addPoolFromGlb = (url, count, yawFix, scaleVal) => {
+        const addCivilianGlb = (url, count, yawFix, scaleVal) => {
           gltfLoader.load(url, (gltf) => {
             const anims = gltf.animations || [];
             const walkClip = anims.find((a) => /walk/i.test(a.name)) || anims[0];
@@ -316,8 +318,8 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
             realPedReady = realPedPool.length > 0;
           }, undefined, () => {});
         };
-        addPoolFromGlb('models/real/Soldier.glb', 16, Math.PI, 1.0);
-        addPoolFromGlb('models/real/Michelle.glb', 12, 0, 1.0);
+        addCivilianGlb('models/real/civilian_1.glb', 14, 0, 1.0);
+        addCivilianGlb('models/real/civilian_2.glb', 14, 0, 1.0);
       } catch (_) {}
     })();
   }
@@ -384,54 +386,78 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
   if (awningInst.instanceColor) awningInst.instanceColor.needsUpdate = true;
   group.add(awningInst);
 
-  const tableGeo = markDisposable(new THREE.CylinderGeometry(0.65, 0.55, 0.82, 8));
-  const tableMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.55, metalness: 0.25 }));
-  const tableInst = new THREE.InstancedMesh(tableGeo, tableMat, cafeData.length);
+  // Outdoor Sidewalk Cafe Tables (thin tabletop + full-height pole + mounted umbrella — no floating parts!)
+  const tableTopGeo = markDisposable(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 12));
+  const tableTopMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.48, metalness: 0.15 }));
+  const tableInst = new THREE.InstancedMesh(tableTopGeo, tableTopMat, cafeData.length);
   tableInst.frustumCulled = false;
-  const umbGeo = markDisposable(new THREE.ConeGeometry(1.55, 0.58, 8));
+
+  const poleGeo = markDisposable(new THREE.CylinderGeometry(0.045, 0.065, 2.45, 8));
+  const poleMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.75 }));
+  const poleInst = new THREE.InstancedMesh(poleGeo, poleMat, cafeData.length);
+  poleInst.frustumCulled = false;
+
+  const umbGeo = markDisposable(new THREE.ConeGeometry(1.52, 0.45, 10));
   const umbMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0.05 }));
   const umbInst = new THREE.InstancedMesh(umbGeo, umbMat, cafeData.length);
   umbInst.frustumCulled = false;
+
   cafeData.forEach((c, idx) => {
-    dummy.position.set(c.x, 0.42, c.z);
     dummy.rotation.set(0, 0, 0);
     dummy.scale.set(1, 1, 1);
+    dummy.position.set(c.x, 0.78, c.z);
     dummy.updateMatrix();
     tableInst.setMatrixAt(idx, dummy.matrix);
-    dummy.position.set(c.x, 2.45, c.z);
+    dummy.position.set(c.x, 1.225, c.z);
+    dummy.updateMatrix();
+    poleInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(c.x, 2.48, c.z);
     dummy.updateMatrix();
     umbInst.setMatrixAt(idx, dummy.matrix);
     cTmp.setHex(awningColors[c.ci]);
     umbInst.setColorAt(idx, cTmp);
   });
   tableInst.instanceMatrix.needsUpdate = true;
+  poleInst.instanceMatrix.needsUpdate = true;
   umbInst.instanceMatrix.needsUpdate = true;
   if (umbInst.instanceColor) umbInst.instanceColor.needsUpdate = true;
   group.add(tableInst);
+  group.add(poleInst);
   group.add(umbInst);
 
-  // Classic NYC MTA Subway Entrances (Forest-Green Railings + Glowing Green Entrance Globes)
-  const subRailGeo = markDisposable(new THREE.BoxGeometry(2.6, 1.25, 5.2));
+  // Classic NYC MTA Subway Entrances (Forest-Green Railings + Lamp Post + Glowing Green Entrance Globe)
+  const subRailGeo = markDisposable(new THREE.BoxGeometry(2.6, 1.15, 5.2));
   const subRailMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.45, metalness: 0.55 }));
   const subRailInst = new THREE.InstancedMesh(subRailGeo, subRailMat, subwayData.length);
   subRailInst.frustumCulled = false;
+
+  const subPoleGeo = markDisposable(new THREE.CylinderGeometry(0.065, 0.085, 2.68, 8));
+  const subPoleInst = new THREE.InstancedMesh(subPoleGeo, subRailMat, subwayData.length);
+  subPoleInst.frustumCulled = false;
+
   const subGlobeGeo = markDisposable(new THREE.SphereGeometry(0.32, 10, 8));
   const subGlobeMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 1.4, roughness: 0.25 }));
   const subGlobeInst = new THREE.InstancedMesh(subGlobeGeo, subGlobeMat, subwayData.length);
   subGlobeInst.frustumCulled = false;
+
   subwayData.forEach((s, idx) => {
-    dummy.position.set(s.x, 0.64, s.z);
     dummy.rotation.set(0, 0, 0);
     dummy.scale.set(1, 1, 1);
+    dummy.position.set(s.x, 0.58, s.z);
     dummy.updateMatrix();
     subRailInst.setMatrixAt(idx, dummy.matrix);
-    dummy.position.set(s.x, 2.75, s.z - 2.2);
+    dummy.position.set(s.x, 1.34, s.z - 2.2);
+    dummy.updateMatrix();
+    subPoleInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(s.x, 2.76, s.z - 2.2);
     dummy.updateMatrix();
     subGlobeInst.setMatrixAt(idx, dummy.matrix);
   });
   subRailInst.instanceMatrix.needsUpdate = true;
+  subPoleInst.instanceMatrix.needsUpdate = true;
   subGlobeInst.instanceMatrix.needsUpdate = true;
   group.add(subRailInst);
+  group.add(subPoleInst);
   group.add(subGlobeInst);
 
   // NYC Bus Stop Shelters (dark steel & glass)
@@ -449,24 +475,56 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
   shInst.instanceMatrix.needsUpdate = true;
   group.add(shInst);
 
-  // NYC Street Food / Hot Dog & Halal Carts
-  const cartGeo = markDisposable(new THREE.BoxGeometry(1.5, 1.85, 2.7));
-  const cartMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.65 }));
-  const cartInst = new THREE.InstancedMesh(cartGeo, cartMat, cartData.length);
+  // NYC Street Food / Hot Dog & Halal Carts (stainless body + wheels + central pole + colored canopy)
+  const cartBodyGeo = markDisposable(new THREE.BoxGeometry(1.35, 0.92, 2.35));
+  const cartBodyMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.28, metalness: 0.78 }));
+  const cartInst = new THREE.InstancedMesh(cartBodyGeo, cartBodyMat, cartData.length);
   cartInst.frustumCulled = false;
-  const cartColors = [0xe2e8f0, 0xfef08a, 0xfecaca, 0xbfdbfe];
+
+  const cartWheelGeo = markDisposable(new THREE.CylinderGeometry(0.28, 0.28, 1.52, 10));
+  cartWheelGeo.rotateZ(Math.PI * 0.5);
+  const cartWheelMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9, metalness: 0.1 }));
+  const cartWheelInst = new THREE.InstancedMesh(cartWheelGeo, cartWheelMat, cartData.length);
+  cartWheelInst.frustumCulled = false;
+
+  const cartMastGeo = markDisposable(new THREE.CylinderGeometry(0.05, 0.05, 1.45, 8));
+  const cartMastInst = new THREE.InstancedMesh(cartMastGeo, poleMat, cartData.length);
+  cartMastInst.frustumCulled = false;
+
+  const cartRoofGeo = markDisposable(new THREE.ConeGeometry(1.45, 0.42, 4));
+  cartRoofGeo.rotateY(Math.PI * 0.25);
+  const cartRoofMat = markDisposable(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0.05 }));
+  const cartRoofInst = new THREE.InstancedMesh(cartRoofGeo, cartRoofMat, cartData.length);
+  cartRoofInst.frustumCulled = false;
+
+  const cartRoofColors = [0xdc2626, 0xeab308, 0x2563eb, 0x16a34a];
   cartData.forEach((ct, idx) => {
-    dummy.position.set(ct.x, 0.95, ct.z);
     dummy.rotation.set(0, 0, 0);
     dummy.scale.set(1, 1, 1);
+    dummy.position.set(ct.x, 0.78, ct.z);
     dummy.updateMatrix();
     cartInst.setMatrixAt(idx, dummy.matrix);
-    cTmp.setHex(cartColors[ct.ci]);
-    cartInst.setColorAt(idx, cTmp);
+    dummy.position.set(ct.x, 0.28, ct.z);
+    dummy.updateMatrix();
+    cartWheelInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(ct.x, 1.72, ct.z);
+    dummy.updateMatrix();
+    cartMastInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(ct.x, 2.48, ct.z);
+    dummy.updateMatrix();
+    cartRoofInst.setMatrixAt(idx, dummy.matrix);
+    cTmp.setHex(cartRoofColors[ct.ci]);
+    cartRoofInst.setColorAt(idx, cTmp);
   });
   cartInst.instanceMatrix.needsUpdate = true;
-  if (cartInst.instanceColor) cartInst.instanceColor.needsUpdate = true;
+  cartWheelInst.instanceMatrix.needsUpdate = true;
+  cartMastInst.instanceMatrix.needsUpdate = true;
+  cartRoofInst.instanceMatrix.needsUpdate = true;
+  if (cartRoofInst.instanceColor) cartRoofInst.instanceColor.needsUpdate = true;
   group.add(cartInst);
+  group.add(cartWheelInst);
+  group.add(cartMastInst);
+  group.add(cartRoofInst);
 
   // ============================================================
   // 2) Destructible NYC Street Props: 24 Traffic Cones + 20 Trash Bins (2 InstancedMeshes)

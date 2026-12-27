@@ -1678,6 +1678,7 @@
       </div>
       <div class="hud-top-actions">
         <button type="button" class="ow-hud-btn" id="hud-vehicle-btn">🚗 차량 변경 [V]</button>
+        <button type="button" class="ow-hud-btn" id="hud-siren-btn" style="display:none;">🚨 사이렌 [H]</button>
         <button type="button" class="ow-hud-btn" id="hud-tod-btn">🌙 야경 [T]</button>
         <button type="button" class="ow-hud-btn" id="hud-teleport-btn">📍 명소 이동 [R]</button>
         <button type="button" class="ow-hud-btn" id="hud-menu-btn">🏠 메뉴 [ESC]</button>
@@ -4969,7 +4970,7 @@
           taxi: '🚕 뉴욕 옐로우캡',
           'kart-oobi': '⚡ 클래식 카트'
         },
-        controlsHint: '<strong>[↑][↓][←][→]</strong> 자유주행 &nbsp;|&nbsp; <strong>[SHIFT]</strong> 드리프트 & 3단계 스파크 &nbsp;|&nbsp; <strong>[SPACE]</strong> N2O 부스터<br><strong>[V]</strong> 차량 변경 &nbsp;|&nbsp; <strong>[T]</strong> 야경·노을·낮 전환 &nbsp;|&nbsp; <strong>[R]</strong> 명소 순간이동 &nbsp;|&nbsp; <strong>[TAB]</strong> 전체 지도 &nbsp;|&nbsp; <strong>[ESC]</strong> 메뉴',
+        controlsHint: '<strong>[↑][↓][←][→]</strong> 자유주행 &nbsp;|&nbsp; <strong>[SHIFT]</strong> 드리프트 & 3단계 스파크 &nbsp;|&nbsp; <strong>[SPACE]</strong> N2O 부스터<br><strong>[V]</strong> 차량 변경 &nbsp;|&nbsp; <strong>[H]</strong> 경찰 사이렌 &nbsp;|&nbsp; <strong>[T]</strong> 야경·노을·낮 전환 &nbsp;|&nbsp; <strong>[R]</strong> 명소 순간이동 &nbsp;|&nbsp; <strong>[TAB]</strong> 전체 지도 &nbsp;|&nbsp; <strong>[ESC]</strong> 메뉴',
         freeRoamTag: 'FREE ROAM'
       },
       us: {
@@ -4998,7 +4999,7 @@
           taxi: '🚕 NYC Yellow Cab',
           'kart-oobi': '⚡ Classic Kart'
         },
-        controlsHint: '<strong>[↑][↓][←][→]</strong> Drive &nbsp;|&nbsp; <strong>[SHIFT]</strong> Drift & Sparks &nbsp;|&nbsp; <strong>[SPACE]</strong> N2O Boost<br><strong>[V]</strong> Switch Vehicle &nbsp;|&nbsp; <strong>[T]</strong> Time of Day &nbsp;|&nbsp; <strong>[R]</strong> Fast Travel &nbsp;|&nbsp; <strong>[TAB]</strong> Full Map &nbsp;|&nbsp; <strong>[ESC]</strong> Menu',
+        controlsHint: '<strong>[↑][↓][←][→]</strong> Drive &nbsp;|&nbsp; <strong>[SHIFT]</strong> Drift & Sparks &nbsp;|&nbsp; <strong>[SPACE]</strong> N2O Boost<br><strong>[V]</strong> Switch Vehicle &nbsp;|&nbsp; <strong>[H]</strong> Police Siren &nbsp;|&nbsp; <strong>[T]</strong> Time of Day &nbsp;|&nbsp; <strong>[R]</strong> Fast Travel &nbsp;|&nbsp; <strong>[TAB]</strong> Full Map &nbsp;|&nbsp; <strong>[ESC]</strong> Menu',
         freeRoamTag: 'FREE ROAM'
       },
       mx: {
@@ -5027,7 +5028,7 @@
           taxi: '🚕 Taxi Amarillo NYC',
           'kart-oobi': '⚡ Kart Clásico'
         },
-        controlsHint: '<strong>[↑][↓][←][→]</strong> Conducir &nbsp;|&nbsp; <strong>[SHIFT]</strong> Derrape y Chispas &nbsp;|&nbsp; <strong>[SPACE]</strong> Nitro N2O<br><strong>[V]</strong> Cambiar Vehículo &nbsp;|&nbsp; <strong>[T]</strong> Día/Noche &nbsp;|&nbsp; <strong>[R]</strong> Viajar &nbsp;|&nbsp; <strong>[TAB]</strong> Mapa &nbsp;|&nbsp; <strong>[ESC]</strong> Menú',
+        controlsHint: '<strong>[↑][↓][←][→]</strong> Conducir &nbsp;|&nbsp; <strong>[SHIFT]</strong> Derrape y Chispas &nbsp;|&nbsp; <strong>[SPACE]</strong> Nitro N2O<br><strong>[V]</strong> Cambiar Vehículo &nbsp;|&nbsp; <strong>[H]</strong> Sirena &nbsp;|&nbsp; <strong>[T]</strong> Día/Noche &nbsp;|&nbsp; <strong>[R]</strong> Viajar &nbsp;|&nbsp; <strong>[TAB]</strong> Mapa &nbsp;|&nbsp; <strong>[ESC]</strong> Menú',
         freeRoamTag: 'LIBRE'
       }
     };
@@ -5049,10 +5050,10 @@
       broadwayW: 22,
       broadwayA: { x: -270, z: -520 },
       broadwayB: { x: 240, z: 880 },
-      bridge: { id: 'brooklyn', startX: 790, endX: 1450, z: 880, halfW: 12.0, maxH: 14.5 },
+      bridge: { id: 'brooklyn', startX: 822, endX: 1428, z: 880, halfW: 12.0, maxH: 14.5 },
       bridges: [
-        { id: 'manhattan', startX: 790, endX: 1450, z: 560, halfW: 12.0, maxH: 15.0 },
-        { id: 'brooklyn', startX: 790, endX: 1450, z: 880, halfW: 12.0, maxH: 14.5 }
+        { id: 'manhattan', startX: 822, endX: 1428, z: 560, halfW: 12.0, maxH: 15.0 },
+        { id: 'brooklyn', startX: 822, endX: 1428, z: 880, halfW: 12.0, maxH: 14.5 }
       ]
     };
 
@@ -5634,16 +5635,63 @@
       return Math.hypot(px - (ax + abx * t), pz - (az + abz * t));
     }
 
+    // AASHTO-style C1-continuous parabolic vertical curve profile:
+    // Sag transition [0, a] -> Constant grade [a, b] -> Parabolic crest [b, 1] (symmetric across midspan)
+    const BRIDGE_PROFILE_A = 0.16;
+    const BRIDGE_PROFILE_B = 0.78;
+    const BRIDGE_PROFILE_M = 2.0 / (1.0 + BRIDGE_PROFILE_B - BRIDGE_PROFILE_A);
+
     function getBridgeY(x, br = MANHATTAN_SPEC.bridge) {
-      const u = THREE.MathUtils.clamp((x - br.startX) / (br.endX - br.startX), 0, 1);
-      return br.maxH * 0.5 * (1 - Math.cos(Math.PI * 2 * u));
+      const span = br.endX - br.startX;
+      if (span <= 0) return 0;
+      const u = THREE.MathUtils.clamp((x - br.startX) / span, 0, 1);
+      const s = 2.0 * Math.min(u, 1.0 - u);
+      const a = BRIDGE_PROFILE_A, b = BRIDGE_PROFILE_B, m = BRIDGE_PROFILE_M;
+      let f;
+      if (s <= a) {
+        f = 0.5 * m * (s * s) / a;
+      } else if (s <= b) {
+        f = 0.5 * m * a + m * (s - a);
+      } else {
+        const d = 1.0 - s;
+        f = 1.0 - 0.5 * m * (d * d) / (1.0 - b);
+      }
+      return br.maxH * f;
     }
 
     function getBridgeSlopeX(x, br = MANHATTAN_SPEC.bridge) {
-      if (x < br.startX || x > br.endX) return 0;
+      if (x <= br.startX || x >= br.endX) return 0;
       const span = br.endX - br.startX;
+      const halfSpan = span * 0.5;
       const u = (x - br.startX) / span;
-      return (br.maxH * Math.PI / span) * Math.sin(Math.PI * 2 * u);
+      const sign = u <= 0.5 ? 1.0 : -1.0;
+      const s = 2.0 * Math.min(u, 1.0 - u);
+      const a = BRIDGE_PROFILE_A, b = BRIDGE_PROFILE_B, m = BRIDGE_PROFILE_M;
+      let dfds;
+      if (s <= a) {
+        dfds = m * (s / a);
+      } else if (s <= b) {
+        dfds = m;
+      } else {
+        dfds = m * ((1.0 - s) / (1.0 - b));
+      }
+      return sign * (br.maxH * dfds) / halfSpan;
+    }
+
+    function getBridgeCurvatureX(x, br = MANHATTAN_SPEC.bridge) {
+      if (!br || x <= br.startX || x >= br.endX) return 0;
+      const span = br.endX - br.startX;
+      const halfSpan = span * 0.5;
+      const u = (x - br.startX) / span;
+      const s = 2.0 * Math.min(u, 1.0 - u);
+      const a = BRIDGE_PROFILE_A, b = BRIDGE_PROFILE_B, m = BRIDGE_PROFILE_M;
+      let d2fds2 = 0;
+      if (s < a) {
+        d2fds2 = m / a;
+      } else if (s > b) {
+        d2fds2 = -m / (1.0 - b);
+      }
+      return (br.maxH * d2fds2) / (halfSpan * halfSpan);
     }
 
     function getBrooklynBridgeY(x) {
@@ -5654,21 +5702,27 @@
       return getBridgeSlopeX(x, MANHATTAN_SPEC.bridge);
     }
 
-    function getOpenWorldSurfaceInfo(x, z) {
+    function getOpenWorldSurfaceInfo(x, z, currentY = null) {
       const sp = MANHATTAN_SPEC;
-      // 1) Elevated East River Bridges (Manhattan Bridge @ Z=560 & Brooklyn Bridge @ Z=880)
+      // 1) Elevated East River Bridges (3D height-aware: never snap cars underneath elevated spans!)
       for (let i = 0; i < sp.bridges.length; i++) {
         const br = sp.bridges[i];
         if (x >= br.startX && x <= br.endX && Math.abs(z - br.z) <= br.halfW + 1.8) {
           const y = getBridgeY(x, br);
-          const onEdge = Math.abs(z - br.z) > br.halfW - 1.2;
-          return {
-            surfaceY: y + 0.04,
-            type: onEdge ? 'curb' : 'road',
-            onBridge: true,
-            bridgeId: br.id,
-            slopeX: getBridgeSlopeX(x, br)
-          };
+          const deckY = y + 0.04;
+          const underDeck = (currentY !== null && deckY >= 2.6 && currentY < deckY - 2.4);
+          if (!underDeck) {
+            const onEdge = Math.abs(z - br.z) > br.halfW - 1.2;
+            return {
+              surfaceY: deckY,
+              type: onEdge ? 'curb' : 'road',
+              onBridge: true,
+              bridgeId: br.id,
+              bridgeRef: br,
+              slopeX: getBridgeSlopeX(x, br),
+              curvatureX: getBridgeCurvatureX(x, br)
+            };
+          }
         }
       }
       // 2) Road grid check: Manhattan Avenues, Cross-Streets, DUMBO Brooklyn grid, Broadway diagonal
@@ -5682,9 +5736,7 @@
       }
       for (let i = 0; i < sp.streets.length; i++) {
         const sz = sp.streets[i];
-        const isBridgeSt = (sz === 560 || sz === 880);
-        const xMax = isBridgeSt ? 805 : 824;
-        if (x >= -824 && x <= xMax) {
+        if (x >= -824 && x <= 824) {
           minRoadDist = Math.min(minRoadDist, Math.abs(z - sz));
         }
       }
@@ -5916,9 +5968,9 @@
           addLmMesh(new THREE.BoxGeometry(11.4, 6.5, 38.0), towerMat, tx, archBaseY + 3.2, br.z);
           addLmMesh(new THREE.BoxGeometry(10.8, 16.0, 4.4), towerMat, tx, archBaseY + 14.0, br.z);
           addLmMesh(new THREE.BoxGeometry(12.8, 2.8, 40.0), accentMat, tx, towerH - 1.4, br.z);
-          // Colliders strictly on outer piers (roadway Z in [br.z-12, br.z+12] stays 100% open!)
-          registerOpenWorldCollider(tx - 5.6, tx + 5.6, br.z - 19.2, br.z - 13.6, towerH);
-          registerOpenWorldCollider(tx - 5.6, tx + 5.6, br.z + 13.6, br.z + 19.2, towerH);
+          // Tight AABB colliders on outer tower piers & anchorages (roadway Z in [br.z-12, br.z+12] stays 100% open!)
+          registerOpenWorldCollider(tx - 5.8, tx + 5.8, br.z - 19.4, br.z - 12.1, towerH);
+          registerOpenWorldCollider(tx - 5.8, tx + 5.8, br.z + 12.1, br.z + 19.4, towerH);
         }
         const cableZs = [br.z - 12.4, br.z - 16.0, br.z + 12.4, br.z + 16.0];
         const suspPoints = [];
@@ -6424,10 +6476,49 @@
       horizInst.instanceMatrix.needsUpdate = true;
       openWorldGroup.add(horizInst);
     }
+    function getKartObbExtents(kart) {
+      const spec = (kart && kart.vehicleSpec) || PLAYER_VEHICLES[kart && kart.vehicleKey] || PLAYER_VEHICLES['kart-oobi'];
+      return {
+        halfW: (spec && spec.halfW) || 1.05,
+        halfL: (spec && spec.halfL) || 2.10,
+        mass: (spec && spec.mass) || 1.0
+      };
+    }
+
+    function satObbVsObb2D(ax, az, aFx, aFz, aLx, aLz, aHL, aHW, bx, bz, bFx, bFz, bLx, bLz, bHL, bHW) {
+      const dx = ax - bx;
+      const dz = az - bz;
+      const axes = [
+        [aFx, aFz],
+        [aLx, aLz],
+        [bFx, bFz],
+        [bLx, bLz]
+      ];
+      let minOverlap = Infinity;
+      let bestNx = 0, bestNz = 0;
+      for (let k = 0; k < 4; k++) {
+        const ux = axes[k][0], uz = axes[k][1];
+        const dist = dx * ux + dz * uz;
+        const rA = Math.abs(aFx * ux + aFz * uz) * aHL + Math.abs(aLx * ux + aLz * uz) * aHW;
+        const rB = Math.abs(bFx * ux + bFz * uz) * bHL + Math.abs(bLx * ux + bLz * uz) * bHW;
+        const overlap = (rA + rB) - Math.abs(dist);
+        if (overlap <= 0) return null;
+        if (overlap < minOverlap) {
+          minOverlap = overlap;
+          const sgn = dist >= 0 ? 1 : -1;
+          bestNx = ux * sgn;
+          bestNz = uz * sgn;
+        }
+      }
+      return { nx: bestNx, nz: bestNz, pen: minOverlap };
+    }
+
     function resolveOpenWorldCollisions(kart, mode) {
       if (!openWorldColliderGrid || openWorldColliderGrid.size === 0) return;
       const cell = 100;
-      const kartR = 2.05;
+      const ext = getKartObbExtents(kart);
+      const halfL = ext.halfL;
+      const halfW = ext.halfW;
       let hitAny = false;
       let maxImpactRatio = 0;
       const fwdX = Math.sin(kart.heading);
@@ -6435,7 +6526,7 @@
       const leftX = Math.cos(kart.heading);
       const leftZ = -Math.sin(kart.heading);
 
-      // 2-pass resolution prevents corner tunneling when brushing adjacent buildings/trees/poles
+      // 2-pass exact 2D SAT (OBB vs AABB) resolution prevents corner tunneling & respects real vehicle dimensions
       for (let pass = 0; pass < 2; pass++) {
         const gx0 = Math.floor(kart.pos.x / cell);
         const gz0 = Math.floor(kart.pos.z / cell);
@@ -6452,31 +6543,20 @@
               checked.add(box);
               if (kart.pos.y > box.maxY + 0.25) continue;
 
-              const closestX = THREE.MathUtils.clamp(kart.pos.x, box.minX, box.maxX);
-              const closestZ = THREE.MathUtils.clamp(kart.pos.z, box.minZ, box.maxZ);
-              const dx = kart.pos.x - closestX;
-              const dz = kart.pos.z - closestZ;
-              const distSq = dx * dx + dz * dz;
-              if (distSq >= kartR * kartR) continue;
+              const bCx = (box.minX + box.maxX) * 0.5;
+              const bCz = (box.minZ + box.maxZ) * 0.5;
+              const bHx = (box.maxX - box.minX) * 0.5;
+              const bHz = (box.maxZ - box.minZ) * 0.5;
+              const maxR = halfL + halfW;
+              if (Math.abs(kart.pos.x - bCx) > bHx + maxR || Math.abs(kart.pos.z - bCz) > bHz + maxR) continue;
 
-              let nx = 0, nz = 0, pen = 0;
-              if (distSq > 1e-6) {
-                const dist = Math.sqrt(distSq);
-                nx = dx / dist;
-                nz = dz / dist;
-                pen = kartR - dist;
-              } else {
-                const dL = Math.abs(kart.pos.x - box.minX);
-                const dR = Math.abs(box.maxX - kart.pos.x);
-                const dT = Math.abs(kart.pos.z - box.minZ);
-                const dB = Math.abs(box.maxZ - kart.pos.z);
-                const m = Math.min(dL, dR, dT, dB);
-                if (m === dL) { nx = -1; pen = dL + kartR; }
-                else if (m === dR) { nx = 1; pen = dR + kartR; }
-                else if (m === dT) { nz = -1; pen = dT + kartR; }
-                else { nz = 1; pen = dB + kartR; }
-              }
+              const hit = satObbVsObb2D(
+                kart.pos.x, kart.pos.z, fwdX, fwdZ, leftX, leftZ, halfL, halfW,
+                bCx, bCz, 0, 1, 1, 0, bHz, bHx
+              );
+              if (!hit) continue;
 
+              const { nx, nz, pen } = hit;
               kart.pos.x += nx * pen;
               kart.pos.z += nz * pen;
               const vn = kart.velocity.x * nx + kart.velocity.y * nz;
@@ -6484,7 +6564,6 @@
                 const speedMag = Math.hypot(kart.velocity.x, kart.velocity.y) || 0.01;
                 const impactRatio = Math.min(1, Math.abs(vn) / speedMag);
                 if (impactRatio > maxImpactRatio) maxImpactRatio = impactRatio;
-                // Realistic GTA impact: hard head-on crash kills momentum & recoils; glancing scrape slides
                 const bounce = impactRatio > 0.52 ? 0.36 : 0.14;
                 const keep = impactRatio > 0.52 ? 0.35 : Math.min(0.84, mode.wallSpeedKeep);
                 kart.velocity.x -= (1 + bounce) * vn * nx;
@@ -6987,69 +7066,53 @@
         car.heading = Math.atan2(dx, dz);
         car.pitch = surf.onBridge ? -Math.atan(surf.slopeX * dx) : 0;
 
-        // True Local-Space Oriented Bounding Box (OBB) Player-vs-Traffic Collision Physics!
+        // True 2D SAT OBB-vs-OBB Player-vs-Traffic Collision Physics with vehicle mass weighting!
         // Skipped only when player is clearly airborne above the vehicle roof!
         const roofClear = car.roofClear || (car.kind === 'bus' ? 3.2 : 2.0);
-        if (dt > 0 && gameState === 'RACING' && playerKart && (playerKart.pos.y - car.y) <= roofClear) {
+        if (dt > 0 && gameState === 'RACING' && playerKart && (playerKart.pos.y - car.y) <= roofClear && (car.y - playerKart.pos.y) <= 2.4) {
           const pdx = playerKart.pos.x - car.x;
           const pdz = playerKart.pos.z - car.z;
-          // Project kart offset into car's local (right, forward) coordinates
-          const localR = pdx * rx + pdz * rz;
-          const localF = pdx * dx + pdz * dz;
-          const clampR = THREE.MathUtils.clamp(localR, -car.halfW, car.halfW);
-          const clampF = THREE.MathUtils.clamp(localF, -car.halfL, car.halfL);
-          const diffR = localR - clampR;
-          const diffF = localF - clampF;
-          const kartR = 1.95;
-          const dSq = diffR * diffR + diffF * diffF;
+          const pExt = getKartObbExtents(playerKart);
+          const broadR = pExt.halfL + car.halfL + 1.5;
+          if (pdx * pdx + pdz * pdz < broadR * broadR) {
+            const pFwdX = Math.sin(playerKart.heading), pFwdZ = Math.cos(playerKart.heading);
+            const pLeftX = Math.cos(playerKart.heading), pLeftZ = -Math.sin(playerKart.heading);
+            const hit = satObbVsObb2D(
+              playerKart.pos.x, playerKart.pos.z, pFwdX, pFwdZ, pLeftX, pLeftZ, pExt.halfL, pExt.halfW,
+              car.x, car.z, dx, dz, rx, rz, car.halfL, car.halfW
+            );
+            if (hit) {
+              const { nx, nz, pen } = hit;
+              playerKart.pos.x += nx * pen;
+              playerKart.pos.z += nz * pen;
 
-          if (dSq < kartR * kartR) {
-            let lnx = 0, lnz = 0, pen = 0;
-            if (dSq > 1e-6) {
-              const dist = Math.sqrt(dSq);
-              lnx = diffR / dist;
-              lnz = diffF / dist;
-              pen = kartR - dist;
-            } else {
-              const dSide = car.halfW - Math.abs(localR);
-              const dEnd = car.halfL - Math.abs(localF);
-              if (dSide < dEnd) { lnx = localR >= 0 ? 1 : -1; pen = dSide + kartR; }
-              else { lnz = localF >= 0 ? 1 : -1; pen = dEnd + kartR; }
-            }
-            // Convert local OBB normal back to world (nx, nz)
-            const nx = lnx * rx + lnz * dx;
-            const nz = lnx * rz + lnz * dz;
-            playerKart.pos.x += nx * pen;
-            playerKart.pos.z += nz * pen;
-
-            // Relative velocity impact & GTA-style momentum loss + struck car emergency brake
-            const carVx = (car.hitPauseTimer > 0 ? 0 : car.speed / 60) * dx;
-            const carVz = (car.hitPauseTimer > 0 ? 0 : car.speed / 60) * dz;
-            const relVx = playerKart.velocity.x - carVx;
-            const relVz = playerKart.velocity.y - carVz;
-            const vn = relVx * nx + relVz * nz;
-            if (vn < 0) {
-              const speedMag = Math.hypot(relVx, relVz) || 0.01;
-              const impactRatio = Math.min(1, Math.abs(vn) / speedMag);
-              const bounce = impactRatio > 0.5 ? 0.42 : 0.22;
-              const keep = impactRatio > 0.5 ? 0.36 : 0.72;
-              playerKart.velocity.x -= (1 + bounce) * vn * nx;
-              playerKart.velocity.y -= (1 + bounce) * vn * nz;
-              playerKart.velocity.multiplyScalar(keep);
-              const fwdX = Math.sin(playerKart.heading), fwdZ = Math.cos(playerKart.heading);
-              const leftX = Math.cos(playerKart.heading), leftZ = -Math.sin(playerKart.heading);
-              playerKart.forwardSpeed = playerKart.velocity.x * fwdX + playerKart.velocity.y * fwdZ;
-              playerKart.lateralSpeed = (playerKart.velocity.x * leftX + playerKart.velocity.y * leftZ) * 0.35;
-              playerKart.yawRate *= 0.22;
-              if (impactRatio > 0.5) {
-                playerKart.isBoosting = false;
-                playerKart.boosterTimer = 0;
-              }
-              car.hitPauseTimer = 1.25; // Struck traffic vehicle brakes realistically!
-              if (playerKart.wallHitCooldown <= 0) {
-                emitCollisionSparks(playerKart.pos, impactRatio > 0.5 ? 14 : 8);
-                triggerSmoothCrash(impactRatio > 0.5 ? 0.55 : 0.30);
-                playerKart.wallHitCooldown = 0.25;
+              const carVx = (car.hitPauseTimer > 0 ? 0 : car.speed / 60) * dx;
+              const carVz = (car.hitPauseTimer > 0 ? 0 : car.speed / 60) * dz;
+              const relVx = playerKart.velocity.x - carVx;
+              const relVz = playerKart.velocity.y - carVz;
+              const vn = relVx * nx + relVz * nz;
+              if (vn < 0) {
+                const speedMag = Math.hypot(relVx, relVz) || 0.01;
+                const impactRatio = Math.min(1, Math.abs(vn) / speedMag);
+                const massBonus = THREE.MathUtils.clamp((pExt.mass - 1.0) * 0.16, -0.06, 0.12);
+                const bounce = impactRatio > 0.5 ? 0.38 : 0.20;
+                const keep = THREE.MathUtils.clamp((impactRatio > 0.5 ? 0.38 : 0.74) + massBonus, 0.30, 0.88);
+                playerKart.velocity.x -= (1 + bounce) * vn * nx;
+                playerKart.velocity.y -= (1 + bounce) * vn * nz;
+                playerKart.velocity.multiplyScalar(keep);
+                playerKart.forwardSpeed = playerKart.velocity.x * pFwdX + playerKart.velocity.y * pFwdZ;
+                playerKart.lateralSpeed = (playerKart.velocity.x * pLeftX + playerKart.velocity.y * pLeftZ) * 0.35;
+                playerKart.yawRate *= 0.22;
+                if (impactRatio > 0.5) {
+                  playerKart.isBoosting = false;
+                  playerKart.boosterTimer = 0;
+                }
+                car.hitPauseTimer = 1.25;
+                if (playerKart.wallHitCooldown <= 0) {
+                  emitCollisionSparks(playerKart.pos, impactRatio > 0.5 ? 14 : 8);
+                  triggerSmoothCrash(impactRatio > 0.5 ? 0.55 : 0.30);
+                  playerKart.wallHitCooldown = 0.25;
+                }
               }
             }
           }
@@ -7275,14 +7338,13 @@
       for (const dax of sp.dumboAvenues) {
         addOwRoadStrip(dax, sp.dumboZMin, dax, sp.dumboZMax, sp.roadW, 0.028, owRoadBaseMat);
       }
-      // Manhattan Cross-Streets (y = 0.032)
+      // Manhattan Cross-Streets (y = 0.032, flush with bridge startX=822)
       for (const sz of sp.streets) {
-        const xEnd = (sz === 560 || sz === 880) ? 802 : 822;
-        addOwRoadStrip(-822, sz, xEnd, sz, sp.roadW, 0.032, owRoadBaseMat);
+        addOwRoadStrip(-822, sz, 822, sz, sp.roadW, 0.032, owRoadBaseMat);
       }
-      // Brooklyn DUMBO Cross-Streets (y = 0.032)
+      // Brooklyn DUMBO Cross-Streets (y = 0.032, flush with bridge endX=1428)
       for (const dsz of sp.dumboStreets) {
-        addOwRoadStrip(1432, dsz, 1732, dsz, sp.roadW, 0.032, owRoadBaseMat);
+        addOwRoadStrip(1428, dsz, 1732, dsz, sp.roadW, 0.032, owRoadBaseMat);
       }
       // Diagonal Broadway (y = 0.035)
       addOwRoadStrip(sp.broadwayA.x, sp.broadwayA.z, sp.broadwayB.x, sp.broadwayB.z, sp.broadwayW, 0.035, owRoadBaseMat);
@@ -7292,13 +7354,11 @@
       for (const ax of sp.avenues) {
         for (const sz of sp.streets) {
           if (ax === 0 && sz < -520) continue;
-          if (ax === 810 && (sz === 560 || sz === 880)) continue;
           junctCoords.push([ax, sz]);
         }
       }
       for (const dax of sp.dumboAvenues) {
         for (const dsz of sp.dumboStreets) {
-          if (dax === 1440 && (dsz === 560 || dsz === 880)) continue;
           junctCoords.push([dax, dsz]);
         }
       }
@@ -7328,7 +7388,7 @@
       const bSideMatBrooklyn = markDisposable(new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55, metalness: 0.45, side: THREE.DoubleSide }));
       const bSideMatManhattan = markDisposable(new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.45, metalness: 0.62, side: THREE.DoubleSide }));
       for (const br of sp.bridges) {
-        const bSegs = 36;
+        const bSegs = 64;
         const bPos = [], bUv = [], bSide = [];
         for (let i = 0; i < bSegs; i++) {
           const f1 = i / bSegs, f2 = (i + 1) / bSegs;
@@ -7453,6 +7513,7 @@
       const distBanner = document.getElementById('hud-district-banner');
       const recBadge = document.getElementById('hud-rec-badge');
       const vehBtn = document.getElementById('hud-vehicle-btn');
+      const sirenBtn = document.getElementById('hud-siren-btn');
       const todBtn = document.getElementById('hud-tod-btn');
       const tpBtn = document.getElementById('hud-teleport-btn');
       const menuBtn = document.getElementById('hud-menu-btn');
@@ -7460,6 +7521,10 @@
       if (distBanner) distBanner.style.display = isOW ? 'flex' : 'none';
       if (recBadge) recBadge.style.display = isOW ? 'none' : '';
       if (vehBtn) vehBtn.style.display = isOW ? 'inline-block' : 'none';
+      if (sirenBtn) {
+        const hasSiren = !!(PLAYER_VEHICLES[currentPlayerVehicle] && PLAYER_VEHICLES[currentPlayerVehicle].hasSiren);
+        sirenBtn.style.display = (isOW && hasSiren) ? 'inline-block' : 'none';
+      }
       if (todBtn) todBtn.style.display = isOW ? 'inline-block' : 'none';
       if (tpBtn) tpBtn.style.display = isOW ? 'inline-block' : 'none';
       if (menuBtn) menuBtn.style.display = isOW ? 'inline-block' : 'none';
@@ -9244,6 +9309,10 @@
 
       let headSpotLight = null;
       let exhaustLight = null;
+      let sirenGroup = null;
+      let sirenRedMat = null;
+      let sirenBlueMat = null;
+      let sirenPointLight = null;
       if (isPlayer) {
         headSpotLight = new THREE.SpotLight(0xfff9e6, 2.2, 34, Math.PI / 5.2, 0.55, 1.2);
         headSpotLight.position.set(0, 0.95, 1.6);
@@ -9254,9 +9323,27 @@
         exhaustLight = new THREE.PointLight(0x00e5ff, 0, 9.5, 1.6);
         exhaustLight.position.set(0, 0.55, -2.2);
         group.add(exhaustLight);
+
+        // NYPD Police roof lightbar (visible only when driving 'police')
+        sirenGroup = new THREE.Group();
+        sirenGroup.position.set(0, 1.48, -0.05);
+        sirenGroup.visible = false;
+        sirenRedMat = new THREE.MeshStandardMaterial({ color: 0xff1744, emissive: 0xff0022, emissiveIntensity: 0.4, roughness: 0.2 });
+        sirenBlueMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x1d4ed8, emissiveIntensity: 0.4, roughness: 0.2 });
+        const barRed = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.24), sirenRedMat);
+        barRed.position.x = -0.25;
+        const barBlue = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.24), sirenBlueMat);
+        barBlue.position.x = 0.25;
+        sirenPointLight = new THREE.PointLight(0xff1744, 0, 18, 1.5);
+        sirenPointLight.position.set(0, 0.35, 0);
+        sirenGroup.add(barRed, barBlue, sirenPointLight);
+        group.add(sirenGroup);
       }
 
-      return { group, bezelGroup, tailMeshes, headLensMat, tailLightMat, headSpotLight, exhaustLight };
+      return {
+        group, bezelGroup, tailMeshes, headLensMat, tailLightMat, headSpotLight, exhaustLight,
+        sirenGroup, sirenRedMat, sirenBlueMat, sirenPointLight
+      };
     }
 
     // --- WebAudio Synthesizer Engine ---
@@ -9278,6 +9365,83 @@
         this.initialized = false;
         this.isDrifting = false;
         this.engineStarted = false;
+        this.pitchMult = 1.0;
+        this.sirenActive = false;
+        this.sirenOsc = null;
+        this.sirenLfo = null;
+        this.sirenGain = null;
+      }
+
+      setVehiclePitch(mult = 1.0) {
+        this.pitchMult = THREE.MathUtils.clamp(mult || 1.0, 0.65, 1.5);
+      }
+
+      setSiren(active) {
+        this.sirenActive = !!active;
+        if (!this.initialized || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          if (!this.sirenActive || this.isMuted) {
+            if (this.sirenGain) this.sirenGain.gain.setTargetAtTime(0, t, 0.04);
+            return;
+          }
+          if (!this.sirenOsc) {
+            this.sirenOsc = this.ctx.createOscillator();
+            this.sirenOsc.type = 'sawtooth';
+            this.sirenOsc.frequency.setValueAtTime(760, t);
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1150, t);
+            filter.Q.setValueAtTime(2.2, t);
+
+            this.sirenLfo = this.ctx.createOscillator();
+            this.sirenLfo.type = 'sine';
+            this.sirenLfo.frequency.setValueAtTime(1.65, t);
+            const lfoGain = this.ctx.createGain();
+            lfoGain.gain.setValueAtTime(260, t);
+            this.sirenLfo.connect(lfoGain);
+            lfoGain.connect(this.sirenOsc.frequency);
+
+            this.sirenGain = this.ctx.createGain();
+            this.sirenGain.gain.setValueAtTime(0, t);
+
+            this.sirenOsc.connect(filter);
+            filter.connect(this.sirenGain);
+            this.sirenGain.connect(this.ctx.destination);
+            this.sirenOsc.start(t);
+            this.sirenLfo.start(t);
+          }
+          this.sirenGain.gain.setTargetAtTime(0.11, t, 0.05);
+        } catch (e) {}
+      }
+
+      playWaterSplashSound() {
+        if (!this.initialized || this.isMuted || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          const dur = 0.65;
+          const sampleRate = this.ctx.sampleRate;
+          const buf = this.ctx.createBuffer(1, Math.floor(sampleRate * dur), sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) {
+            const env = Math.pow(1 - i / data.length, 1.8);
+            data[i] = (Math.random() * 2 - 1) * env;
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(680, t);
+          filter.frequency.exponentialRampToValueAtTime(180, t + dur);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.55, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start(t);
+        } catch (e) {}
       }
 
       async init() {
@@ -9391,7 +9555,7 @@
           const targetAccelVol = isStopped ? 0 : (0.16 + speedRatio * 0.44);
           this.accelGain.gain.setTargetAtTime(targetAccelVol, t, 0.05);
 
-          const targetRate = 0.72 + speedRatio * 1.42;
+          const targetRate = (0.72 + speedRatio * 1.42) * (this.pitchMult || 1.0);
           if (this.accelSource && this.accelSource.playbackRate) {
             this.accelSource.playbackRate.setTargetAtTime(targetRate, t, 0.05);
           }
@@ -9513,6 +9677,7 @@
         if (this.accelGain) this.accelGain.gain.setValueAtTime(0, t);
         if (this.skidGain) this.skidGain.gain.setValueAtTime(0, t);
         if (this.applauseGain) this.applauseGain.gain.setValueAtTime(0, t);
+        if (this.sirenGain) this.sirenGain.gain.setValueAtTime(0, t);
       }
 
       toggleMute() {
@@ -9558,12 +9723,36 @@
 
     const PLAYER_VEHICLE_ORDER = ['sedan-sports', 'race', 'suv-luxury', 'police', 'taxi', 'kart-oobi'];
     const PLAYER_VEHICLES = {
-      'sedan-sports': { isRealCar: true, targetLen: 4.30, fallbackColor: 0xdc2626, minimapColor: '#38bdf8', exhaustZ: -2.08, exhaustY: 0.34, tailZ: -2.10, tailY: 0.62 },
-      race: { isRealCar: true, targetLen: 4.35, fallbackColor: 0xef4444, minimapColor: '#fb7185', exhaustZ: -2.10, exhaustY: 0.30, tailZ: -2.12, tailY: 0.56 },
-      'suv-luxury': { isRealCar: true, targetLen: 4.45, fallbackColor: 0x1e293b, minimapColor: '#38bdf8', exhaustZ: -2.15, exhaustY: 0.38, tailZ: -2.18, tailY: 0.74 },
-      police: { isRealCar: true, targetLen: 4.45, fallbackColor: 0x1d4ed8, minimapColor: '#60a5fa', exhaustZ: -2.14, exhaustY: 0.36, tailZ: -2.16, tailY: 0.66 },
-      taxi: { isRealCar: true, targetLen: 4.38, fallbackColor: 0xfacc15, minimapColor: '#facc15', exhaustZ: -2.10, exhaustY: 0.36, tailZ: -2.12, tailY: 0.64 },
-      'kart-oobi': { isRealCar: false, targetLen: 4.00, fallbackColor: 0x00c8ff, minimapColor: '#00e5ff', exhaustZ: -1.85, exhaustY: 0.45, tailZ: -1.84, tailY: 0.56 }
+      'sedan-sports': {
+        isRealCar: true, targetLen: 4.30, fallbackColor: 0xdc2626, minimapColor: '#38bdf8',
+        exhaustZ: -2.08, exhaustY: 0.34, tailZ: -2.10, tailY: 0.62,
+        halfW: 1.06, halfL: 2.15, topKmh: 172, boostKmh: 262, accelMult: 1.12, gripMult: 1.08, driftMult: 1.10, mass: 1.05, enginePitch: 1.10, hasSiren: false
+      },
+      race: {
+        isRealCar: true, targetLen: 4.35, fallbackColor: 0xef4444, minimapColor: '#fb7185',
+        exhaustZ: -2.10, exhaustY: 0.30, tailZ: -2.12, tailY: 0.56,
+        halfW: 1.08, halfL: 2.18, topKmh: 185, boostKmh: 275, accelMult: 1.22, gripMult: 1.18, driftMult: 0.95, mass: 0.85, enginePitch: 1.28, hasSiren: false
+      },
+      'suv-luxury': {
+        isRealCar: true, targetLen: 4.45, fallbackColor: 0x1e293b, minimapColor: '#38bdf8',
+        exhaustZ: -2.15, exhaustY: 0.38, tailZ: -2.18, tailY: 0.74,
+        halfW: 1.18, halfL: 2.24, topKmh: 158, boostKmh: 245, accelMult: 0.94, gripMult: 1.14, driftMult: 0.90, mass: 1.45, enginePitch: 0.82, hasSiren: false
+      },
+      police: {
+        isRealCar: true, targetLen: 4.45, fallbackColor: 0x1d4ed8, minimapColor: '#60a5fa',
+        exhaustZ: -2.14, exhaustY: 0.36, tailZ: -2.16, tailY: 0.66,
+        halfW: 1.10, halfL: 2.22, topKmh: 168, boostKmh: 258, accelMult: 1.10, gripMult: 1.06, driftMult: 1.06, mass: 1.25, enginePitch: 0.98, hasSiren: true
+      },
+      taxi: {
+        isRealCar: true, targetLen: 4.38, fallbackColor: 0xfacc15, minimapColor: '#facc15',
+        exhaustZ: -2.10, exhaustY: 0.36, tailZ: -2.12, tailY: 0.64,
+        halfW: 1.08, halfL: 2.19, topKmh: 154, boostKmh: 242, accelMult: 1.00, gripMult: 1.02, driftMult: 1.14, mass: 1.10, enginePitch: 0.94, hasSiren: false
+      },
+      'kart-oobi': {
+        isRealCar: false, targetLen: 4.00, fallbackColor: 0x00c8ff, minimapColor: '#00e5ff',
+        exhaustZ: -1.85, exhaustY: 0.45, tailZ: -1.84, tailY: 0.56,
+        halfW: 1.00, halfL: 1.98, topKmh: 150, boostKmh: 250, accelMult: 1.00, gripMult: 1.00, driftMult: 1.00, mass: 1.00, enginePitch: 1.00, hasSiren: false
+      }
     };
     let currentPlayerVehicle = 'kart-oobi';
     let userPickedVehicle = false;
@@ -9747,12 +9936,17 @@
         this.bumpPhase = 0;
         this.surfaceType = 'road';
         this.groundHeight = 0;
+        this.prevGroundY = 0;
+        this.prevBridgeSlopeX = 0;
         this.slopeSin = 0;
+        this.latSlopeSin = 0;
         this.groundPitch = 0;
         this.groundRoll = 0;
         this.currentBankSlope = 0;
         this.lastFwdDotTrack = 1;
         this.wallHitCooldown = 0;
+        this.sirenOn = false;
+        this.sirenPhase = 0;
 
         // Mechanics
         this.isDrifting = false;
@@ -9820,6 +10014,21 @@
         const seq = this._modelLoadSeq;
         const spec = PLAYER_VEHICLES[modelKey] || PLAYER_VEHICLES['kart-oobi'];
         this.vehicleKey = modelKey;
+        this.vehicleSpec = spec;
+        if (this.isPlayer) {
+          engineAudio.setVehiclePitch(spec.enginePitch || 1.0);
+          if (!spec.hasSiren && this.sirenOn) {
+            this.sirenOn = false;
+            engineAudio.setSiren(false);
+          }
+          if (this.lightRig && this.lightRig.sirenGroup) {
+            this.lightRig.sirenGroup.visible = !!spec.hasSiren;
+          }
+          const sirenBtn = document.getElementById('hud-siren-btn');
+          if (sirenBtn) {
+            sirenBtn.style.display = (currentGameMode === 'openworld' && spec.hasSiren) ? 'inline-block' : 'none';
+          }
+        }
 
         if (this.boosterFlame) {
           this.boosterFlame.left.position.set(-0.66, spec.exhaustY, spec.exhaustZ);
@@ -9990,7 +10199,9 @@
 
       updateDistanceToTrack() {
         if (currentGameMode === 'openworld') {
-          const ow = getOpenWorldSurfaceInfo(this.pos.x, this.pos.z);
+          const prevX = this.prevPosX !== undefined ? this.prevPosX : this.pos.x;
+          const prevZ = this.prevPosZ !== undefined ? this.prevPosZ : this.pos.z;
+          const prevGroundY = this.groundHeight || 0;
           const activeModeName = this.isPlayer ? currentDrivingMode : 'standard';
           const mode = DRIVING_MODES[activeModeName] || DRIVING_MODES.standard;
           const fwdX = Math.sin(this.heading);
@@ -10005,38 +10216,66 @@
           this.prevPosX = this.pos.x;
           this.prevPosZ = this.pos.z;
 
-          // Realistic Manhattan / Brooklyn seawall & dual East River bridge parapet containment
+          // Realistic Manhattan / Brooklyn seawall & full-span East River bridge parapet containment
           const sp = MANHATTAN_SPEC;
           const isl = sp.island;
           const bk = sp.brooklyn;
+          const ext = getKartObbExtents(this);
           let activeBr = null;
           for (let i = 0; i < sp.bridges.length; i++) {
-            if (Math.abs(this.pos.z - sp.bridges[i].z) <= sp.bridges[i].halfW + 1.8) {
-              activeBr = sp.bridges[i];
-              break;
+            const b = sp.bridges[i];
+            if (this.pos.x >= b.startX && this.pos.x <= b.endX && Math.abs(this.pos.z - b.z) <= b.halfW + 1.8) {
+              const deckY = getBridgeY(this.pos.x, b) + 0.04;
+              if (deckY < 2.6 || this.pos.y >= deckY - 2.4) {
+                activeBr = b;
+                break;
+              }
             }
           }
-          const inBridgePortalZ = !!activeBr;
+          const inBridgePortalZ = sp.bridges.some((b) => Math.abs(this.pos.z - b.z) <= b.halfW + 1.2);
+          const onManhattanSlab = (this.pos.x >= isl.minX + 4 && this.pos.x <= isl.maxX - 4 && this.pos.z >= isl.minZ + 4 && this.pos.z <= isl.maxZ - 4);
+          const onBrooklynSlab = (this.pos.x >= bk.minX + 4 && this.pos.x <= bk.maxX - 4 && this.pos.z >= bk.minZ + 4 && this.pos.z <= bk.maxZ - 4);
+          const overEastRiverGap = (this.pos.x > isl.maxX - 7 && this.pos.x < bk.minX + 7);
+          const jumpedOverSeawall = this.isAirborne && this.pos.y > 1.65;
+
           let wallNX = 0, wallNZ = 0, hitWall = false;
-          if (this.pos.x > isl.maxX - 7 && this.pos.x < bk.minX + 7) {
-            // Over East River: keep strictly inside active bridge deck parapet
-            const br = activeBr || sp.bridge;
-            const maxLat = br.halfW - 1.3;
-            if (this.pos.z < br.z - maxLat) { this.pos.z = br.z - maxLat; wallNZ = 1; hitWall = true; }
-            else if (this.pos.z > br.z + maxLat) { this.pos.z = br.z + maxLat; wallNZ = -1; hitWall = true; }
-          } else if (this.pos.x >= bk.minX + 7) {
+          // 1) Continuous bridge side parapet containment along the ENTIRE bridge span (startX..endX)
+          //    Only the flat at-grade mouths (deckY < 0.35m) stay open for smooth avenue entry/exit!
+          if (activeBr) {
+            const deckY = getBridgeY(this.pos.x, activeBr);
+            if (deckY >= 0.35) {
+              const maxLat = activeBr.halfW - Math.max(1.15, ext.halfW + 0.15);
+              if (this.pos.z < activeBr.z - maxLat) { this.pos.z = activeBr.z - maxLat; wallNZ = 1; hitWall = true; }
+              else if (this.pos.z > activeBr.z + maxLat) { this.pos.z = activeBr.z + maxLat; wallNZ = -1; hitWall = true; }
+            }
+          } else if (overEastRiverGap) {
+            // Never teleport to Brooklyn Bridge! Clamp against whichever seawall the car came from unless airborne over it.
+            if (!jumpedOverSeawall) {
+              const fromBrooklyn = prevX >= (isl.maxX + bk.minX) * 0.5;
+              if (fromBrooklyn) {
+                this.pos.x = bk.minX + 7;
+                wallNX = 1;
+                hitWall = true;
+              } else {
+                this.pos.x = isl.maxX - 7;
+                wallNX = -1;
+                hitWall = true;
+              }
+            }
+          } else if (this.pos.x >= bk.minX + 7 && !jumpedOverSeawall) {
             // Brooklyn DUMBO & Brooklyn Heights waterfront
             if (this.pos.x > bk.maxX - 7) { this.pos.x = bk.maxX - 7; wallNX = -1; hitWall = true; }
             else if (this.pos.x < bk.minX + 7 && !inBridgePortalZ) { this.pos.x = bk.minX + 7; wallNX = 1; hitWall = true; }
             if (this.pos.z < bk.minZ + 7) { this.pos.z = bk.minZ + 7; wallNZ = 1; hitWall = true; }
             else if (this.pos.z > bk.maxZ - 7) { this.pos.z = bk.maxZ - 7; wallNZ = -1; hitWall = true; }
-          } else {
+          } else if (!jumpedOverSeawall) {
             // Manhattan Island waterfront
             if (this.pos.x < isl.minX + 7) { this.pos.x = isl.minX + 7; wallNX = 1; hitWall = true; }
             else if (this.pos.x > isl.maxX - 7 && !inBridgePortalZ) { this.pos.x = isl.maxX - 7; wallNX = -1; hitWall = true; }
             if (this.pos.z < isl.minZ + 7) { this.pos.z = isl.minZ + 7; wallNZ = 1; hitWall = true; }
             else if (this.pos.z > isl.maxZ - 7) { this.pos.z = isl.maxZ - 7; wallNZ = -1; hitWall = true; }
           }
+
           if (hitWall) {
             const wLen = Math.hypot(wallNX, wallNZ) || 1;
             const nx = wallNX / wLen, nz = wallNZ / wLen;
@@ -10060,14 +10299,73 @@
             }
           }
 
-          // Stage 3 hook: smooth AABB sliding against Manhattan skyscrapers, landmarks & park reservoir
+          // Exact 2D OBB-vs-AABB collision against Manhattan skyscrapers, bridge towers, landmarks & park reservoir
           resolveOpenWorldCollisions(this, mode);
 
-          const owAfter = getOpenWorldSurfaceInfo(this.pos.x, this.pos.z);
-          this.groundHeight = owAfter.surfaceY;
+          const owAfter = getOpenWorldSurfaceInfo(this.pos.x, this.pos.z, this.pos.y);
+          const inWaterZone = !owAfter.onBridge && !onManhattanSlab && !onBrooklynSlab;
+          const targetGroundY = inWaterZone ? -1.6 : owAfter.surfaceY;
+
+          // Water splash + safe waterfront respawn if car jumped over seawall into East/Hudson River
+          if (inWaterZone && this.pos.y <= -1.15) {
+            if (this.isPlayer) {
+              emitCollisionSparks(new THREE.Vector3(this.pos.x, -1.3, this.pos.z), 16);
+              engineAudio.playWaterSplashSound();
+              triggerSmoothCrash(0.45);
+            }
+            const respawnOnBk = this.pos.x >= (isl.maxX + bk.minX) * 0.5;
+            const safeX = respawnOnBk ? 1440 : THREE.MathUtils.clamp(this.pos.x, isl.minX + 70, 810);
+            const safeZ = respawnOnBk
+              ? THREE.MathUtils.clamp(this.pos.z, bk.minZ + 100, bk.maxZ - 100)
+              : THREE.MathUtils.clamp(this.pos.z, isl.minZ + 100, isl.maxZ - 100);
+            const safeSurf = getOpenWorldSurfaceInfo(safeX, safeZ, 0);
+            this.pos.set(safeX, safeSurf.surfaceY, safeZ);
+            this.prevPosX = safeX;
+            this.prevPosZ = safeZ;
+            this.groundHeight = safeSurf.surfaceY;
+            this.velocity.set(0, 0);
+            this.forwardSpeed = 0;
+            this.lateralSpeed = 0;
+            this.yawRate = 0;
+            this.isAirborne = false;
+            this.airY = 0;
+            this.airVelY = 0;
+            this.airTime = 0;
+            this.onRamp = false;
+            this.rampSurfaceOffset = 0;
+            this.slopeSin = 0;
+            this.latSlopeSin = 0;
+            this.currentBankSlope = 0;
+            this.mesh.position.set(this.pos.x, this.pos.y, this.pos.z);
+            return;
+          }
+
+          // Smooth drop-off airborne transition (never 1-frame snap down from an elevated surface!)
+          if (!this.isAirborne && !this.onRamp && (prevGroundY - targetGroundY) > 0.45) {
+            this.isAirborne = true;
+            this.airTime = 0;
+            this.airY = prevGroundY - targetGroundY;
+            this.airVelY = Math.min(0, (this.velocity.x * 60) * (this.prevBridgeSlopeX || 0));
+          }
+
+          // Natural high-speed bridge crest launch (vertical inertia exceeds parabolic crest curvature)
+          if (!this.isAirborne && !this.onRamp && owAfter.onBridge && owAfter.curvatureX < -1e-5) {
+            const vxWorld = this.velocity.x * 60;
+            const crestDownAccel = vxWorld * vxWorld * (-owAfter.curvatureX);
+            const crestVy = vxWorld * (this.prevBridgeSlopeX || owAfter.slopeX);
+            if (Math.abs(vxWorld) > 46 && crestDownAccel > 2.5 && crestVy > 0.30) {
+              this.isAirborne = true;
+              this.airTime = 0;
+              this.airY = 0.08;
+              this.airVelY = THREE.MathUtils.clamp(crestVy * 1.15, 2.2, 7.5);
+            }
+          }
+
+          this.groundHeight = targetGroundY;
+          this.prevGroundY = targetGroundY;
+          this.prevBridgeSlopeX = owAfter.onBridge ? owAfter.slopeX : 0;
           this.surfaceType = owAfter.type;
           this.distFromCenter = 0;
-          this.currentBankSlope = 0;
           this.asymmetricDragYaw = 0;
           this.leftRightRoughDiff = 0;
           if (owAfter.type === 'road') {
@@ -10076,8 +10374,9 @@
             this.curbFrac = 0;
             this.grassFrac = 0;
           } else if (owAfter.type === 'grass') {
-            this.surfaceGrip = mode.grassGrip;
-            this.surfaceTopSpeedRatio = mode.grassTopSpeed;
+            const awdBonus = (this.vehicleSpec && this.vehicleSpec.mass >= 1.35) ? 0.14 : 0;
+            this.surfaceGrip = Math.min(1.0, mode.grassGrip + awdBonus);
+            this.surfaceTopSpeedRatio = Math.min(1.0, mode.grassTopSpeed + awdBonus * 0.8);
             this.curbFrac = 0;
             this.grassFrac = 1.0;
           } else {
@@ -10103,7 +10402,13 @@
           this.lastTrackNX = leftX;
           this.lastTrackNZ = leftZ;
           this.lastFwdDotTrack = 1;
-          this.slopeSin = owAfter.onBridge ? THREE.MathUtils.clamp(owAfter.slopeX * fwdX, -0.35, 0.35) : 0;
+
+          // Exact 3D bridge slope decomposition into chassis longitudinal pitch & lateral roll (camera roll stays 0 deg!)
+          const longTan = owAfter.onBridge ? (owAfter.slopeX * fwdX) : 0;
+          const latTan = owAfter.onBridge ? (owAfter.slopeX * leftX) : 0;
+          this.slopeSin = THREE.MathUtils.clamp(longTan / Math.hypot(1, longTan), -0.35, 0.35);
+          this.latSlopeSin = THREE.MathUtils.clamp(latTan / Math.hypot(1, latTan), -0.35, 0.35);
+          this.currentBankSlope = owAfter.onBridge ? THREE.MathUtils.clamp(latTan, -0.25, 0.25) : 0;
 
           // World-space Jump Ramp climb, launch & Landing Boost (no track direction gate)
           const rampHit = (gameState === 'RACING' && activeJumpRamps.length > 0)
@@ -10457,11 +10762,15 @@
           this.airY += this.airVelY * clampedDt;
         }
 
-        let targetTopKmh = this.baseMaxKmh;
-        if (this.isBoosting) targetTopKmh = 250.0;
-        else if (this.padBoostTimer > 0) targetTopKmh = 235.0;
-        else if (this.landingBoostTimer > 0) targetTopKmh = 218.0;
-        else if (this.miniTurboTimer > 0) targetTopKmh = 200.0;
+        const vSpec = (this.isPlayer && currentGameMode === 'openworld' && this.vehicleSpec) ? this.vehicleSpec : null;
+        const vehAccelMult = vSpec ? (vSpec.accelMult || 1.0) : 1.0;
+        const vehGripMult = vSpec ? (vSpec.gripMult || 1.0) : 1.0;
+        const vehDriftMult = vSpec ? (vSpec.driftMult || 1.0) : 1.0;
+        let targetTopKmh = vSpec ? (vSpec.topKmh || this.baseMaxKmh) : this.baseMaxKmh;
+        if (this.isBoosting) targetTopKmh = vSpec ? (vSpec.boostKmh || 250.0) : 250.0;
+        else if (this.padBoostTimer > 0) targetTopKmh = Math.max(235.0, targetTopKmh + 60.0);
+        else if (this.landingBoostTimer > 0) targetTopKmh = Math.max(218.0, targetTopKmh + 45.0);
+        else if (this.miniTurboTimer > 0) targetTopKmh = Math.max(200.0, targetTopKmh + 30.0);
 
         const effectiveTopKmh = targetTopKmh * this.surfaceTopSpeedRatio;
         const effectiveTopUnits = effectiveTopKmh / KMH_PER_UNIT;
@@ -10568,7 +10877,7 @@
         if (gasInput > 0) {
           const speedRatio = THREE.MathUtils.clamp(this.forwardSpeed / effectiveTopUnits, 0, 1);
           const accelCurve = Math.max(0.28, Math.pow(Math.max(0, 1 - speedRatio * 0.72), 1.0));
-          let baseForce = mode.baseForce * accelCurve * Math.min(1.05, rearTraction);
+          let baseForce = mode.baseForce * vehAccelMult * accelCurve * Math.min(1.05, rearTraction);
 
           if (this.isBoosting) baseForce += mode.boostBonus * Math.max(0.35, 1 - speedRatio * 0.6);
           else if (this.padBoostTimer > 0) baseForce += mode.boostBonus * 0.85 * Math.max(0.35, 1 - speedRatio * 0.5);
@@ -10605,7 +10914,7 @@
 
         // Strong planted grip + crisp arcade yaw response
         const aeroDownforce = 1.0 + 1.55 * speedNorm * speedNorm;
-        const C_LAT = 1.88 * aeroDownforce;
+        const C_LAT = 1.88 * aeroDownforce * vehGripMult;
         const STIFF_F = mode.stiffF;
         const STIFF_R_GRIP = mode.stiffRGrip;
         const STIFF_R_DRIFT = mode.stiffRDrift;
@@ -10642,7 +10951,7 @@
               driftYawKick = this.driftDir * mode.driftEntryKick * (this.driftEntryTimer / 0.12);
             }
             if (this.steerAngle * this.driftDir > 0.1) {
-              driftYawKick += this.driftDir * mode.driftHoldKick * THREE.MathUtils.clamp(speedNorm, 0.3, 1);
+              driftYawKick += this.driftDir * mode.driftHoldKick * vehDriftMult * THREE.MathUtils.clamp(speedNorm, 0.3, 1);
             }
           }
 
@@ -10667,7 +10976,9 @@
             }
           }
 
-          const bankLatAssist = -0.22 * this.currentBankSlope * (this.lastFwdDotTrack || 1);
+          const bankLatAssist = currentGameMode === 'openworld'
+            ? (-0.85 * (this.latSlopeSin || 0))
+            : (-0.22 * this.currentBankSlope * (this.lastFwdDotTrack || 1));
           const dvlDt = (Ff + Fr) + bankLatAssist - this.yawRate * this.forwardSpeed;
           const domegaDt = (Ff - Fr) * YAW_GAIN + driftYawKick + dragTorque + spinGuard + tangentAssistTorque - this.yawRate * YAW_DAMP;
 
@@ -10802,7 +11113,11 @@
           targetGroundPitch = THREE.MathUtils.lerp(targetGroundPitch, -THREE.MathUtils.clamp(this.airVelY * 0.032, -0.22, 0.22), 0.72);
         }
         const rightDotN = (-Math.cos(this.heading)) * (this.lastTrackNX || 0) + Math.sin(this.heading) * (this.lastTrackNZ || 0);
-        const targetGroundRoll = this.isAirborne ? 0 : Math.atan(THREE.MathUtils.clamp(this.currentBankSlope * rightDotN, -0.14, 0.14));
+        const targetGroundRoll = this.isAirborne
+          ? 0
+          : (currentGameMode === 'openworld'
+            ? Math.atan(THREE.MathUtils.clamp(this.currentBankSlope, -0.25, 0.25))
+            : Math.atan(THREE.MathUtils.clamp(this.currentBankSlope * rightDotN, -0.14, 0.14)));
         const pitchAlignAlpha = 1 - Math.exp(-12 * clampedDt);
         this.groundPitch += (targetGroundPitch - this.groundPitch) * pitchAlignAlpha;
         this.groundRoll += (targetGroundRoll - this.groundRoll) * pitchAlignAlpha;
@@ -10834,6 +11149,22 @@
         }
         if (this.lightRig) {
           this.lightRig.tailLightMat.emissiveIntensity = (brakeInput > 0 || this.isDrifting) ? 2.6 : 0.75;
+          if (this.lightRig.sirenGroup && this.lightRig.sirenGroup.visible) {
+            if (this.sirenOn) {
+              this.sirenPhase = (this.sirenPhase || 0) + clampedDt * 12.0;
+              const redFlash = Math.sin(this.sirenPhase) > 0;
+              this.lightRig.sirenRedMat.emissiveIntensity = redFlash ? 4.2 : 0.25;
+              this.lightRig.sirenBlueMat.emissiveIntensity = redFlash ? 0.25 : 4.2;
+              if (this.lightRig.sirenPointLight) {
+                this.lightRig.sirenPointLight.color.setHex(redFlash ? 0xff1744 : 0x2563eb);
+                this.lightRig.sirenPointLight.intensity = 3.2;
+              }
+            } else {
+              this.lightRig.sirenRedMat.emissiveIntensity = 0.35;
+              this.lightRig.sirenBlueMat.emissiveIntensity = 0.35;
+              if (this.lightRig.sirenPointLight) this.lightRig.sirenPointLight.intensity = 0;
+            }
+          }
           if (this.lightRig.exhaustLight) {
             if (flameActive) {
               this.lightRig.exhaustLight.color.setHex(this.isBoosting ? 0x00f5ff : 0xff9100);
@@ -11196,6 +11527,26 @@
       const nextKey = PLAYER_VEHICLE_ORDER[(idx + 1) % PLAYER_VEHICLE_ORDER.length];
       selectPlayerVehicle(nextKey, true);
     }
+    function togglePoliceSiren() {
+      if (!playerKart) return false;
+      const spec = PLAYER_VEHICLES[currentPlayerVehicle];
+      if (!spec || !spec.hasSiren) return false;
+      playerKart.sirenOn = !playerKart.sirenOn;
+      engineAudio.setSiren(playerKart.sirenOn);
+      const sirenBtn = document.getElementById('hud-siren-btn');
+      if (sirenBtn) {
+        sirenBtn.classList.toggle('active', playerKart.sirenOn);
+        sirenBtn.textContent = playerKart.sirenOn ? '🚨 ON [H]' : '🚨 사이렌 [H]';
+      }
+      return playerKart.sirenOn;
+    }
+    const hudSirenBtnEl = document.getElementById('hud-siren-btn');
+    if (hudSirenBtnEl) {
+      hudSirenBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePoliceSiren();
+      });
+    }
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight'].includes(e.code)) {
@@ -11210,6 +11561,9 @@
       }
       if (e.code === 'KeyV' && !e.repeat && (currentGameMode === 'openworld' || gameState === 'RACING')) {
         cyclePlayerVehicle();
+      }
+      if (e.code === 'KeyH' && !e.repeat && currentGameMode === 'openworld') {
+        togglePoliceSiren();
       }
       if (e.code === 'KeyR' && currentGameMode === 'openworld' && gameState === 'RACING' && !e.repeat) {
         cycleOpenWorldTeleport();
@@ -11257,6 +11611,24 @@
         setLanguage(lang);
       });
     });
+
+    // Lightweight debug handle for automated physics verification
+    window.__phase1Debug = {
+      MANHATTAN_SPEC,
+      PLAYER_VEHICLES,
+      getBridgeY,
+      getBridgeSlopeX,
+      getBridgeCurvatureX,
+      getOpenWorldSurfaceInfo,
+      getPlayerKart: () => playerKart,
+      getCamera: () => camera,
+      getOpenWorldGroup: () => openWorldGroup,
+      setGameMode,
+      selectPlayerVehicle,
+      togglePoliceSiren,
+      applyTheme,
+      startRace: () => { const b = document.getElementById('start-btn'); if (b) b.click(); }
+    };
 
     // Initialize default language
     setLanguage('kr');

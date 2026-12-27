@@ -7448,7 +7448,8 @@
       openWorldPhase4 = createPhase4OpenWorldSystems(THREE, sp, markDisposable, {
         getSurfaceInfo: getOpenWorldSurfaceInfo,
         onToast: showOpenWorldToast,
-        getLang: () => currentLang
+        getLang: () => currentLang,
+        gltfLoader
       });
       openWorldGroup.add(openWorldPhase4.group);
       // Prevent Three.js origin-sphere frustum culling pop-out on every Open-World InstancedMesh
@@ -9376,8 +9377,26 @@
     // SOUNDS_DATA & EngineAudio imported from ./src/audio/engineAudio.js
     const engineAudio = new EngineAudio();
 
-    // --- Kenney Car-Kit GLTF Models (Base64 Inlined) ---
+    // --- GLTF / Real PBR Car & Human Models (Local + Optional Offline Draco Decoder) ---
     const gltfLoader = new GLTFLoader();
+    let realCarDracoReady = false;
+    const realCarDracoPromise = (async () => {
+      try {
+        const mod = await import('three/addons/loaders/DRACOLoader.js');
+        if (mod && mod.DRACOLoader) {
+          const draco = new mod.DRACOLoader();
+          draco.setDecoderPath('vendor/three/examples/jsm/libs/draco/gltf/');
+          gltfLoader.setDRACOLoader(draco);
+          realCarDracoReady = true;
+        }
+      } catch (_) {}
+    })();
+    const REAL_FERRARI_PAINTS = {
+      'sedan-sports': 0xdc143c,
+      race: 0x111827,
+      taxi: 0xfacc15,
+      police: 0xf8fafc
+    };
     // COLORMAP_DATA_URI imported from ./src/assets/embeddedData.js
     const textureLoader = new THREE.TextureLoader();
     const sharedColormapTexture = textureLoader.load(COLORMAP_DATA_URI);
@@ -9497,27 +9516,98 @@
       if (countTowardBoot) checkAllModelsDone();
     }
 
-    function loadVehicleModel(modelKey, fallbackColor, callback, countTowardBoot = true) {
-      const b64 = KART_BASE64[modelKey];
-      if (b64) {
-        try {
-          const binaryString = window.atob(b64);
-          const len = binaryString.length;
-          const bytes = new Uint8Array(len);
-          for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
-          gltfLoader.parse(
-            bytes.buffer,
-            '',
-            (gltf) => setupModelContainer(gltf.scene, modelKey, callback, countTowardBoot),
-            (err) => loadFromFile()
-          );
-          return;
-        } catch (e) {
-          console.warn('Base64 decode failed for ' + modelKey, e);
+    function setupRealFerrariContainer(model, modelKey, paintHex, callback, countTowardBoot = true) {
+      const wheels = { frontLeft: null, frontRight: null, backLeft: null, backRight: null };
+      const bodyMat = new THREE.MeshPhysicalMaterial({
+        color: paintHex,
+        metalness: 0.72,
+        roughness: 0.22,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05,
+        envMapIntensity: 1.65
+      });
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xdbeafe,
+        metalness: 0.1,
+        roughness: 0.05,
+        transmission: 0.75,
+        transparent: true,
+        opacity: 0.55
+      });
+      const detailsMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.25 });
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          const n = (child.name || '').toLowerCase();
+          if (n === 'body' || n.includes('body_')) child.material = bodyMat;
+          else if (n === 'glass' || n.includes('glass')) child.material = glassMat;
+          else if (n.includes('rim') || n.includes('trim')) child.material = detailsMat;
         }
-      }
+        const n = (child.name || '').toLowerCase();
+        if (n === 'wheel_fl') wheels.frontLeft = child;
+        else if (n === 'wheel_fr') wheels.frontRight = child;
+        else if (n === 'wheel_rl') wheels.backLeft = child;
+        else if (n === 'wheel_rr') wheels.backRight = child;
+      });
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+      model.position.x = -center.x;
+      model.position.z = -center.z;
+      model.position.y = -box.min.y;
+      const vehSpec = PLAYER_VEHICLES[modelKey];
+      const targetSpan = vehSpec ? vehSpec.targetLen : 4.4;
+      const scaleFactor = targetSpan / (Math.max(size.x, size.z) || 1);
+      const wrapper = new THREE.Group();
+      wrapper.add(model);
+      wrapper.scale.set(scaleFactor, scaleFactor, scaleFactor);
+      wrapper.rotation.y = Math.PI;
+      const container = new THREE.Group();
+      container.add(wrapper);
+      callback(container, wheels);
+      if (countTowardBoot) checkAllModelsDone();
+    }
 
-      loadFromFile();
+    function loadVehicleModel(modelKey, fallbackColor, callback, countTowardBoot = true) {
+      const ferrariPaint = REAL_FERRARI_PAINTS[modelKey];
+      if (ferrariPaint !== undefined) {
+        realCarDracoPromise.then(() => {
+          if (!realCarDracoReady) { loadLegacy(); return; }
+          gltfLoader.load(
+            'models/real/ferrari.glb',
+            (gltf) => setupRealFerrariContainer(gltf.scene, modelKey, ferrariPaint, callback, countTowardBoot),
+            undefined,
+            () => loadLegacy()
+          );
+        });
+        return;
+      }
+      loadLegacy();
+
+      function loadLegacy() {
+        const b64 = KART_BASE64[modelKey];
+        if (b64) {
+          try {
+            const binaryString = window.atob(b64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
+            gltfLoader.parse(
+              bytes.buffer,
+              '',
+              (gltf) => setupModelContainer(gltf.scene, modelKey, callback, countTowardBoot),
+              () => loadFromFile()
+            );
+            return;
+          } catch (e) {
+            console.warn('Base64 decode failed for ' + modelKey, e);
+          }
+        }
+        loadFromFile();
+      }
 
       function loadFromFile() {
         const localPath = 'models/' + modelKey + '.glb';
@@ -9525,7 +9615,7 @@
           localPath,
           (gltf) => setupModelContainer(gltf.scene, modelKey, callback, countTowardBoot),
           undefined,
-          (err) => {
+          () => {
             const procedural = createProceduralKart(fallbackColor);
             callback(procedural, null);
             if (countTowardBoot) checkAllModelsDone();

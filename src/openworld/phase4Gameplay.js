@@ -136,7 +136,7 @@ export function computeOpenWorldCameraPose(opts) {
  * - Dynamic Rain Particles (1 Points)
  */
 export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options = {}) {
-  const { onToast, getLang } = options;
+  const { onToast, getLang, gltfLoader } = options;
   const group = new THREE.Group();
   const dummy = new THREE.Object3D();
 
@@ -274,6 +274,44 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
   });
   pedParts.forEach((m) => { if (m.instanceColor) m.instanceColor.needsUpdate = true; });
 
+  // Hybrid AAA LOD: Nearest 24 pedestrians within 95m automatically upgrade to real animated 3D human GLB (Soldier.glb)
+  const REAL_PED_POOL_SIZE = 24;
+  const realPedPool = [];
+  let realPedReady = false;
+  if (gltfLoader) {
+    (async () => {
+      try {
+        const skelMod = await import('three/addons/utils/SkeletonUtils.js');
+        const cloneSkinned = skelMod && skelMod.clone;
+        if (!cloneSkinned) return;
+        gltfLoader.load('models/real/Soldier.glb', (gltf) => {
+          const walkClip = (gltf.animations || []).find((a) => /walk/i.test(a.name)) || (gltf.animations || [])[0];
+          for (let k = 0; k < REAL_PED_POOL_SIZE; k++) {
+            const model = cloneSkinned(gltf.scene);
+            model.scale.setScalar(1.0);
+            model.visible = false;
+            model.traverse((c) => {
+              if (c.isMesh) {
+                c.castShadow = true;
+                c.receiveShadow = true;
+                c.frustumCulled = false;
+              }
+            });
+            const mixer = new THREE.AnimationMixer(model);
+            if (walkClip) {
+              const act = mixer.clipAction(walkClip);
+              act.time = (k * 0.27) % Math.max(0.5, walkClip.duration || 1.0);
+              act.play();
+            }
+            group.add(model);
+            realPedPool.push({ model, mixer });
+          }
+          realPedReady = true;
+        }, undefined, () => {});
+      } catch (_) {}
+    })();
+  }
+
   // ============================================================
   // 2) Destructible NYC Street Props: 24 Traffic Cones + 20 Trash Bins (2 InstancedMeshes)
   // ============================================================
@@ -407,14 +445,17 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
     const py = playerKart.pos.y;
     const pz = playerKart.pos.z;
 
-    // 1) Update 600 Articulated Walking Human Pedestrians with GTA V-style Proximity Streaming
+    // 1) Update 600 Walking Human Pedestrians (Nearest 24 use Real Animated 3D Human GLB when available!)
     dummy.rotation.order = 'YXZ';
     const streamRadiusSq = 250 * 250;
+    const realRadiusSq = 95 * 95;
+    let realUsed = 0;
     for (let i = 0; i < pedList.length; i++) {
       const ped = pedList[i];
-      const dpx = ped.x - px, dpz = ped.z - pz;
+      let dpx = ped.x - px, dpz = ped.z - pz;
       if (dpx * dpx + dpz * dpz > streamRadiusSq) {
         recyclePedNearPlayer(ped, px, pz);
+        dpx = ped.x - px; dpz = ped.z - pz;
       }
       let yaw = 0;
       if (ped.axis === 'z') {
@@ -435,6 +476,26 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
         ped.dodgeOffset += (targetDodge - ped.dodgeOffset) * Math.min(1, dt * 6);
         ped.z = ped.baseCoord + ped.dodgeOffset;
         yaw = ped.dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+      }
+
+      const distSqNow = (ped.x - px) * (ped.x - px) + (ped.z - pz) * (ped.z - pz);
+      if (realPedReady && realUsed < realPedPool.length && distSqNow < realRadiusSq) {
+        const slot = realPedPool[realUsed++];
+        slot.model.visible = true;
+        slot.model.position.set(ped.x, 0.02, ped.z);
+        slot.model.rotation.set(0, yaw + Math.PI, 0);
+        slot.mixer.update(dt * (ped.speed / 1.55));
+        dummy.scale.set(0, 0, 0);
+        dummy.position.set(ped.x, -50, ped.z);
+        dummy.updateMatrix();
+        pedTorsoInst.setMatrixAt(i, dummy.matrix);
+        pedHeadInst.setMatrixAt(i, dummy.matrix);
+        pedHairInst.setMatrixAt(i, dummy.matrix);
+        pedLegLInst.setMatrixAt(i, dummy.matrix);
+        pedLegRInst.setMatrixAt(i, dummy.matrix);
+        pedArmLInst.setMatrixAt(i, dummy.matrix);
+        pedArmRInst.setMatrixAt(i, dummy.matrix);
+        continue;
       }
 
       const stride = Math.sin(timeSec * (4.6 + ped.speed * 1.4) + ped.phase);
@@ -479,6 +540,9 @@ export function createPhase4OpenWorldSystems(THREE, sp, markDisposable, options 
       dummy.rotation.set(-armSwing, yaw, -0.06);
       dummy.updateMatrix();
       pedArmRInst.setMatrixAt(i, dummy.matrix);
+    }
+    for (let k = realUsed; k < realPedPool.length; k++) {
+      realPedPool[k].model.visible = false;
     }
     pedParts.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
 
